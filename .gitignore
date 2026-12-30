@@ -58,3 +58,6 @@ storybook-static
 .playwright-mcp/
 generated_imgs/
 .superpowers/
+
+# storybook runtime lock
+.storybook/storybook.lock
