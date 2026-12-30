@@ -250,6 +250,7 @@ The MVP plus the full feature set is shipped; the app is in active polish + new-
 025 — users.featured_achievement_id (Featured Trophy: pinned to the profile crest; nullable FK → achievements ON DELETE SET NULL; resolves to most-recently-earned when unset)
 026 — runes (rune_cards + rune_card_srs per-card SM-2 + rune_sessions + rune_reps; runesmith/rune_adept achievements)
 027 — increment_user_xp locked to service_role (NOT YET APPLIED to the live DB; run it in the SQL editor, then remove this note)
+028 — course-files bucket made private, public read/upload policies dropped (NOT YET APPLIED to the live DB; same)
 ```
 
 The migration files live in `supabase/migrations/`. Always update this list when you add a migration so the next session can verify the live DB matches.
@@ -261,6 +262,7 @@ The migration files live in `supabase/migrations/`. Always update this list when
 - **Quizzes never lower mastery.** Use `resolveMasteryLevel`, not `calculateMasteryLevel` directly: the quiz formula tops out at 3, bosses and reviews reach 5. "Mastered" means `mastery_level >= 2` everywhere.
 - **Streak days are local days.** Use `getStudyDay()` (reads the `sq-tz` cookie set by `TimezoneCookie`), not `new Date().toISOString()`.
 - **Background work goes in `after()`.** A bare promise after the response can be frozen on Vercel. `effectiveStatus()` shows anything "processing" for over 10 minutes as failed.
+- **The `course-files` bucket is private (028).** Reach it only from API routes with the service client, store raw storage paths, and serve PDFs through `/api/files/[fileId]`. Never use `getPublicUrl`.
 - **ComboHUD positioning:** `position: fixed` children inside transformed AnimatePresence wrappers get a new containing block. Render `ComboHUD` at the engine's **top level** outside any motion wrapper.
 - **MarkdownContent + RTL:** code blocks are force-LTR; prose follows the parent `dir`. Use `MarkdownContent` for any AI-generated text (questions, feedback, debriefs).
 - **Exam grading fast-path:** MCQ answers grade via exact match in `api/exams/[id]/answer/route.ts` — no Claude call.
