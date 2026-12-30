@@ -2,6 +2,9 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { evaluateFeynmanSession, type ConversationMessage } from "@/lib/ai/feynman-tutor";
+import { computeStreakUpdate } from "@/lib/streak";
+import { laterDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
 import { awardAchievementsIfNew, applyAchievementXP } from "@/lib/achievements";
 
 const XP_PASS = 60;
@@ -24,7 +27,7 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
 
   const { data: dbUser } = await supabase
     .from("users")
-    .select("id, total_xp, current_streak")
+    .select("id, total_xp, current_streak, longest_streak, last_study_date, streak_freeze_tokens")
     .eq("clerk_id", userId)
     .single();
 
@@ -71,7 +74,16 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
 
   const xpEarned = evaluation.passed ? XP_PASS : XP_FAIL_CONSOLATION;
   const newTotalXp = (dbUser.total_xp ?? 0) + xpEarned;
-  const todayStr = new Date().toISOString().slice(0, 10);
+
+  // Count the lesson toward the streak. Setting last_study_date without this
+  // hid missed days and cost the student the day's streak increase.
+  const today = await getStudyDay();
+  const streak = computeStreakUpdate({
+    currentStreak: dbUser.current_streak || 0,
+    freezeTokens: dbUser.streak_freeze_tokens ?? 0,
+    lastStudyDate: dbUser.last_study_date,
+    today,
+  });
 
   // Update session
   await supabase
@@ -89,7 +101,10 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
     .from("users")
     .update({
       total_xp: newTotalXp,
-      last_study_date: todayStr,
+      current_streak: streak.newStreak,
+      longest_streak: Math.max(dbUser.longest_streak || 0, streak.newStreak),
+      streak_freeze_tokens: streak.newFreezeTokens,
+      last_study_date: laterDay(dbUser.last_study_date, today),
     })
     .eq("id", dbUser.id);
 

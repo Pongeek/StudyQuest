@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { verifyTopicOwned } from "@/lib/ownership";
 
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
@@ -18,6 +19,10 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+  if (!(await verifyTopicOwned(supabase, topicId, dbUser.id))) {
+    return NextResponse.json({ error: "Topic not found" }, { status: 404 });
+  }
 
   // Only count LIVE questions (soft-replaced rows from migration 019 must
   // not inflate question_count, which would diverge from what the quiz

@@ -37,6 +37,9 @@ import {
   type StudyPlanTopic,
   type StudyPlanEpisode,
 } from "@/lib/study-plan";
+import { previousDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
+import { effectiveStatus } from "@/lib/processing-status";
 import { pickNextBestActions } from "@/lib/next-best-action";
 import {
   getCourseSubjectIcon,
@@ -89,6 +92,40 @@ async function getUserCourses(userId: string) {
     .order("created_at", { ascending: false });
 
   return data || [];
+}
+
+/**
+ * Lifetime counts for the hero tiles and course cards. "Mastered" means
+ * mastery_level >= 2, the same rule as the course page and course map.
+ */
+async function getProgressCounts(userId: string) {
+  const supabase = createServiceClient();
+  const [masteredRes, sessionsRes] = await Promise.all([
+    supabase
+      .from("user_topic_mastery")
+      .select("topic_id, topics!inner(episodes!inner(course_id))")
+      .eq("user_id", userId)
+      .gte("mastery_level", 2),
+    supabase
+      .from("quiz_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .not("completed_at", "is", null),
+  ]);
+
+  const masteredByCourse = new Map<string, number>();
+  for (const row of (masteredRes.data ?? []) as Array<{ topics: unknown }>) {
+    const topic = embedOne(row.topics) as { episodes?: unknown } | undefined;
+    const episode = embedOne(topic?.episodes) as { course_id?: string } | undefined;
+    if (!episode?.course_id) continue;
+    masteredByCourse.set(episode.course_id, (masteredByCourse.get(episode.course_id) ?? 0) + 1);
+  }
+
+  return {
+    masteredByCourse,
+    topicsMastered: masteredRes.data?.length ?? 0,
+    sessionsCompleted: sessionsRes.count ?? 0,
+  };
 }
 
 async function getRecentAchievements(userId: string) {
@@ -407,7 +444,7 @@ export default async function DashboardPage({
   const dbUser = await getOrCreateUser(userId, email, name.trim() || "Adventurer");
   if (!dbUser) redirect("/sign-in");
 
-  const [courses, recentAchievements, recommendations, reviewQueue, grimoireCount, studyPlans, runesDue] = await Promise.all([
+  const [courses, recentAchievements, recommendations, reviewQueue, grimoireCount, studyPlans, runesDue, progress] = await Promise.all([
     getUserCourses(dbUser.id),
     getRecentAchievements(dbUser.id),
     getRecommendations(dbUser.id),
@@ -415,15 +452,15 @@ export default async function DashboardPage({
     getGrimoireCount(dbUser.id),
     getStudyPlans(dbUser.id),
     getRunesDue(dbUser.id),
+    getProgressCounts(dbUser.id),
   ]);
 
   const level = calculateLevel(dbUser.total_xp || 0);
   const xpProgress = xpProgressInCurrentLevel(dbUser.total_xp || 0);
-  const totalSessions = dbUser.total_sessions || 0;
   const streak = dbUser.current_streak || 0;
   const isHotStreak = streak >= 7;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await getStudyDay();
   const lastStudyDate =
     typeof dbUser.last_study_date === "string"
       ? dbUser.last_study_date.slice(0, 10)
@@ -436,7 +473,7 @@ export default async function DashboardPage({
     ? `/dashboard/courses/${courses[0].id}`
     : "/dashboard/courses/new";
 
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const yesterday = previousDay(today);
   const showStreakWarning =
     streak > 0 && !studiedToday && lastStudyDate === yesterday;
 
@@ -492,6 +529,8 @@ export default async function DashboardPage({
         level={level}
         xpProgress={xpProgress}
         dbUser={dbUser}
+        topicsMastered={progress.topicsMastered}
+        sessionsCompleted={progress.sessionsCompleted}
         studiedToday={studiedToday}
         streak={streak}
         isHotStreak={isHotStreak}
@@ -586,16 +625,17 @@ export default async function DashboardPage({
             early-returns to <EmptyDashboardHero/> at courses.length === 0. */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {courses.map((course: any) => {
+              const courseStatus = effectiveStatus(course.status, course.created_at);
               const episodeCount = course.episode_count || 0;
               const topicCount = course.topic_count || 0;
-              const completedTopics = course.completed_topics || 0;
+              const completedTopics = progress.masteredByCourse.get(course.id) ?? 0;
               const progressPct =
                 topicCount > 0
-                  ? Math.round((completedTopics / topicCount) * 100)
+                  ? Math.min(100, Math.round((completedTopics / topicCount) * 100))
                   : 0;
 
               const statusConfig =
-                course.status === "ready"
+                courseStatus === "ready"
                   ? {
                       badge: "READY",
                       // Tier B+: pixel-border uses currentColor, so text-green-400
@@ -607,7 +647,7 @@ export default async function DashboardPage({
                         "bg-gradient-to-r from-transparent via-green-400/40 to-transparent",
                       aliveRgb: "34 197 94",
                     }
-                  : course.status === "processing"
+                  : courseStatus === "processing"
                   ? {
                       badge: "PROCESSING",
                       className: "text-amber-400 bg-amber-500/10 animate-pulse",
@@ -640,7 +680,7 @@ export default async function DashboardPage({
                     style={{ ["--alive-rgb" as string]: statusConfig.aliveRgb }}
                     className={cn(
                       "rpg-card card-alive widget-elev rounded-xl p-5 cursor-pointer group tilt-card sparkle-hover relative overflow-hidden h-full",
-                      course.status === "ready" &&
+                      courseStatus === "ready" &&
                         "hover:ring-1 hover:ring-green-500/20"
                     )}
                   >
@@ -670,7 +710,7 @@ export default async function DashboardPage({
                       <div
                         className={cn(
                           "w-9 h-9 pixel-border flex items-center justify-center bg-white/[0.04]",
-                          course.status === "ready" ? "text-indigo-400" : "text-slate-500"
+                          courseStatus === "ready" ? "text-indigo-400" : "text-slate-500"
                         )}
                       >
                         <BookOpen className="w-4 h-4" />
@@ -699,7 +739,7 @@ export default async function DashboardPage({
                     </p>
 
                     {/* Progress bar */}
-                    {course.status === "ready" && (
+                    {courseStatus === "ready" && (
                       <div className="mt-4">
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="font-pixel text-[8px] tracking-wider text-slate-500">

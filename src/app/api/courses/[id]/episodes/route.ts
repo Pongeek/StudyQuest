@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { extractPagesFromBuffer } from "@/lib/pdf/extract-text";
 import { extractEpisodeStructure } from "@/lib/ai/extract-episode";
@@ -20,7 +20,8 @@ import { classifyEpisodeError } from "@/lib/episode-error";
  * the background and the episode's status flips from 'processing' to
  * 'ready' when topics are inserted.
  */
-export const maxDuration = 120;
+// Covers the extraction too: after() work counts toward this limit.
+export const maxDuration = 300;
 
 export async function POST(
   request: NextRequest,
@@ -129,37 +130,40 @@ export async function POST(
     });
   }
 
-  // Fire-and-forget: run the AI extraction in the background. The route
+  // Run the AI extraction after the response. after() keeps the serverless
+  // function alive until it finishes; a bare promise could be frozen. The route
   // returns immediately so the UI can navigate; the client polls episode
   // status until it flips to 'ready'.
-  processEpisodeAsync(
-    episode.id,
-    courseId,
-    files,
-    userTitle,
-    (course.output_language as "auto" | "en" | "he" | null) ?? "auto"
-  ).catch(async (err) => {
-    console.error("=== Episode processing error ===");
-    console.error("Episode ID:", episode.id);
-    console.error("Error type:", err?.constructor?.name);
-    console.error("Error message:", err instanceof Error ? err.message : String(err));
-    console.error("Stack:", err instanceof Error ? err.stack : "(no stack)");
-    console.error("================================");
+  after(() =>
+    processEpisodeAsync(
+      episode.id,
+      courseId,
+      files,
+      userTitle,
+      (course.output_language as "auto" | "en" | "he" | null) ?? "auto"
+    ).catch(async (err) => {
+      console.error("=== Episode processing error ===");
+      console.error("Episode ID:", episode.id);
+      console.error("Error type:", err?.constructor?.name);
+      console.error("Error message:", err instanceof Error ? err.message : String(err));
+      console.error("Stack:", err instanceof Error ? err.stack : "(no stack)");
+      console.error("================================");
 
-    // Translate the raw error into a user-facing sentence and persist it
-    // on the episode row so FailedEpisodesBanner can read it back. Keep
-    // the user's title intact if they provided one — re-uploading later
-    // is easier when the title still matches their mental model.
-    const { userMessage } = classifyEpisodeError(err);
-    await supabase
-      .from("episodes")
-      .update({
-        status: "error",
-        title: userTitle || "Failed to process",
-        error_message: userMessage,
-      })
-      .eq("id", episode.id);
-  });
+      // Translate the raw error into a user-facing sentence and persist it
+      // on the episode row so FailedEpisodesBanner can read it back. Keep
+      // the user's title intact if they provided one — re-uploading later
+      // is easier when the title still matches their mental model.
+      const { userMessage } = classifyEpisodeError(err);
+      await supabase
+        .from("episodes")
+        .update({
+          status: "error",
+          title: userTitle || "Failed to process",
+          error_message: userMessage,
+        })
+        .eq("id", episode.id);
+    }),
+  );
 
   return NextResponse.json(
     { episodeId: episode.id, status: "processing" },

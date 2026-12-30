@@ -207,6 +207,18 @@ export function calculateMasteryLevel(params: {
   return 1;
 }
 
+/**
+ * Mastery after a quiz. calculateMasteryLevel tops out at 3, while boss wins
+ * and reviews can reach 5, so a quiz may raise the stored level but never
+ * lower it. Forgetting is handled by the review schedule, not by demotion.
+ */
+export function resolveMasteryLevel(
+  currentLevel: number,
+  quiz: Parameters<typeof calculateMasteryLevel>[0],
+): number {
+  return Math.max(currentLevel, calculateMasteryLevel(quiz));
+}
+
 // Player class tiers — the RPG title shown alongside the user's overall level.
 // Distinct from MASTERY_LABELS (which is per-topic).
 export const LEVEL_TIERS = [

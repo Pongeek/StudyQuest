@@ -51,13 +51,12 @@ export async function POST(request: NextRequest) {
     .from("course-files")
     .upload(storagePath, buffer, { contentType: "application/pdf", upsert: false });
 
-  const fileUrl = supabase.storage.from("course-files").getPublicUrl(storagePath).data.publicUrl;
-
   const { data: courseFile } = await supabase
     .from("course_files")
     .insert({
       course_id: courseId,
-      file_url: fileUrl,
+      // Raw path, not a URL: the bucket is private, /api/files serves the PDF.
+      file_url: storagePath,
       file_name: file.name,
       file_size: buffer.length,
       file_type: "past_exam",

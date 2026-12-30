@@ -20,8 +20,6 @@ interface XPProgress {
 interface HeroUser {
   name: string;
   total_xp: number;
-  topics_mastered: number;
-  total_sessions: number;
   current_streak: number;
   /** Migration 021. Number of unspent freeze tokens (0..3). */
   streak_freeze_tokens?: number | null;
@@ -31,6 +29,10 @@ interface Props {
   level: number;
   xpProgress: XPProgress;
   dbUser: HeroUser;
+  /** Topics at mastery level 2 or above, across all courses. */
+  topicsMastered: number;
+  /** Completed quizzes, matching the profile page's Sessions tile. */
+  sessionsCompleted: number;
   studiedToday: boolean;
   streak: number;
   isHotStreak: boolean;
@@ -100,6 +102,8 @@ export default function DashboardHeroCard({
   level,
   xpProgress,
   dbUser,
+  topicsMastered,
+  sessionsCompleted,
   studiedToday,
   streak,
   isHotStreak,
@@ -234,7 +238,7 @@ export default function DashboardHeroCard({
           labelClass="text-emerald-400"
         >
           <AnimatedCounter
-            value={dbUser.topics_mastered || 0}
+            value={topicsMastered}
             duration={0.8}
             format={false}
             className="font-bold text-white text-2xl leading-none tracking-tight"
@@ -302,7 +306,7 @@ export default function DashboardHeroCard({
           labelClass="text-slate-400"
         >
           <AnimatedCounter
-            value={dbUser.total_sessions || 0}
+            value={sessionsCompleted}
             duration={1}
             format={false}
             className="font-bold text-white text-2xl leading-none tracking-tight"

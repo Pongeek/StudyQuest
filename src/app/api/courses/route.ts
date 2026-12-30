@@ -1,10 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { extractPagesFromBuffer } from "@/lib/pdf/extract-text";
 import { extractCourseStructure } from "@/lib/ai/extract-course";
 
-export const maxDuration = 120;
+// Covers the extraction too: after() work counts toward this limit.
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   const { userId } = await auth();
@@ -123,19 +124,22 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // Start async AI processing (fire and forget pattern)
-  processCoursesAsync(course.id, filesData, outputLanguage).catch(async (err) => {
-    // Detailed structured logging — surfaces in `npm run dev` terminal locally
-    // and in Vercel Function Logs in production. Includes the courseId so the
-    // failure can be traced back to a specific row in the DB.
-    console.error("=== Course processing error ===");
-    console.error("Course ID:", course.id);
-    console.error("Error type:", err?.constructor?.name);
-    console.error("Error message:", err instanceof Error ? err.message : String(err));
-    console.error("Stack:", err instanceof Error ? err.stack : "(no stack)");
-    console.error("================================");
-    await supabase.from("courses").update({ status: "error" }).eq("id", course.id);
-  });
+  // Run the AI extraction after the response. after() keeps the serverless
+  // function alive until it finishes; a bare promise could be frozen mid-way.
+  after(() =>
+    processCoursesAsync(course.id, filesData, outputLanguage).catch(async (err) => {
+      // Detailed structured logging — surfaces in `npm run dev` terminal locally
+      // and in Vercel Function Logs in production. Includes the courseId so the
+      // failure can be traced back to a specific row in the DB.
+      console.error("=== Course processing error ===");
+      console.error("Course ID:", course.id);
+      console.error("Error type:", err?.constructor?.name);
+      console.error("Error message:", err instanceof Error ? err.message : String(err));
+      console.error("Stack:", err instanceof Error ? err.stack : "(no stack)");
+      console.error("================================");
+      await supabase.from("courses").update({ status: "error" }).eq("id", course.id);
+    }),
+  );
 
   return NextResponse.json({ courseId: course.id }, { status: 201 });
 }

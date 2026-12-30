@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { gradeOpenAnswer } from "@/lib/ai/grade-answer";
 import { uploadAnswerImage } from "@/lib/answer-image";
 import { classifyAiError, classifiedErrorBody } from "@/lib/ai-error";
+import { getOpenSession } from "@/lib/ownership";
 
 export const maxDuration = 60;
 
@@ -68,10 +69,23 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServiceClient();
 
+    const session = await getOpenSession(supabase, "quiz_sessions", sessionId, userId);
+    if (!session) {
+      return NextResponse.json(
+        classifiedErrorBody(
+          "SESSION_CLOSED",
+          "This session is already finished or couldn't be found. Head back and start a new one.",
+          false,
+        ),
+        { status: 404 },
+      );
+    }
+
     const { data: question } = await supabase
       .from("questions")
       .select("*")
       .eq("id", questionId)
+      .eq("topic_id", session.topic_id as string)
       .single();
 
     if (!question) {
@@ -145,7 +159,7 @@ export async function POST(request: NextRequest) {
       feedback = result.feedback;
     }
 
-    const { data: inserted } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from("quiz_answers")
       .insert({
         session_id: sessionId,
@@ -158,6 +172,9 @@ export async function POST(request: NextRequest) {
       })
       .select("id")
       .single();
+
+    // XP is computed from saved rows, so an unsaved answer must not look graded.
+    if (insertError) throw insertError;
 
     return NextResponse.json({
       score,

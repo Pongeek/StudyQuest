@@ -22,6 +22,8 @@ import { countDueRunes } from "@/lib/runes-queue";
 import { calculateLevel, getLevelTitle } from "@/lib/xp";
 import { awardAchievementIfNew, awardSessionAchievements } from "@/lib/achievements";
 import { computeStreakUpdate, getEarnedStreakTitle } from "@/lib/streak";
+import { laterDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
 
 /** Lifetime due reps needed for the Rune Adept achievement (migration 026). */
 const RUNE_ADEPT_DUE_REPS = 100;
@@ -95,7 +97,7 @@ export async function POST(
 
   // ── Streak (due-scope only) + XP write ──────────────────────────────────────
   const isStreakSession = session.scope === "due" && ratedCount > 0;
-  const today = new Date().toISOString().split("T")[0];
+  const today = await getStudyDay();
   const streakResult = isStreakSession
     ? computeStreakUpdate({
         currentStreak: dbUser.current_streak || 0,
@@ -117,7 +119,7 @@ export async function POST(
   if (streakResult) {
     userUpdate.current_streak = newStreak;
     userUpdate.longest_streak = Math.max(dbUser.longest_streak || 0, newStreak);
-    userUpdate.last_study_date = today;
+    userUpdate.last_study_date = laterDay(dbUser.last_study_date, today);
     userUpdate.streak_freeze_tokens = streakResult.newFreezeTokens;
   }
   // Independent writes — run together.

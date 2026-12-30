@@ -15,6 +15,8 @@ import { calculateLevel, getLevelTitle } from "@/lib/xp";
 import { awardAchievementIfNew, awardSessionAchievements } from "@/lib/achievements";
 import { getGrimoireDemons } from "@/app/api/grimoire/route";
 import { computeStreakUpdate, getEarnedStreakTitle } from "@/lib/streak";
+import { laterDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
 
 export const maxDuration = 60;
 
@@ -222,7 +224,7 @@ export async function POST(
     : null;
 
   // Update user XP and streak (with freeze-token forgiveness)
-  const today = new Date().toISOString().split("T")[0];
+  const today = await getStudyDay();
   const streakResult = computeStreakUpdate({
     currentStreak: dbUser.current_streak || 0,
     freezeTokens: dbUser.streak_freeze_tokens ?? 0,
@@ -247,7 +249,7 @@ export async function POST(
       total_xp: newTotalXp,
       current_streak: newStreak,
       longest_streak: newLongestStreak,
-      last_study_date: today,
+      last_study_date: laterDay(dbUser.last_study_date, today),
       streak_freeze_tokens: streakResult.newFreezeTokens,
     })
     .eq("id", dbUser.id);

@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { gradeOpenAnswer } from "@/lib/ai/grade-answer";
 import { uploadAnswerImage } from "@/lib/answer-image";
 import { classifyAiError, classifiedErrorBody } from "@/lib/ai-error";
+import { getOpenSession } from "@/lib/ownership";
 
 export const maxDuration = 60;
 
@@ -59,10 +60,23 @@ export async function POST(
 
   const supabase = createServiceClient();
 
+  const session = await getOpenSession(supabase, "review_sessions", sessionId, userId);
+  if (!session) {
+    return NextResponse.json(
+      classifiedErrorBody(
+        "SESSION_CLOSED",
+        "This session is already finished or couldn't be found. Head back and start a new one.",
+        false,
+      ),
+      { status: 404 },
+    );
+  }
+
   const { data: question } = await supabase
     .from("questions")
     .select("*")
     .eq("id", questionId)
+    .eq("topic_id", topicId)
     .single();
 
   if (!question) {
@@ -141,7 +155,7 @@ export async function POST(
   // Capture the inserted answer id so the client can PATCH confidence onto
   // this exact row (parallel to the Quiz path). Null on insert failure —
   // the confidence row simply won't render without an answerId.
-  const { data: inserted } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("review_answers")
     .insert({
       review_session_id: sessionId,
@@ -154,6 +168,9 @@ export async function POST(
     })
     .select("id")
     .single();
+
+  // XP is computed from saved rows, so an unsaved answer must not look graded.
+  if (insertError) throw insertError;
 
   return NextResponse.json({ score, feedback, answerId: inserted?.id ?? null });
   } catch (err) {

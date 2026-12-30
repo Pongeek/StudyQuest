@@ -502,9 +502,8 @@ function BossFightEngineInner({
     setIsFinalizing(true);
     try {
       const res = await fetch(`/api/boss-fight/${sessionId}/complete`, {
+        // No body: the server scores the strikes it saved.
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: results, maxCombo: maxComboRef.current }),
       });
       if (!res.ok) throw new Error("Failed to complete boss fight");
       const data = await res.json();

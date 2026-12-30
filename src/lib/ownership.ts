@@ -58,3 +58,27 @@ export async function verifyCardOwned(
   const course = embedOne(episode?.courses) as { user_id?: string | null } | undefined;
   return Boolean(card && course && course.user_id === dbUserId);
 }
+
+/** Session tables whose rows belong directly to one user. */
+type SessionTable = "quiz_sessions" | "boss_fight_sessions" | "review_sessions";
+
+/**
+ * The session row when it belongs to the caller and is still open, else null.
+ * Answer routes must check this before writing: the service client bypasses
+ * RLS, so an unchecked session id would let one user write into another's.
+ */
+export async function getOpenSession(
+  supabase: SupabaseClient,
+  table: SessionTable,
+  sessionId: string,
+  clerkId: string,
+): Promise<Record<string, unknown> | null> {
+  const { data } = await supabase
+    .from(table)
+    .select("*, users!inner(clerk_id)")
+    .eq("id", sessionId)
+    .eq("users.clerk_id", clerkId)
+    .is("completed_at", null)
+    .maybeSingle();
+  return data ?? null;
+}

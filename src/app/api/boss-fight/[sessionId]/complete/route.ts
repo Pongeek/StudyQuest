@@ -2,20 +2,21 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { calculateBossFightXp } from "@/lib/xp";
+import { buildSessionResult, CORRECT_THRESHOLD } from "@/lib/session-results";
 import { computeStreakUpdate, getEarnedStreakTitle } from "@/lib/streak";
+import { laterDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
 import { awardSessionAchievements } from "@/lib/achievements";
 
 export const maxDuration = 60;
 
 export async function POST(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
   const { sessionId } = await params;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { answers, maxCombo } = await request.json();
 
   const supabase = createServiceClient();
 
@@ -38,21 +39,46 @@ export async function POST(
     return NextResponse.json({ error: "Session not found" }, { status: 404 });
   }
 
-  // Calculate XP
-  const answersMapped = answers.map((a: any) => ({
-    type: a.type as "mcq" | "open",
-    score: a.score,
-  }));
-  const { total: xpEarned, breakdown } = calculateBossFightXp({
-    answers: answersMapped,
-    streakDays: dbUser.current_streak || 0,
-    maxCombo: typeof maxCombo === "number" ? maxCombo : 0,
-  });
+  // A repeated request gets the stored result back, without new rewards.
+  const replay = (row: { xp_earned: number; score_pct: number | string; passed: boolean; debrief: unknown }) =>
+    NextResponse.json({
+      xpEarned: row.xp_earned,
+      scorePct: Number(row.score_pct),
+      passed: row.passed,
+      debrief: row.debrief,
+      newAchievements: [],
+      masteryEvolution: null,
+      newStreak: dbUser.current_streak || 0,
+      alreadyCompleted: true,
+    });
+  if (bfSession.completed_at) return replay(bfSession);
 
-  const correctCount = answers.filter((a: any) => a.score >= 0.7).length;
-  const scorePct = answers.length > 0
-    ? (answers.reduce((sum: number, a: any) => sum + a.score, 0) / answers.length) * 100
-    : 0;
+  // Score the fight from the saved strikes, never from the request body.
+  const [questionsRes, savedRes] = await Promise.all([
+    supabase
+      .from("boss_fight_questions")
+      .select("id, type, content")
+      .eq("episode_id", bfSession.episode_id)
+      .order("created_at"),
+    supabase
+      .from("boss_fight_answers")
+      .select("question_id, user_answer, ai_score, ai_feedback, answered_at")
+      .eq("session_id", sessionId),
+  ]);
+  if (questionsRes.error || savedRes.error) {
+    console.error("[boss-fight/complete] load failed:", questionsRes.error ?? savedRes.error);
+    return NextResponse.json({ error: "Failed to load session" }, { status: 500 });
+  }
+  const { answers, scorePct, correctCount, maxCombo } = buildSessionResult(
+    questionsRes.data ?? [],
+    savedRes.data ?? [],
+  );
+
+  const { total: xpEarned, breakdown } = calculateBossFightXp({
+    answers,
+    streakDays: dbUser.current_streak || 0,
+    maxCombo,
+  });
 
   const passed = scorePct >= 70;
 
@@ -60,7 +86,7 @@ export async function POST(
   const strengths: string[] = [];
   const weaknesses: string[] = [];
   for (const a of answers) {
-    if (a.score >= 0.7) {
+    if (a.score >= CORRECT_THRESHOLD) {
       strengths.push(a.question.slice(0, 80));
     } else {
       weaknesses.push(a.question.slice(0, 80));
@@ -74,8 +100,8 @@ export async function POST(
     xpBreakdown: breakdown,
   };
 
-  // Mark session complete
-  await supabase
+  // Claim the session atomically: only one of two simultaneous requests pays out.
+  const { data: claimed, error: claimError } = await supabase
     .from("boss_fight_sessions")
     .update({
       completed_at: new Date().toISOString(),
@@ -86,7 +112,16 @@ export async function POST(
       passed,
       debrief,
     })
-    .eq("id", sessionId);
+    .eq("id", sessionId)
+    .is("completed_at", null)
+    .select("id");
+  if (claimError) {
+    console.error("[boss-fight/complete] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete boss fight" }, { status: 500 });
+  }
+  if (!claimed || claimed.length === 0) {
+    return replay({ xp_earned: xpEarned, score_pct: scorePct, passed, debrief });
+  }
 
   // ── Boss-fight mastery progression ─────────────────────────────────────────
   // When the user passes a boss (>=70%), bump the WEAKEST topic in the episode
@@ -140,7 +175,7 @@ export async function POST(
   }
 
   // Update user XP and streak (with freeze-token forgiveness)
-  const today = new Date().toISOString().split("T")[0];
+  const today = await getStudyDay();
   const streakResult = computeStreakUpdate({
     currentStreak: dbUser.current_streak || 0,
     freezeTokens: dbUser.streak_freeze_tokens ?? 0,
@@ -156,16 +191,19 @@ export async function POST(
     newStreak,
   );
 
-  await supabase
-    .from("users")
-    .update({
-      total_xp: (dbUser.total_xp || 0) + xpEarned,
-      current_streak: newStreak,
-      longest_streak: newLongestStreak,
-      last_study_date: today,
-      streak_freeze_tokens: streakResult.newFreezeTokens,
-    })
-    .eq("id", dbUser.id);
+  // XP goes through the atomic RPC so it can't overwrite a concurrent award.
+  await Promise.all([
+    supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned }),
+    supabase
+      .from("users")
+      .update({
+        current_streak: newStreak,
+        longest_streak: newLongestStreak,
+        last_study_date: laterDay(dbUser.last_study_date, today),
+        streak_freeze_tokens: streakResult.newFreezeTokens,
+      })
+      .eq("id", dbUser.id),
+  ]);
 
   // Achievements — evaluate every applicable Condition via the shared
   // condition-based evaluator (evaluate-all; replaces the old boss-only fork).
@@ -178,7 +216,7 @@ export async function POST(
     supabase,
     sessionType: "boss",
     scorePct,
-    maxCombo: typeof maxCombo === "number" ? maxCombo : 0,
+    maxCombo,
     sessionDurationMs: null,
     newStreak,
     completedEpisodeIds,
