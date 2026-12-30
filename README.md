@@ -182,7 +182,12 @@ npm run dev      # next dev - hot reload at localhost:3000
 npm run build    # next build - production build (also runs in Vercel CI)
 npm run start    # next start - serve the production build locally
 npm run lint     # eslint
+npm test         # unit tests
+npm run test:e2e # builds the real app and plays a quiz in a browser, on a throwaway database
+npm run db:types # regenerates the database types after you add a migration
 ```
+
+`test:e2e` and `db:types` need a local Postgres server and never touch your Supabase project. Set `E2E_POSTGRES_URL` if it is not `postgres://postgres:postgres@127.0.0.1:5432/postgres`. They drop and recreate a database called `studyquest_e2e` on that server. `test:e2e` also needs [PostgREST](https://github.com/PostgREST/postgrest/releases) on your PATH (or its path in `POSTGREST_BIN`) and `npx playwright install chromium`. GitHub runs both on every pull request, so you can skip them locally.
 
 ---
 
