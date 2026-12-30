@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Flame, X, ArrowRight } from "lucide-react";
+import { studyDayIn } from "@/lib/study-day";
 
 interface StreakWarningBannerProps {
   streak: number;
@@ -12,7 +13,7 @@ interface StreakWarningBannerProps {
 
 function getDismissKey(): string {
   // Key is date-scoped so it resets each day automatically
-  const today = new Date().toISOString().slice(0, 10);
+  const today = studyDayIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
   return `streak-warning-dismissed-${today}`;
 }
 

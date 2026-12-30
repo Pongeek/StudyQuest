@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { gradeOpenAnswer } from "@/lib/ai/grade-answer";
 import { uploadAnswerImage } from "@/lib/answer-image";
 import { classifyAiError, classifiedErrorBody } from "@/lib/ai-error";
+import { getOpenSession } from "@/lib/ownership";
 
 export const maxDuration = 60;
 
@@ -45,10 +46,23 @@ export async function POST(
 
   const supabase = createServiceClient();
 
+  const session = await getOpenSession(supabase, "boss_fight_sessions", sessionId, userId);
+  if (!session) {
+    return NextResponse.json(
+      classifiedErrorBody(
+        "SESSION_CLOSED",
+        "This session is already finished or couldn't be found. Head back and start a new one.",
+        false,
+      ),
+      { status: 404 },
+    );
+  }
+
   const { data: question } = await supabase
     .from("boss_fight_questions")
     .select("*")
     .eq("id", questionId)
+    .eq("episode_id", session.episode_id as string)
     .single();
 
   if (!question) {
@@ -100,7 +114,7 @@ export async function POST(
 
   // Return the inserted row's id so the client can PATCH confidence onto this
   // exact row (Phase-2 boss confidence plumbing — mirrors the quiz/review routes).
-  const { data: inserted } = await supabase
+  const { data: inserted, error: insertError } = await supabase
     .from("boss_fight_answers")
     .insert({
       session_id: sessionId,
@@ -112,6 +126,9 @@ export async function POST(
     })
     .select("id")
     .single();
+
+  // XP is computed from saved rows, so an unsaved answer must not look graded.
+  if (insertError) throw insertError;
 
   return NextResponse.json({ score, feedback, answerId: inserted?.id ?? null });
   } catch (err) {

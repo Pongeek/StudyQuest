@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
 import DashboardNav from "@/components/dashboard/DashboardNav";
 import DashboardAnimations from "@/components/dashboard/DashboardAnimations";
+import TimezoneCookie from "@/components/dashboard/TimezoneCookie";
 import ScrollOfWisdom from "@/components/scroll/ScrollOfWisdom";
 
 export default async function DashboardLayout({
@@ -36,6 +37,7 @@ export default async function DashboardLayout({
       <DashboardAnimations />
       {/* Daily Scroll of Wisdom — client component, self-fetches, shows once per day */}
       <ScrollOfWisdom />
+      <TimezoneCookie />
       <div className="relative z-10">
         <DashboardNav totalXp={dbUser?.total_xp || 0} streak={dbUser?.current_streak || 0} />
         <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">{children}</main>

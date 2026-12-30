@@ -484,3 +484,10 @@ A looks-only session (Max: "work on the looks, no new functions"). Three shipmen
 - Verify CSS *computed*, not just rendered-looks-nice: a screenshot approved the broken transparency. `getComputedStyle` + CSSOM rule-walk via Playwright `browser_evaluate` is the cheap, decisive check for "is this declaration actually applying".
 - Backend permission-classifier outage mid-session: shell (git/tsc) blocked for a stretch; file edits + Playwright kept working, so implementation continued and git work was queued as tasks. Pattern: log the queue, keep building, batch commits when the shell returns.
 
+### Progress correctness pass (2026-12-30)
+
+- Quiz, boss and exam completion now pay XP once, score from saved answers and check session ownership. Before: a perfect quiz could drop mastery 5 to 3, and repeating the request paid again.
+- Dashboard "Mastered", "Sessions" and course progress read columns that never existed, so they always showed 0. They are now counted from `user_topic_mastery` and `quiz_sessions`.
+- Streaks use the student's local day; finishing a Feynman lesson now counts toward the streak.
+- PDF extraction runs inside `after()` with `maxDuration = 300`; interrupted extractions surface as failed after 10 minutes.
+- Still on UTC days: TodayStatsStrip, achievements, daily scroll, rune queue-clear bonus, profile heatmap.

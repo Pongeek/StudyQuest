@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
+import { effectiveStatus, INTERRUPTED_MESSAGE } from "@/lib/processing-status";
 import { ArrowLeft, Loader2, BookOpen, FileText, Target, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -171,9 +172,16 @@ export default async function CoursePage({
     }
   }
 
-  const { course, episodes, dbUserId, examFileCount, latestExamSession, bossFightMap, sessionsCount, runeCount, dueRuneCount } = result;
+  const { course, episodes: rawEpisodes, dbUserId, examFileCount, latestExamSession, bossFightMap, sessionsCount, runeCount, dueRuneCount } = result;
 
-  if (course.status === "processing") {
+  // Interrupted extractions never leave "processing"; surface them as failed.
+  const courseStatus = effectiveStatus(course.status, course.created_at);
+  const episodes = rawEpisodes.map((e: any) => {
+    const status = effectiveStatus(e.status, e.created_at);
+    return status === e.status ? e : { ...e, status, error_message: INTERRUPTED_MESSAGE };
+  });
+
+  if (courseStatus === "processing") {
     return (
       <div className="max-w-2xl mx-auto">
         <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-500 hover:text-white mb-8 text-sm transition-colors">
@@ -195,7 +203,7 @@ export default async function CoursePage({
     );
   }
 
-  if (course.status === "error") {
+  if (courseStatus === "error") {
     return (
       <div className="max-w-2xl mx-auto text-center py-20">
         <p className="text-red-400 mb-4">There was an error processing your course.</p>

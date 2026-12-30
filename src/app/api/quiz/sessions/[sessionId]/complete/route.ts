@@ -2,7 +2,8 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { generateSessionDebrief } from "@/lib/ai/session-debrief";
-import { calculateSessionXp, calculateMasteryLevel } from "@/lib/xp";
+import { calculateSessionXp, resolveMasteryLevel } from "@/lib/xp";
+import { buildSessionResult } from "@/lib/session-results";
 import {
   computeConfidenceAdjustedQuality,
   computeNextReviewFromQuality,
@@ -11,19 +12,38 @@ import {
   type Confidence,
 } from "@/lib/spaced-repetition";
 import { computeStreakUpdate, getEarnedStreakTitle } from "@/lib/streak";
+import { laterDay } from "@/lib/study-day";
+import { getStudyDay } from "@/lib/study-day-server";
 import { awardSessionAchievements } from "@/lib/achievements";
 
 export const maxDuration = 60;
 
+/** Response for a session that was already completed: same result, no new rewards. */
+function replayResponse(
+  session: { xp_earned: number; score_pct: number | string; debrief: unknown },
+  masteryLevel: number,
+  streak: number,
+) {
+  return NextResponse.json({
+    xpEarned: session.xp_earned,
+    scorePct: Number(session.score_pct),
+    newMasteryLevel: masteryLevel,
+    masteryEvolution: null,
+    debrief: session.debrief ?? null,
+    confidenceEffect: null,
+    newStreak: streak,
+    newAchievements: [],
+    alreadyCompleted: true,
+  });
+}
+
 export async function POST(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
   const { sessionId } = await params;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { answers, topicId, streakDays, maxCombo } = await request.json();
 
   const supabase = createServiceClient();
 
@@ -35,61 +55,101 @@ export async function POST(
 
   if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  // Check if this is the user's first completion of this topic
-  const { count: previousSessions } = await supabase
+  const { data: session } = await supabase
     .from("quiz_sessions")
-    .select("id", { count: "exact", head: true })
+    .select("id, topic_id, started_at, completed_at, xp_earned, score_pct, debrief")
+    .eq("id", sessionId)
     .eq("user_id", dbUser.id)
-    .eq("topic_id", topicId)
-    .not("completed_at", "is", null)
-    .neq("id", sessionId);
+    .maybeSingle();
+  if (!session) return NextResponse.json({ error: "Session not found" }, { status: 404 });
+  const topicId = session.topic_id as string;
 
-  const isFirstCompletion = (previousSessions ?? 0) === 0;
-
-  // Calculate XP
-  const answersMapped = answers.map((a: any) => ({
-    type: a.type as "mcq" | "open",
-    score: a.score,
-  }));
-  const { total: xpEarned } = calculateSessionXp({
-    answers: answersMapped,
-    streakDays: streakDays || 0,
-    isFirstCompletion,
-    maxCombo: typeof maxCombo === "number" ? maxCombo : 0,
-  });
-
-  const correctCount = answers.filter((a: any) => a.score >= 0.7).length;
-  const scorePct = answers.length > 0
-    ? (answers.reduce((sum: number, a: any) => sum + a.score, 0) / answers.length) * 100
-    : 0;
-
-  // Fetch persisted per-answer confidence for this session's SR modulation.
-  // quiz_answers.confidence is set by the client AFTER initial answer
-  // submission (PATCH /api/quiz/answers/[answerId]/confidence), so the DB
-  // row is the source of truth — the request body's `answers` carries
-  // `score` but never `confidence`. Read both ai_score AND confidence here
-  // so the modulation uses one consistent source for both fields.
-  const { data: persistedAnswers } = await supabase
-    .from("quiz_answers")
-    .select("ai_score, confidence")
-    .eq("session_id", sessionId);
-
-  // Get existing mastery to compute new level
   const { data: existingMastery } = await supabase
     .from("user_topic_mastery")
     .select("*")
     .eq("user_id", dbUser.id)
     .eq("topic_id", topicId)
-    .single();
-
+    .maybeSingle();
   const previousMasteryLevel = existingMastery?.mastery_level ?? 0;
+
+  if (session.completed_at) {
+    return replayResponse(session, previousMasteryLevel, dbUser.current_streak || 0);
+  }
+
+  // The result comes from the questions this quiz shows and the answers saved
+  // while playing. Nothing the browser sends can change the score.
+  const [questionsRes, savedRes, topicRes, previousRes] = await Promise.all([
+    supabase
+      .from("questions")
+      .select("id, type, content")
+      .eq("topic_id", topicId)
+      .is("replaced_at", null)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("quiz_answers")
+      .select("question_id, user_answer, ai_score, ai_feedback, answered_at, confidence")
+      .eq("session_id", sessionId),
+    supabase.from("topics").select("title, episode_id").eq("id", topicId).single(),
+    supabase
+      .from("quiz_sessions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", dbUser.id)
+      .eq("topic_id", topicId)
+      .not("completed_at", "is", null)
+      .neq("id", sessionId),
+  ]);
+  if (questionsRes.error || savedRes.error || previousRes.error) {
+    console.error("[quiz/complete] load failed:", questionsRes.error ?? savedRes.error ?? previousRes.error);
+    return NextResponse.json({ error: "Failed to load session" }, { status: 500 });
+  }
+  const topicRow = topicRes.data;
+  const { answers, answeredRows, scorePct, correctCount, maxCombo } = buildSessionResult(
+    questionsRes.data ?? [],
+    savedRes.data ?? [],
+  );
+
+  const isFirstCompletion = (previousRes.count ?? 0) === 0;
+
+  const { total: xpEarned } = calculateSessionXp({
+    answers,
+    streakDays: dbUser.current_streak || 0,
+    isFirstCompletion,
+    maxCombo,
+  });
+
+  // Claim the session. The completed_at filter makes this atomic, so of two
+  // simultaneous requests only one gets a row back and pays out rewards.
+  const { data: claimed, error: claimError } = await supabase
+    .from("quiz_sessions")
+    .update({
+      completed_at: new Date().toISOString(),
+      xp_earned: xpEarned,
+      score_pct: Math.round(scorePct * 100) / 100,
+      correct_count: correctCount,
+      question_count: answers.length,
+    })
+    .eq("id", sessionId)
+    .is("completed_at", null)
+    .select("id");
+  if (claimError) {
+    console.error("[quiz/complete] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete session" }, { status: 500 });
+  }
+  if (!claimed || claimed.length === 0) {
+    return replayResponse(
+      { xp_earned: xpEarned, score_pct: scorePct, debrief: null },
+      previousMasteryLevel,
+      dbUser.current_streak || 0,
+    );
+  }
+
   const newLastScore = scorePct / 100;
   const newConsecutiveGood =
     newLastScore >= 0.85
       ? (existingMastery?.consecutive_good_scores ?? 0) + 1
       : 0;
   const newSessions = (existingMastery?.sessions_completed ?? 0) + 1;
-  const newMasteryLevel = calculateMasteryLevel({
+  const newMasteryLevel = resolveMasteryLevel(previousMasteryLevel, {
     sessions: newSessions,
     lastScore: newLastScore,
     consecutiveGoodScores: newConsecutiveGood,
@@ -125,12 +185,10 @@ export async function POST(
   // Quiz /complete folds quiz_answers.confidence into a per-answer quality,
   // averages across the session, then runs SM-2 against the adjusted quality.
   // See spec docs/superpowers/specs/2026-06-01-confidence-weighted-sm2-design.md.
-  const sourceAnswers = (persistedAnswers ?? []).map(
-    (a: { ai_score: number | null; confidence: string | null }) => ({
-      ai_score: a.ai_score ?? 0,
-      confidence: (a.confidence as Confidence) ?? null,
-    })
-  );
+  const sourceAnswers = answeredRows.map((a) => ({
+    ai_score: a.ai_score,
+    confidence: a.confidence as Confidence,
+  }));
 
   const adjustedQuality = computeConfidenceAdjustedQuality(sourceAnswers);
 
@@ -166,20 +224,8 @@ export async function POST(
     .eq("user_id", dbUser.id)
     .eq("topic_id", topicId);
 
-  // Mark session complete
-  await supabase
-    .from("quiz_sessions")
-    .update({
-      completed_at: new Date().toISOString(),
-      xp_earned: xpEarned,
-      score_pct: Math.round(scorePct * 100) / 100,
-      correct_count: correctCount,
-      question_count: answers.length,
-    })
-    .eq("id", sessionId);
-
   // Update user XP and streak (with freeze-token forgiveness)
-  const today = new Date().toISOString().split("T")[0];
+  const today = await getStudyDay();
   const streakResult = computeStreakUpdate({
     currentStreak: dbUser.current_streak || 0,
     freezeTokens: dbUser.streak_freeze_tokens ?? 0,
@@ -195,39 +241,36 @@ export async function POST(
     newStreak,
   );
 
-  const newTotalXp = (dbUser.total_xp || 0) + xpEarned;
-  await supabase
-    .from("users")
-    .update({
-      total_xp: newTotalXp,
-      current_streak: newStreak,
-      longest_streak: newLongestStreak,
-      last_study_date: today,
-      streak_freeze_tokens: streakResult.newFreezeTokens,
-    })
-    .eq("id", dbUser.id);
+  // XP goes through the atomic RPC so it can't overwrite a concurrent award.
+  await Promise.all([
+    supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned }),
+    supabase
+      .from("users")
+      .update({
+        current_streak: newStreak,
+        longest_streak: newLongestStreak,
+        last_study_date: laterDay(dbUser.last_study_date, today),
+        streak_freeze_tokens: streakResult.newFreezeTokens,
+      })
+      .eq("id", dbUser.id),
+  ]);
 
   // Generate AI debrief (don't fail the whole request if this errors)
   let debrief = null;
   try {
-    const { data: siblingTopics } = await supabase
-      .from("topics")
-      .select("title, episode_id")
-      .eq("episode_id", (
-        await supabase.from("topics").select("episode_id").eq("id", topicId).single()
-      ).data?.episode_id || "")
-      .neq("id", topicId)
-      .limit(5);
+    const { data: siblingTopics } = topicRow?.episode_id
+      ? await supabase
+          .from("topics")
+          .select("title")
+          .eq("episode_id", topicRow.episode_id)
+          .neq("id", topicId)
+          .limit(5)
+      : { data: [] };
 
     debrief = await generateSessionDebrief({
-      topicTitle: answers[0]?.question?.slice(0, 50) || "topic",
-      answers: answers.map((a: any) => ({
-        question: a.question,
-        userAnswer: a.userAnswer,
-        score: a.score,
-        feedback: a.feedback,
-      })),
-      availableNextTopics: siblingTopics?.map((t: any) => t.title) || [],
+      topicTitle: topicRow?.title || "topic",
+      answers,
+      availableNextTopics: (siblingTopics ?? []).map((t: { title: string }) => t.title),
     });
 
     // Save debrief to session
@@ -242,18 +285,8 @@ export async function POST(
   // Achievements — evaluate every applicable Condition for this session via the
   // shared condition-based evaluator (replaces the old inline checkAchievements).
   // sessionDurationMs drives fast_quiz; completedEpisodeIds drives course_completed.
-  const { data: sessionRow } = await supabase
-    .from("quiz_sessions")
-    .select("started_at")
-    .eq("id", sessionId)
-    .single();
-  const { data: topicRow } = await supabase
-    .from("topics")
-    .select("episode_id")
-    .eq("id", topicId)
-    .single();
-  const sessionDurationMs = sessionRow?.started_at
-    ? Date.now() - new Date(sessionRow.started_at).getTime()
+  const sessionDurationMs = session.started_at
+    ? Date.now() - new Date(session.started_at).getTime()
     : null;
   const completedEpisodeIds = topicRow?.episode_id ? [topicRow.episode_id] : [];
 
@@ -262,7 +295,7 @@ export async function POST(
     supabase,
     sessionType: "quiz",
     scorePct,
-    maxCombo: typeof maxCombo === "number" ? maxCombo : 0,
+    maxCombo,
     sessionDurationMs,
     newStreak,
     completedEpisodeIds,

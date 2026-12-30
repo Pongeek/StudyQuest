@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { effectiveStatus } from "@/lib/processing-status";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,12 +19,12 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   const { data: course } = await supabase
     .from("courses")
-    .select("status")
+    .select("status, created_at")
     .eq("id", id)
     .eq("user_id", dbUser.id)
     .single();
 
   if (!course) return NextResponse.json({ error: "Course not found" }, { status: 404 });
 
-  return NextResponse.json({ status: course.status });
+  return NextResponse.json({ status: effectiveStatus(course.status, course.created_at) });
 }

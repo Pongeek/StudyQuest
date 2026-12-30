@@ -1,8 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { generateExamDebrief } from "@/lib/ai/grade-exam-answer";
-import { awardSessionAchievements } from "@/lib/achievements";
+import { generateExamDebrief, type ExamDebriefResult } from "@/lib/ai/grade-exam-answer";
+import { awardSessionAchievements, type AwardedAchievement } from "@/lib/achievements";
 
 export const maxDuration = 60;
 
@@ -37,12 +37,35 @@ export async function POST(
 
   const { data: session } = await supabase
     .from("exam_sessions")
-    .select("id, mode, user_id, source_file_id")
+    .select("id, mode, user_id, source_file_id, completed_at, debrief")
     .eq("id", examSessionId)
     .eq("user_id", dbUser.id)
     .single();
 
   if (!session) return NextResponse.json({ error: "Session not found" }, { status: 404 });
+
+  // A repeated request gets the stored result back, without new rewards.
+  const respond = (
+    debrief: ExamDebriefResult,
+    newAchievements: AwardedAchievement[],
+    alreadyCompleted = false,
+  ) =>
+    NextResponse.json({
+      predictedScore: debrief.predicted_score_pct,
+      examReadiness: debrief.exam_readiness,
+      strongestAreas: debrief.strongest_areas,
+      criticalGaps: debrief.critical_gaps,
+      recommendedTopics: debrief.recommended_topics,
+      summary: debrief.summary,
+      xpEarned: Math.round(debrief.predicted_score_pct * 2),
+      /** Prior total XP before this exam — used by engines for level-up detection */
+      previousTotalXp: (dbUser.total_xp as number | null) ?? 0,
+      newAchievements,
+      alreadyCompleted,
+    });
+  if (session.completed_at && session.debrief) {
+    return respond(session.debrief as ExamDebriefResult, [], true);
+  }
 
   const { data: sourceFile } = await supabase
     .from("course_files")
@@ -88,7 +111,8 @@ export async function POST(
   const courseName = course?.theme_name || course?.title || "Course";
   const debrief = await generateExamDebrief({ questions, answers, courseName });
 
-  await supabase
+  // Claim the session atomically: only one of two simultaneous requests pays out.
+  const { data: claimed, error: claimError } = await supabase
     .from("exam_sessions")
     .update({
       completed_at: new Date().toISOString(),
@@ -96,7 +120,14 @@ export async function POST(
       exam_readiness: debrief.exam_readiness,
       debrief,
     })
-    .eq("id", examSessionId);
+    .eq("id", examSessionId)
+    .is("completed_at", null)
+    .select("id");
+  if (claimError) {
+    console.error("[exams/complete] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete exam" }, { status: 500 });
+  }
+  if (!claimed || claimed.length === 0) return respond(debrief, [], true);
 
   const xpEarned = Math.round(debrief.predicted_score_pct * 2);
   await supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned });
@@ -119,16 +150,5 @@ export async function POST(
     completedEpisodeIds: [],
   });
 
-  return NextResponse.json({
-    predictedScore: debrief.predicted_score_pct,
-    examReadiness: debrief.exam_readiness,
-    strongestAreas: debrief.strongest_areas,
-    criticalGaps: debrief.critical_gaps,
-    recommendedTopics: debrief.recommended_topics,
-    summary: debrief.summary,
-    xpEarned,
-    /** Prior total XP before this exam — used by engines for level-up detection */
-    previousTotalXp: (dbUser.total_xp as number | null) ?? 0,
-    newAchievements,
-  });
+  return respond(debrief, newAchievements);
 }

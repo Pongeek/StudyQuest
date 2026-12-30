@@ -114,7 +114,6 @@ interface QuizEngineProps {
   topicTitle: string;
   topicSummary: string;
   episodeTitle: string;
-  userStreak: number;
   /** User's total XP before this session — used for level-up detection */
   userTotalXp: number;
 }
@@ -128,7 +127,6 @@ function QuizEngineInner({
   questions: initialQuestions,
   topicTitle,
   episodeTitle,
-  userStreak,
   userTotalXp,
 }: QuizEngineProps) {
   const { fireBurst } = useXPBurst();
@@ -577,16 +575,9 @@ function QuizEngineInner({
     setIsFinalizing(true);
     setShowFinishConfirm(false);
     try {
-      const results = buildResultsArray();
       const res = await fetch(`/api/quiz/sessions/${sessionId}/complete`, {
+        // No body: the server scores the answers it saved.
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          answers: results,
-          topicId,
-          streakDays: userStreak,
-          maxCombo: maxComboRef.current,
-        }),
       });
 
       if (!res.ok) throw new Error("Failed to complete session");

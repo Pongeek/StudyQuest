@@ -76,7 +76,6 @@ export default async function QuizPage({
       topicTitle={topic?.title || ""}
       topicSummary={topic?.summary || ""}
       episodeTitle={(topic?.episodes as any)?.title || ""}
-      userStreak={dbUser.current_streak || 0}
       userTotalXp={userTotalXp}
     />
   );
