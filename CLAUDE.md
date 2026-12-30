@@ -249,8 +249,8 @@ The MVP plus the full feature set is shipped; the app is in active polish + new-
 024 — answer_clarifications UNIQUE(answer_kind, answer_id) (clarifier upsert dedupe)
 025 — users.featured_achievement_id (Featured Trophy: pinned to the profile crest; nullable FK → achievements ON DELETE SET NULL; resolves to most-recently-earned when unset)
 026 — runes (rune_cards + rune_card_srs per-card SM-2 + rune_sessions + rune_reps; runesmith/rune_adept achievements)
-027 — increment_user_xp locked to service_role (NOT YET APPLIED to the live DB; run it in the SQL editor, then remove this note)
-028 — course-files bucket made private, public read/upload policies dropped (NOT YET APPLIED to the live DB; same)
+027 — increment_user_xp locked to service_role
+028 — course-files bucket made private, public read/upload policies dropped
 ```
 
 The migration files live in `supabase/migrations/`. Always update this list when you add a migration so the next session can verify the live DB matches.
