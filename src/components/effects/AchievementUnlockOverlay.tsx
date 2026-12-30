@@ -28,7 +28,7 @@ export default function AchievementUnlockOverlay({
   const [confettiTrigger, setConfettiTrigger] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef(0);
 
   const current = achievements[currentIdx];
   const isLast = currentIdx >= achievements.length - 1;

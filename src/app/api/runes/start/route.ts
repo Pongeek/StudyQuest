@@ -13,7 +13,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { RUNE_CRAM_BATCH, RUNE_SESSION_CAP } from "@/lib/spaced-repetition";
 import {
-  embedOne,
   getCourseTopicIds,
   getDueRuneCards,
   type DrillCard,
@@ -26,8 +25,7 @@ interface CardRow {
   id: string;
   front: string;
   back: string;
-  created_at: string;
-  topics?: { title?: string | null } | { title?: string | null }[] | null;
+  topics: { title: string } | null;
 }
 
 function toDrillCard(row: CardRow): DrillCard {
@@ -35,7 +33,7 @@ function toDrillCard(row: CardRow): DrillCard {
     id: row.id,
     front: row.front,
     back: row.back,
-    topicTitle: embedOne(row.topics)?.title ?? "Unknown topic",
+    topicTitle: row.topics?.title ?? "Unknown topic",
   };
 }
 
@@ -91,10 +89,7 @@ export async function POST(request: NextRequest) {
       limit: RUNE_SESSION_CAP,
       now: nowIso,
     });
-    drillCards = ((dueRows as unknown[]) || []).map((row) => {
-      const card = embedOne((row as { rune_cards?: unknown }).rune_cards) as CardRow;
-      return toDrillCard(card);
-    });
+    drillCards = (dueRows ?? []).map((row) => toDrillCard(row.rune_cards));
   } else {
     // topic / course scope — resolve the owned topic id set first.
     let topicIds: string[] = [];

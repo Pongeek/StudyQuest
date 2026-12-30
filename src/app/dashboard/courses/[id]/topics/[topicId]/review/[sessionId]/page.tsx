@@ -83,7 +83,7 @@ export default async function SessionReviewPage({
   const { session, answers, topic } = data;
   const scorePct = Math.round(session.score_pct || 0);
   const isPassing = scorePct >= 70;
-  const rtl = isRTL(topic?.title || "") || answers.some((a: any) => isRTL(a.questions?.content || ""));
+  const rtl = isRTL(topic?.title || "") || answers.some((a) => isRTL(a.questions?.content || ""));
   const debrief = session.debrief as {
     strengths: string[];
     gaps: string[];
@@ -91,7 +91,7 @@ export default async function SessionReviewPage({
     reason: string;
   } | null;
 
-  const completedAt = new Date(session.completed_at);
+  const completedAt = new Date(session.completed_at ?? session.started_at);
   const startedAt = new Date(session.started_at);
   const durationMs = completedAt.getTime() - startedAt.getTime();
   const durationMin = Math.round(durationMs / 60000);
@@ -221,7 +221,7 @@ export default async function SessionReviewPage({
         </h2>
 
         <div className="space-y-4">
-          {answers.map((answer: any, i: number) => {
+          {answers.map((answer, i) => {
             const q = answer.questions;
             const score = answer.ai_score ?? 0;
             const isCorrect = score >= 0.7;

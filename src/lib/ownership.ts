@@ -11,11 +11,11 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { embedOne } from "@/lib/runes-queue";
+import type { Database } from "@/lib/supabase/database.types";
 
 /** clerk_id → users.id (null when the user row doesn't exist). */
 export async function getDbUserId(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   clerkId: string,
 ): Promise<string | null> {
   const { data } = await supabase
@@ -28,7 +28,7 @@ export async function getDbUserId(
 
 /** topic → episode → course → user. */
 export async function verifyTopicOwned(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   topicId: string,
   dbUserId: string,
 ): Promise<boolean> {
@@ -37,14 +37,12 @@ export async function verifyTopicOwned(
     .select("id, episodes!inner ( courses!inner ( user_id ) )")
     .eq("id", topicId)
     .single();
-  const episode = embedOne(topic?.episodes) as { courses?: unknown } | undefined;
-  const course = embedOne(episode?.courses) as { user_id?: string | null } | undefined;
-  return Boolean(topic && course && course.user_id === dbUserId);
+  return topic?.episodes.courses.user_id === dbUserId;
 }
 
 /** rune card → topic → episode → course → user. */
 export async function verifyCardOwned(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   cardId: string,
   dbUserId: string,
 ): Promise<boolean> {
@@ -53,10 +51,7 @@ export async function verifyCardOwned(
     .select("id, topics!inner ( episodes!inner ( courses!inner ( user_id ) ) )")
     .eq("id", cardId)
     .single();
-  const topic = embedOne(card?.topics) as { episodes?: unknown } | undefined;
-  const episode = embedOne(topic?.episodes) as { courses?: unknown } | undefined;
-  const course = embedOne(episode?.courses) as { user_id?: string | null } | undefined;
-  return Boolean(card && course && course.user_id === dbUserId);
+  return card?.topics.episodes.courses.user_id === dbUserId;
 }
 
 /** Session tables whose rows belong directly to one user. */
@@ -68,13 +63,14 @@ type SessionTable = "quiz_sessions" | "boss_fight_sessions" | "review_sessions";
  * RLS, so an unchecked session id would let one user write into another's.
  */
 export async function getOpenSession(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   table: SessionTable,
   sessionId: string,
   clerkId: string,
 ): Promise<Record<string, unknown> | null> {
+  // The three tables share the columns used here, so one table's types stand in.
   const { data } = await supabase
-    .from(table)
+    .from(table as "quiz_sessions")
     .select("*, users!inner(clerk_id)")
     .eq("id", sessionId)
     .eq("users.clerk_id", clerkId)

@@ -104,6 +104,7 @@ export default async function ProfilePage({
   // weeks, lifetime = all-time, count, recent-5) are kept separate on purpose —
   // they answer different questions and don't reduce to one fetch.
   const heatmapSince = new Date(
+    // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
     Date.now() - 182 * 24 * 60 * 60 * 1000
   ).toISOString();
   const reviewDueSince = new Date().toISOString();
@@ -242,7 +243,7 @@ export default async function ProfilePage({
   ]);
 
   const earnedIds = new Set(
-    (userAchievements || []).map((ua: any) => ua.achievement_id)
+    (userAchievements || []).map((ua) => ua.achievement_id)
   );
 
   const heatmapData: Record<string, number> = {};
@@ -272,21 +273,21 @@ export default async function ProfilePage({
     totalAchievements > 0 ? (earnedCount / totalAchievements) * 100 : 0;
 
   const earnedAchievementsList = (allAchievements || [])
-    .filter((a: any) => earnedIds.has(a.id))
-    .map((a: any) => {
+    .filter((a) => earnedIds.has(a.id))
+    .map((a) => {
       const ua = (userAchievements || []).find(
-        (x: any) => x.achievement_id === a.id
+        (x) => x.achievement_id === a.id
       );
       return { ...a, earned_at: ua?.earned_at as string | undefined };
     })
-    .sort((a: any, b: any) => {
+    .sort((a, b) => {
       const aTime = a.earned_at ? new Date(a.earned_at).getTime() : 0;
       const bTime = b.earned_at ? new Date(b.earned_at).getTime() : 0;
       return bTime - aTime;
     });
 
   const lockedAchievementsList = (allAchievements || []).filter(
-    (a: any) => !earnedIds.has(a.id)
+    (a) => !earnedIds.has(a.id)
   );
 
   // Featured Trophy — the achievement pinned to the crest. Falls back to the
@@ -308,7 +309,7 @@ export default async function ProfilePage({
   // choice the user never made. The hero still shows the resolved trophy.
   const featuredId = explicitFeaturedId;
 
-  function sessionHref(s: any): string {
+  function sessionHref(s: NonNullable<typeof recentSessions>[number]): string {
     const courseId = s.topics?.episodes?.course_id;
     const topicId = s.topic_id;
     if (!courseId || !topicId) return "/dashboard";
@@ -339,7 +340,7 @@ export default async function ProfilePage({
   // review_days = distinct ISO days of completed reviews (matches the evaluator).
   const reviewDays = new Set(
     (reviewLife || []).map(
-      (r: any) => new Date(r.completed_at as string).toISOString().split("T")[0]
+      (r) => new Date(r.completed_at as string).toISOString().split("T")[0]
     )
   ).size;
 
@@ -408,11 +409,11 @@ export default async function ProfilePage({
     }))
   );
 
-  const achById = new Map<string, any>(
-    (allAchievements || []).map((a: any) => [a.id as string, a])
+  const achById = new Map(
+    (allAchievements || []).map((a) => [a.id as string, a])
   );
   const closestTrophies: LadderItem[] = computeClosestTrophies(
-    (allAchievements || []) as any,
+    (allAchievements || []),
     earnedIds as Set<string>,
     countableTotals,
     3
@@ -550,7 +551,7 @@ export default async function ProfilePage({
                   <span className="text-slate-500 tabular-nums">{earnedAchievementsList.length}</span>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3 mb-6">
-                  {earnedAchievementsList.map((ach: any) => (
+                  {earnedAchievementsList.map((ach) => (
                     <TrophyCard key={ach.id} ach={ach} featuredId={featuredId} />
                   ))}
                 </div>
@@ -590,7 +591,7 @@ export default async function ProfilePage({
                           <ChevronDown className="w-3.5 h-3.5 text-slate-600 transition-transform group-open:rotate-180" />
                         </summary>
                         <div className="grid sm:grid-cols-2 gap-3 px-3 pb-3 pt-1">
-                          {group.items.map((ach: any) => (
+                          {group.items.map((ach) => (
                             <ChestCard key={ach.id} ach={ach} />
                           ))}
                         </div>
@@ -631,7 +632,7 @@ export default async function ProfilePage({
 
         {recentSessions && recentSessions.length > 0 ? (
           <div className="quest-log-rail">
-            {recentSessions.map((s: any) => {
+            {recentSessions.map((s) => {
               const score = Math.round((s.score_pct as number) || 0);
               const passing = score >= 70;
               const failing = score < 50;
@@ -724,7 +725,7 @@ export default async function ProfilePage({
           <div>
             {masteryTiers.map((tier) => {
               const topics = (topMasteries || []).filter(
-                (m: any) => m.mastery_level === tier.level
+                (m) => m.mastery_level === tier.level
               );
               if (topics.length === 0) return null;
               const TierIcon =
@@ -756,7 +757,7 @@ export default async function ProfilePage({
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {topics.map((m: any) => (
+                    {topics.map((m) => (
                       <span key={m.id} className="topic-node">
                         <span
                           className="topic-node-dot"
@@ -793,7 +794,7 @@ export default async function ProfilePage({
         </header>
         {earnedAchievementsList.length > 0 ? (
           <div className="grid sm:grid-cols-2 gap-3">
-            {earnedAchievementsList.slice(0, 3).map((ach: any) => (
+            {earnedAchievementsList.slice(0, 3).map((ach) => (
               <TrophyCard key={ach.id} ach={ach} featuredId={featuredId} />
             ))}
           </div>

@@ -280,11 +280,6 @@ export async function applyAchievementXP(params: {
   const bonus = achievements.reduce((sum, a) => sum + (a.xp_reward ?? 0), 0);
   if (bonus === 0) return currentTotalXp;
 
-  const newTotal = currentTotalXp + bonus;
-  await supabase
-    .from("users")
-    .update({ total_xp: newTotal })
-    .eq("id", userId);
-
-  return newTotal;
+  await supabase.rpc("increment_user_xp", { p_user_id: userId, amount: bonus });
+  return currentTotalXp + bonus;
 }

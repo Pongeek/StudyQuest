@@ -10,6 +10,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { withCoachPersona } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
 const client = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
 
@@ -136,7 +137,7 @@ For English output, the original prompt rules apply — inline $...$ is fine in 
 OUTPUT: pure Markdown only. No code fences around the response. No "Here is the cheat sheet:" preamble. Start with the ## Key definitions heading and end with the last bullet of Common pitfalls.`;
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1536,
     system: withCoachPersona(task),
     messages: [{ role: "user", content: "Generate the cheat sheet now." }],

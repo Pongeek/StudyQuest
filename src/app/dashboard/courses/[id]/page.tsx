@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
+import type { Tables } from "@/lib/supabase/database.types";
 import { effectiveStatus, INTERRUPTED_MESSAGE } from "@/lib/processing-status";
 import { ArrowLeft, Loader2, BookOpen, FileText, Target, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,9 +52,12 @@ async function getCourse(courseId: string, userId: string) {
 
   const examFileCount = examFiles?.length ?? 0;
 
-  let latestExamSession: any = null;
+  let latestExamSession: Pick<
+    Tables<"exam_sessions">,
+    "predicted_score" | "exam_readiness" | "completed_at"
+  > | null = null;
   if (examFileCount > 0) {
-    const fileIds = examFiles!.map((f: any) => f.id);
+    const fileIds = examFiles!.map((f) => f.id);
     const { data: sessions } = await supabase
       .from("exam_sessions")
       .select("predicted_score, exam_readiness, completed_at")
@@ -66,8 +70,8 @@ async function getCourse(courseId: string, userId: string) {
   }
 
   // Fetch boss fight sessions for all episodes
-  const episodeIds = (episodes || []).map((ep: any) => ep.id);
-  let bossFightMap: Record<string, { passed: boolean; bestScore: number }> = {};
+  const episodeIds = (episodes || []).map((ep) => ep.id);
+  const bossFightMap: Record<string, { passed: boolean; bestScore: number }> = {};
   if (episodeIds.length > 0) {
     const { data: bfSessions } = await supabase
       .from("boss_fight_sessions")
@@ -131,11 +135,8 @@ async function getCourse(courseId: string, userId: string) {
   };
 }
 
-function getMasteryForTopic(topic: any, dbUserId: string) {
-  const mastery = topic.user_topic_mastery?.find(
-    (m: any) => m !== undefined
-  );
-  return mastery?.mastery_level ?? 0;
+function getMasteryForTopic(topic: { user_topic_mastery: Array<{ mastery_level: number }> }) {
+  return topic.user_topic_mastery[0]?.mastery_level ?? 0;
 }
 
 export default async function CoursePage({
@@ -176,7 +177,7 @@ export default async function CoursePage({
 
   // Interrupted extractions never leave "processing"; surface them as failed.
   const courseStatus = effectiveStatus(course.status, course.created_at);
-  const episodes = rawEpisodes.map((e: any) => {
+  const episodes = rawEpisodes.map((e) => {
     const status = effectiveStatus(e.status, e.created_at);
     return status === e.status ? e : { ...e, status, error_message: INTERRUPTED_MESSAGE };
   });
@@ -214,9 +215,9 @@ export default async function CoursePage({
     );
   }
 
-  const totalTopics = episodes.reduce((sum: number, ep: any) => sum + ep.topics.length, 0);
-  const masteredTopics = episodes.reduce((sum: number, ep: any) => {
-    return sum + ep.topics.filter((t: any) => {
+  const totalTopics = episodes.reduce((sum: number, ep) => sum + ep.topics.length, 0);
+  const masteredTopics = episodes.reduce((sum: number, ep) => {
+    return sum + ep.topics.filter((t) => {
       const m = t.user_topic_mastery?.[0];
       return m && m.mastery_level >= 2;
     }).length;
@@ -393,8 +394,8 @@ export default async function CoursePage({
           user has no recent activity AND no exam date. */}
       <CourseStudyReport
         dbUserId={dbUserId}
-        topicIds={episodes.flatMap((ep: any) => (ep.topics || []).map((t: any) => t.id))}
-        episodeIds={episodes.map((ep: any) => ep.id)}
+        topicIds={episodes.flatMap((ep) => (ep.topics || []).map((t) => t.id))}
+        episodeIds={episodes.map((ep) => ep.id)}
         examDate={course.exam_date ?? null}
       />
 
@@ -427,7 +428,7 @@ export default async function CoursePage({
               <div className="shrink-0 inline-flex items-center gap-1.5 pixel-border bg-amber-500/10 text-amber-400 px-3 py-1.5">
                 <Target className="w-4 h-4" />
                 <span className="font-pixel text-[10px] tracking-wider tabular-nums">
-                  {Math.round(latestExamSession.predicted_score)}%
+                  {Math.round(latestExamSession.predicted_score ?? 0)}%
                 </span>
               </div>
             )}
@@ -492,7 +493,7 @@ export default async function CoursePage({
           refreshes; no separate query needed. */}
       <EpisodeProcessingPoller
         courseId={id}
-        episodes={episodes.map((e: any) => ({
+        episodes={episodes.map((e) => ({
           id: e.id,
           title: e.title,
           status: e.status,
@@ -506,8 +507,8 @@ export default async function CoursePage({
           which avoids the broken "empty episode card" we used to get. */}
       <ProcessingEpisodesBanner
         episodes={episodes
-          .filter((e: any) => e.status === "processing")
-          .map((e: any) => ({
+          .filter((e) => e.status === "processing")
+          .map((e) => ({
             id: e.id,
             title: e.title,
             startedAt: e.created_at,
@@ -521,8 +522,8 @@ export default async function CoursePage({
           topics so it would render as a broken empty card. */}
       <FailedEpisodesBanner
         episodes={episodes
-          .filter((e: any) => e.status === "error")
-          .map((e: any) => ({
+          .filter((e) => e.status === "error")
+          .map((e) => ({
             id: e.id,
             title: e.title,
             errorMessage: (e.error_message as string | null) ?? null,
@@ -537,18 +538,18 @@ export default async function CoursePage({
         rtl={isRTL}
         evolutionEvent={evolutionEvent}
         episodes={episodes
-          .filter((e: any) => e.status === "ready")
-          .map((episode: any) => ({
+          .filter((e) => e.status === "ready")
+          .map((episode) => ({
           id: episode.id,
           title: episode.title,
           topics: (() => {
-            const sorted = episode.topics.sort((a: any, b: any) => a.order_index - b.order_index);
+            const sorted = episode.topics.sort((a, b) => a.order_index - b.order_index);
             // Build a mastery lookup for all topics in this episode
             const masteryByTopicId = new Map<string, number>();
             for (const t of sorted) {
               masteryByTopicId.set(t.id, t.user_topic_mastery?.[0]?.mastery_level ?? 0);
             }
-            return sorted.map((topic: any, tIdx: number) => {
+            return sorted.map((topic, tIdx) => {
               const masteryData = topic.user_topic_mastery?.[0];
               const masteryLevel = masteryData?.mastery_level ?? 0;
 
@@ -580,9 +581,9 @@ export default async function CoursePage({
             });
           })(),
           bossFight: (() => {
-            const sorted = episode.topics.sort((a: any, b: any) => a.order_index - b.order_index);
+            const sorted = episode.topics.sort((a, b) => a.order_index - b.order_index);
             const allAtNovice = sorted.length > 0 && sorted.every(
-              (t: any) => (t.user_topic_mastery?.[0]?.mastery_level ?? 0) >= 1
+              (t) => (t.user_topic_mastery?.[0]?.mastery_level ?? 0) >= 1
             );
             // TODO: Remove this bypass after testing — unlocks every episode boss
             const DEV_FORCE_BOSS_UNLOCK = true;

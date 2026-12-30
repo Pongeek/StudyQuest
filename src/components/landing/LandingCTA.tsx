@@ -9,7 +9,7 @@ import { ArrowRight, Sword } from "lucide-react";
 const PARTICLE_COUNT = 12;
 
 function ParticleBurst({ active }: { active: boolean }) {
-  const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => {
+  const [particles] = useState(() => Array.from({ length: PARTICLE_COUNT }, (_, i) => {
     const angle = (i / PARTICLE_COUNT) * 2 * Math.PI;
     const dist = 55 + Math.random() * 25;
     const x = Math.cos(angle) * dist;
@@ -18,7 +18,7 @@ function ParticleBurst({ active }: { active: boolean }) {
     const colors = ["bg-indigo-400", "bg-violet-400", "bg-amber-400", "bg-indigo-300"];
     const color = colors[i % colors.length];
     return { x, y, size, color };
-  });
+  }));
 
   return (
     <AnimatePresence>

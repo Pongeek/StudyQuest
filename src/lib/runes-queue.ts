@@ -6,6 +6,7 @@
 // routes — mirror of review-queue.ts for the topic-level queue.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
 import {
   mapRuneCardRows,
   RUNE_CARD_COLUMNS,
@@ -14,22 +15,10 @@ import {
 } from "@/lib/rune-deck";
 
 /** Default projection — SRS state + the card + its topic title. */
-export const DUE_RUNE_SELECT =
+const DUE_RUNE_SELECT =
   "card_id, due_at, interval_days, ease_factor, review_count, rune_cards!inner(id, front, back, topic_id, suspended_at, topics(title))";
 
-/** Slim projection for chip/count surfaces — no card text on the wire. */
-export const DUE_RUNE_CHIP_SELECT =
-  "card_id, due_at, rune_cards!inner(id, topic_id, suspended_at, topics(title))";
-
-/** PostgREST embeds a to-one relation as an object, but loosely-typed rows
- *  sometimes surface it as a 1-element array — unwrap either shape. */
-export function embedOne<T>(value: T | T[] | null | undefined): T | undefined {
-  return Array.isArray(value) ? value[0] : (value ?? undefined);
-}
-
 export interface DueRuneOptions {
-  /** Custom PostgREST select (must keep the rune_cards!inner embed). */
-  select?: string;
   /** Cap the number of due cards (used to size a drill session). */
   limit?: number;
   /** Cutoff timestamp (ISO). Defaults to the call time. */
@@ -38,18 +27,18 @@ export interface DueRuneOptions {
 
 /**
  * Rune cards due for drilling for one user, most-overdue first. Returns the
- * raw PostgREST response `{ data, error }` for the requested projection.
+ * raw PostgREST response `{ data, error }`.
  */
 export function getDueRuneCards(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   userId: string,
   opts: DueRuneOptions = {},
 ) {
-  const { select = DUE_RUNE_SELECT, limit, now = new Date().toISOString() } = opts;
+  const { limit, now = new Date().toISOString() } = opts;
 
   let query = supabase
     .from("rune_card_srs")
-    .select(select)
+    .select(DUE_RUNE_SELECT)
     .eq("user_id", userId)
     .is("rune_cards.suspended_at", null)
     .lte("due_at", now)
@@ -63,7 +52,7 @@ export function getDueRuneCards(
 /** Head-count of due, non-banished runes — for widgets and queue-clear checks.
  *  Pass `topicIds` to scope the count to one course's decks (exam page). */
 export async function countDueRunes(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   userId: string,
   opts: { now?: string; topicIds?: string[] } = {},
 ): Promise<number> {
@@ -84,7 +73,7 @@ export async function countDueRunes(
 /** All topic ids of a course via the two-step episodes→topics resolution
  *  (avoids 3-level nested PostgREST filters — house pattern). */
 export async function getCourseTopicIds(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   courseId: string,
 ): Promise<string[]> {
   const { data: episodes } = await supabase
@@ -106,7 +95,7 @@ export async function getCourseTopicIds(
  * response) so the panel can never see two diverging shapes.
  */
 export async function loadRuneDeck(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   topicId: string,
   userId: string,
 ): Promise<RuneCardDto[]> {

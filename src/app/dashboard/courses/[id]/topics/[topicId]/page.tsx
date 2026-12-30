@@ -31,7 +31,7 @@ async function getTopicData(topicId: string, courseId: string, userId: string) {
     .eq("id", topicId)
     .single();
 
-  if (!topic || (topic.episodes as any).course_id !== courseId) return null;
+  if (!topic || topic.episodes.course_id !== courseId) return null;
 
   // Mastery, question presence, and the rune deck (migration 026) are
   // independent — one parallel round instead of three serial ones.
@@ -140,7 +140,7 @@ export default async function TopicPage({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-slate-600 truncate font-medium">{(topic.episodes as any).title}</span>
+                <span className="text-xs text-slate-600 truncate font-medium">{topic.episodes.title}</span>
               </div>
               <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">{topic.title}</h1>
             </div>

@@ -19,30 +19,7 @@ export async function GET(_req: NextRequest) {
 
   const { data: dueMasteries, error } = await getDueReviewTopics(
     supabase,
-    dbUser.id,
-    {
-      select: `
-        topic_id,
-        next_review_at,
-        last_score,
-        mastery_level,
-        topics (
-          id,
-          title,
-          episode_id,
-          episodes (
-            id,
-            title,
-            course_id,
-            courses (
-              id,
-              title,
-              theme_name
-            )
-          )
-        )
-      `,
-    }
+    dbUser.id
   );
 
   if (error) {
@@ -50,7 +27,7 @@ export async function GET(_req: NextRequest) {
     return NextResponse.json({ error: "Failed to fetch queue" }, { status: 500 });
   }
 
-  const dueTopics = (dueMasteries ?? []).map((row: any) => {
+  const dueTopics = (dueMasteries ?? []).map((row) => {
     const overdueDays =
       row.next_review_at
         ? Math.max(

@@ -35,9 +35,9 @@ async function getExamData(courseId: string, userId: string) {
     .eq("file_type", "past_exam")
     .order("uploaded_at", { ascending: false });
 
-  const fileIds = (examFiles || []).map((f: any) => f.id);
+  const fileIds = (examFiles || []).map((f) => f.id);
 
-  let questionCounts: Record<string, number> = {};
+  const questionCounts: Record<string, number> = {};
   if (fileIds.length > 0) {
     const { data: counts } = await supabase
       .from("exam_questions")
@@ -158,7 +158,7 @@ export default async function ExamPrepPage({
       {examFiles.length > 0 && (
         <div className="space-y-4">
           <h2 className="font-bold text-white">Past Exams</h2>
-          {examFiles.map((file: any) => {
+          {examFiles.map((file) => {
             const qCount = questionCounts[file.id] || 0;
             return (
               <div
@@ -212,7 +212,7 @@ export default async function ExamPrepPage({
             </span>
           </div>
           <div className="space-y-3">
-            {pastSessions.map((session: any) => {
+            {pastSessions.map((session) => {
               const readinessColors: Record<string, string> = {
                 low: "text-red-400",
                 moderate: "text-amber-400",
@@ -223,7 +223,7 @@ export default async function ExamPrepPage({
                 <Link
                   key={session.id}
                   href={`/dashboard/courses/${courseId}/exam/${session.id}`}
-                  aria-label={`Review attempt from ${new Date(session.completed_at).toLocaleDateString()} — ${Math.round(session.predicted_score)}%`}
+                  aria-label={`Review attempt from ${new Date(session.completed_at ?? "").toLocaleDateString()} — ${Math.round(session.predicted_score ?? 0)}%`}
                   className={cn(
                     "group flex items-center justify-between text-sm",
                     "bg-slate-800/30 hover:bg-slate-800/60 rounded-lg px-4 py-3",
@@ -239,10 +239,10 @@ export default async function ExamPrepPage({
                     )}
                     <div className="min-w-0">
                       <span className="text-sm text-white font-bold tabular-nums">
-                        {Math.round(session.predicted_score)}%
+                        {Math.round(session.predicted_score ?? 0)}%
                       </span>
                       <span className="text-xs text-slate-500 ml-2">
-                        {new Date(session.completed_at).toLocaleDateString()}
+                        {new Date(session.completed_at ?? "").toLocaleDateString()}
                       </span>
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export default async function ExamPrepPage({
                     <span
                       className={cn(
                         "text-xs font-bold hidden sm:inline",
-                        readinessColors[session.exam_readiness] || "text-slate-400",
+                        readinessColors[session.exam_readiness ?? ""] || "text-slate-400",
                       )}
                     >
                       {session.exam_readiness}

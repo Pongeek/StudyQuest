@@ -89,8 +89,8 @@ export async function GET(request: Request) {
   // Pick a random topic
   const topic = topics[Math.floor(Math.random() * topics.length)];
   const courseRow =
-    (topic.episodes as any)?.courses ??
-    (Array.isArray(topic.episodes) ? (topic.episodes[0] as any)?.courses : null) ??
+    topic.episodes?.courses ??
+    (Array.isArray(topic.episodes) ? topic.episodes[0]?.courses : null) ??
     null;
   const courseTitle = courseRow?.title ?? "Your Course";
   // Use the course's output_language override so scrolls stay consistent with

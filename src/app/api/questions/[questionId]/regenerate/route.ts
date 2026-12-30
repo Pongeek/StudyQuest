@@ -105,13 +105,13 @@ export async function POST(
   // Flatten the nested topic / episode / course rows. Supabase types these
   // as object-or-array depending on the relationship cardinality, so we
   // normalize defensively.
-  const topic: any = Array.isArray(oldQuestion.topics)
+  const topic = Array.isArray(oldQuestion.topics)
     ? oldQuestion.topics[0]
     : oldQuestion.topics;
-  const episode: any = Array.isArray(topic?.episodes)
+  const episode = Array.isArray(topic?.episodes)
     ? topic.episodes[0]
     : topic?.episodes;
-  const course: any = Array.isArray(episode?.courses)
+  const course = Array.isArray(episode?.courses)
     ? episode.courses[0]
     : episode?.courses;
 

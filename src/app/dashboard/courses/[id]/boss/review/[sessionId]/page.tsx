@@ -92,7 +92,7 @@ export default async function BossReviewPage({
 
   const rtl =
     isRTL(episodeTitle) ||
-    answers.some((a: any) => isRTL(a.questions?.content || ""));
+    answers.some((a) => isRTL(a.questions?.content || ""));
 
   const debrief = session.debrief as {
     strengths?: string[];
@@ -101,7 +101,7 @@ export default async function BossReviewPage({
     xpBreakdown?: Record<string, number>;
   } | null;
 
-  const completedAt = new Date(session.completed_at);
+  const completedAt = new Date(session.completed_at ?? session.started_at);
   const startedAt = new Date(session.started_at);
   const durationMs = completedAt.getTime() - startedAt.getTime();
   const durationMin = Math.round(durationMs / 60000);
@@ -231,7 +231,7 @@ export default async function BossReviewPage({
         </h2>
 
         <div className="space-y-4">
-          {answers.map((answer: any, i: number) => {
+          {answers.map((answer, i) => {
             const q = answer.questions;
             const score = answer.ai_score ?? 0;
             const isCorrect = score >= 0.7;

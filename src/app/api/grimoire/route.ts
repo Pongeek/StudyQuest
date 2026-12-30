@@ -27,7 +27,7 @@ export async function getGrimoireDemons(userId: string): Promise<GrimoireDemon[]
     .eq("user_id", userId);
 
   if (!sessions || sessions.length === 0) return [];
-  const sessionIds = sessions.map((s: any) => s.id);
+  const sessionIds = sessions.map((s) => s.id);
 
   // 2. Fetch all quiz answers for those sessions
   const { data: quizAnswers } = await supabase
@@ -49,7 +49,7 @@ export async function getGrimoireDemons(userId: string): Promise<GrimoireDemon[]
 
   let grimAnswers: Array<{ question_id: string; ai_score: number; answered_at: string }> = [];
   if (grimSessions && grimSessions.length > 0) {
-    const grimIds = grimSessions.map((s: any) => s.id);
+    const grimIds = grimSessions.map((s) => s.id);
     const { data: ra } = await supabase
       .from("review_answers")
       .select("question_id, ai_score, answered_at")
@@ -107,7 +107,7 @@ export async function getGrimoireDemons(userId: string): Promise<GrimoireDemon[]
 
   if (!questions) return [];
 
-  return questions.map((q: any) => {
+  return questions.map((q) => {
     const meta = questionMap.get(q.id)!;
     return {
       questionId: q.id,

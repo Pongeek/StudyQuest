@@ -76,8 +76,8 @@ export async function POST(
   const { data: course } = await supabase
     .from("courses")
     .select("title, theme_name")
-    .eq("id", sourceFile?.course_id)
-    .single();
+    .eq("id", sourceFile?.course_id ?? "")
+    .maybeSingle();
 
   const { data: examQuestions } = await supabase
     .from("exam_questions")
@@ -90,17 +90,17 @@ export async function POST(
     .select("exam_question_id, ai_score, ai_feedback")
     .eq("exam_session_id", examSessionId);
 
-  const answerMap = new Map<string, any>(
-    (examAnswers || []).map((a: any) => [a.exam_question_id, a])
+  const answerMap = new Map(
+    (examAnswers || []).map((a) => [a.exam_question_id, a])
   );
 
-  const questions = (examQuestions || []).map((q: any) => ({
+  const questions = (examQuestions || []).map((q) => ({
     content: q.content,
     marks: q.marks,
     key_topics: q.topic_ids || [],
   }));
 
-  const answers = (examQuestions || []).map((q: any) => {
+  const answers = (examQuestions || []).map((q) => {
     const ans = answerMap.get(q.id);
     return {
       score: ans ? Number(ans.ai_score) : 0,

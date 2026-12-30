@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "./model";
 
 export interface ExtractedExamQuestion {
   type: "mcq" | "open";
@@ -38,7 +39,7 @@ export async function extractExamQuestions(
   // 8192-token cap was truncating mid-array. 32768 keeps comfortable
   // headroom; Sonnet 4.6 supports up to 64k output.
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 32768,
     messages: [
       {

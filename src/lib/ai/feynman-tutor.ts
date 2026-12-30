@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "./model";
 
 const client = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
 
@@ -41,7 +42,7 @@ Key concepts: ${keyConcepts.slice(0, 8).join(", ")}`;
       : conversation;
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 512,
     system: systemPrompt,
     messages,
@@ -74,7 +75,7 @@ export async function evaluateFeynmanSession(params: {
     .join("\n");
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 300,
     tools: [
       {

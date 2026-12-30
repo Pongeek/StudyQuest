@@ -37,7 +37,7 @@ export async function DELETE(
     .eq("id", episodeId)
     .single();
 
-  if (!episode || (episode.courses as any)?.user_id !== dbUser.id) {
+  if (!episode || episode.courses?.user_id !== dbUser.id) {
     return NextResponse.json({ error: "Episode not found" }, { status: 404 });
   }
 

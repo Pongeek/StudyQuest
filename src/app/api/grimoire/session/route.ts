@@ -70,7 +70,7 @@ export async function POST() {
   }
 
   // Shape questions to match ReviewEngine's ReviewQuestion interface
-  const shaped = questions.map((q: any) => ({
+  const shaped = questions.map((q) => ({
     id: q.id,
     type: q.type,
     content: q.content,

@@ -11,6 +11,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { withCoachPersona } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
 const client = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
 
@@ -153,7 +154,7 @@ export async function openClarifier(ctx: ClarifierContext): Promise<ClarifierRep
   userBlocks.push({ type: "text", text: "start" });
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1024,
     system: buildSystemPrompt(ctx),
     messages: [{ role: "user", content: userBlocks }],
@@ -187,7 +188,7 @@ export async function continueClarifier(
   messages.push({ role: "user", content: studentMessage });
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1024,
     system: buildSystemPrompt(ctx),
     messages,

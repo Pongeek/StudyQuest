@@ -22,16 +22,7 @@ export async function POST(_req: NextRequest) {
   const { data: dueMasteries, error: queueError } = await getDueReviewTopics(
     supabase,
     dbUser.id,
-    {
-      select: `
-        topic_id,
-        topics (
-          id,
-          title
-        )
-      `,
-      limit: MAX_TOPICS_PER_SESSION,
-    }
+    { limit: MAX_TOPICS_PER_SESSION }
   );
 
   if (queueError) {
@@ -59,8 +50,8 @@ export async function POST(_req: NextRequest) {
   const topicIds: string[] = [];
 
   for (const row of dueMasteries) {
-    const topicId = (row as any).topic_id as string;
-    const topicTitle = (row as any).topics?.title ?? "Unknown topic";
+    const topicId = row.topic_id as string;
+    const topicTitle = row.topics?.title ?? "Unknown topic";
     topicIds.push(topicId);
 
     // Fetch questions for this topic, skipping soft-replaced rows.

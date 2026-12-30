@@ -49,7 +49,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Rune not found" }, { status: 404 });
   }
 
-  const updates: Record<string, string | null> = {};
+  const updates: { front?: string; back?: string; edited_at?: string; suspended_at?: string | null } = {};
 
   if (hasText) {
     const front = typeof body.front === "string" ? body.front.trim() : "";

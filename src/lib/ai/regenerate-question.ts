@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import type { GeneratedQuestion, OutputLanguage } from "@/lib/ai/generate-questions";
+import { AI_MODEL } from "./model";
 
 /**
  * Single-question regenerator. Called when a student taps "🔄 regenerate"
@@ -66,7 +67,7 @@ export async function regenerateQuestion(params: {
   //     `correct_answer` — schema-required field missing → throw).
   // Matches the budget used by the full generator in generate-questions.ts.
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 8192,
     // Loremaster persona for tone consistency across the AI surface.
     // Persona has no impact on the schema — it just keeps voice consistent

@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
 const client = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
 
@@ -26,7 +27,7 @@ export async function generateScrollInsight(params: {
   const outputLanguage = params.outputLanguage ?? "auto";
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 256,
     // Loremaster persona — the daily Scroll is the Loremaster's voice
     // most directly. The persona's "Daily wisdom (Scroll)" rule applies.

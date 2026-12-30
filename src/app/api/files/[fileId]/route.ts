@@ -48,7 +48,7 @@ export async function GET(
   }
 
   // Verify ownership
-  const courseOwner = (fileRecord.courses as any)?.user_id;
+  const courseOwner = fileRecord.courses?.user_id;
   if (courseOwner !== dbUser.id) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
@@ -67,7 +67,7 @@ export async function GET(
 
   // Download the file server-side using the service role key
   let fileBlob: Blob | null = null;
-  let downloadError: any = null;
+  let downloadError: unknown = null;
 
   try {
     const result = await supabase.storage
@@ -83,7 +83,7 @@ export async function GET(
     console.error("Download error:", downloadError, "path:", storagePath);
 
     // If the error is InvalidKey (non-ASCII filename), return a specific message
-    const errMsg = downloadError?.message || "";
+    const errMsg = downloadError instanceof Error ? downloadError.message : "";
     if (errMsg.includes("InvalidKey") || errMsg.includes("Invalid key")) {
       return NextResponse.json(
         {

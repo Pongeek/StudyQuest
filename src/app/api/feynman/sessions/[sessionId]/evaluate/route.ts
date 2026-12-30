@@ -46,10 +46,8 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Session already completed" }, { status: 400 });
   }
 
-  const topic = session.topics as any;
-  const messages: ConversationMessage[] = Array.isArray(session.messages)
-    ? session.messages
-    : [];
+  const topic = session.topics;
+  const messages: ConversationMessage[] = session.messages;
 
   // Must have at least 3 student turns
   const turnCount = messages.filter((m) => m.role === "user").length;
@@ -85,8 +83,8 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
     today,
   });
 
-  // Update session
-  await supabase
+  // Claim the session atomically: only one of two simultaneous requests pays out.
+  const { data: claimed, error: claimError } = await supabase
     .from("feynman_sessions")
     .update({
       status: evaluation.passed ? "passed" : "abandoned",
@@ -94,13 +92,22 @@ export async function POST(_req: NextRequest, { params }: RouteParams) {
       xp_earned: xpEarned,
       completed_at: new Date().toISOString(),
     })
-    .eq("id", sessionId);
+    .eq("id", sessionId)
+    .eq("status", "active")
+    .select("id");
+  if (claimError) {
+    console.error("[feynman/evaluate] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete session" }, { status: 500 });
+  }
+  if (claimed.length === 0) {
+    return NextResponse.json({ error: "Session already completed" }, { status: 400 });
+  }
 
-  // Award XP + update last_study_date
+  // Award XP + update the streak
+  await supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned });
   await supabase
     .from("users")
     .update({
-      total_xp: newTotalXp,
       current_streak: streak.newStreak,
       longest_streak: Math.max(dbUser.longest_streak || 0, streak.newStreak),
       streak_freeze_tokens: streak.newFreezeTokens,

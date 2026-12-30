@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
 export interface GradingResult {
   score: number;
@@ -92,7 +93,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
   // no escape-character bugs on Hebrew/LaTeX feedback. Anthropic validates
   // the returned object against `input_schema` before delivering it.
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 512,
     // Loremaster persona — coats the feedback in a consistent coach voice
     // across grader / scroll / debrief. The user content below still

@@ -53,7 +53,7 @@ export default async function GrimoireSessionPage({ params }: PageProps) {
   if (!questions || questions.length === 0) redirect("/dashboard/grimoire");
 
   // Shape to ReviewEngine's ReviewQuestion interface
-  const shaped = questions.map((q: any) => ({
+  const shaped = questions.map((q) => ({
     id: q.id,
     type: q.type as "mcq" | "open",
     content: q.content,

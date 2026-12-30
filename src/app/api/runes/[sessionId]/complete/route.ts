@@ -114,30 +114,42 @@ export async function POST(
   const oldTotalXp = dbUser.total_xp || 0;
   const newTotalXp = oldTotalXp + xpEarned;
 
-  const userUpdate: Record<string, unknown> = {};
-  if (xpEarned > 0) userUpdate.total_xp = newTotalXp;
-  if (streakResult) {
-    userUpdate.current_streak = newStreak;
-    userUpdate.longest_streak = Math.max(dbUser.longest_streak || 0, newStreak);
-    userUpdate.last_study_date = laterDay(dbUser.last_study_date, today);
-    userUpdate.streak_freeze_tokens = streakResult.newFreezeTokens;
+  // Claim the session atomically: only one of two simultaneous requests pays out.
+  const { data: claimed, error: claimError } = await supabase
+    .from("rune_sessions")
+    .update({
+      completed_at: new Date().toISOString(),
+      rated_count: ratedCount,
+      due_rated_count: dueRatedCount,
+      again_count: againCount,
+      xp_earned: xpEarned,
+      queue_cleared: queueCleared,
+    })
+    .eq("id", sessionId)
+    .is("completed_at", null)
+    .select("id");
+  if (claimError) {
+    console.error("[runes/complete] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete session" }, { status: 500 });
   }
+  if (claimed.length === 0) {
+    return NextResponse.json({ error: "Session already completed" }, { status: 400 });
+  }
+
   // Independent writes — run together.
   await Promise.all([
-    Object.keys(userUpdate).length > 0
-      ? supabase.from("users").update(userUpdate).eq("id", dbUser.id)
-      : Promise.resolve(),
-    supabase
-      .from("rune_sessions")
-      .update({
-        completed_at: new Date().toISOString(),
-        rated_count: ratedCount,
-        due_rated_count: dueRatedCount,
-        again_count: againCount,
-        xp_earned: xpEarned,
-        queue_cleared: queueCleared,
-      })
-      .eq("id", sessionId),
+    xpEarned > 0 &&
+      supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned }),
+    streakResult &&
+      supabase
+        .from("users")
+        .update({
+          current_streak: newStreak,
+          longest_streak: Math.max(dbUser.longest_streak || 0, newStreak),
+          last_study_date: laterDay(dbUser.last_study_date, today),
+          streak_freeze_tokens: streakResult.newFreezeTokens,
+        })
+        .eq("id", dbUser.id),
   ]);
 
   // ── Achievements ────────────────────────────────────────────────────────────
