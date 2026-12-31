@@ -21,6 +21,7 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 - **Typed database.** `scripts/generate-db-types.mjs` builds a throwaway database from the migrations and writes `database.types.ts`; both Supabase clients use it. All 122 `any` lint errors are gone. A wrong column name (the cause of the 0% dashboard bug) is now a type error.
 - **Paid-twice fix for the remaining modes.** Review, rune and Feynman completion checked `completed_at`/`status` and then wrote, so simultaneous requests could each pay. They now claim the session with a conditional update, like quiz/boss/exam, and add XP only through `increment_user_xp`. `applyAchievementXP` uses the RPC too.
+- **Daily Scroll no longer stops mid-word.** The reply limit was 256 tokens, too low for Hebrew (13 of 24 saved scrolls had no closing punctuation). Now 1024, and a reply that still hits the limit is not saved.
 - **One AI model constant**, `src/lib/ai/model.ts`.
 - **End-to-end tests** in `e2e/`: production build + PostgREST + Postgres, with Clerk replaced by a cookie stand-in. They cover quiz, boss, review and rune completion, and one full quiz at phone size in Chromium.
 - **CI** runs types, lint, unit tests, build, security audit and the end-to-end tests. `react-hooks/set-state-in-effect` is a warning until the four quiz engines are merged.
