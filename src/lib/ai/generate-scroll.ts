@@ -28,7 +28,9 @@ export async function generateScrollInsight(params: {
 
   const message = await client.messages.create({
     model: AI_MODEL,
-    max_tokens: 256,
+    // Hebrew takes several times more tokens than English. The prompt keeps the
+    // text to 2-3 sentences; this is only a ceiling. 256 cut scrolls mid-word.
+    max_tokens: 1024,
     // Loremaster persona — the daily Scroll is the Loremaster's voice
     // most directly. The persona's "Daily wisdom (Scroll)" rule applies.
     system: COACH_PERSONA_SYSTEM,
@@ -55,6 +57,12 @@ Return ONLY the insight text, nothing else.`,
       },
     ],
   });
+
+  // Never save half a sentence: the route skips the scroll and tries again on
+  // the next visit.
+  if (message.stop_reason === "max_tokens") {
+    throw new Error("Scroll was cut off at the max_tokens limit");
+  }
 
   const content = message.content[0];
   if (content.type !== "text") throw new Error("Unexpected response type");
