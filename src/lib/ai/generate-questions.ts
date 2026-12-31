@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "./model";
 
 export interface GeneratedQuestion {
   type: "mcq" | "open";
@@ -65,7 +66,7 @@ export async function generateTopicQuestions(params: {
   //     easily exceed 8k. The previous 8192 cap was truncating mid-tool-
   //     input, returning an empty `{}` to the caller.
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 32768,
     tools: [
       {

@@ -51,6 +51,23 @@ export async function POST(
     return NextResponse.json({ error: "Session already completed" }, { status: 400 });
   }
 
+  // Claim the session atomically: only one of two simultaneous requests pays out.
+  const { data: claimed, error: claimError } = await supabase
+    .from("review_sessions")
+    .update({
+      completed_at: new Date().toISOString(),
+    })
+    .eq("id", sessionId)
+    .is("completed_at", null)
+    .select("id");
+  if (claimError) {
+    console.error("[review/complete] claim failed:", claimError);
+    return NextResponse.json({ error: "Failed to complete session" }, { status: 500 });
+  }
+  if (claimed.length === 0) {
+    return NextResponse.json({ error: "Session already completed" }, { status: 400 });
+  }
+
   // Load all answers for this session. confidence (migration 023) feeds the
   // per-topic confidence-adjusted SM-2 schedule below.
   const { data: answers } = await supabase
@@ -129,11 +146,11 @@ export async function POST(
       .single();
 
     const currentState = {
-      intervalDays: (mastery as any)?.review_interval_days ?? 1,
-      easeFactor: (mastery as any)?.ease_factor ?? 2.5,
-      reviewCount: (mastery as any)?.review_count ?? 0,
+      intervalDays: mastery?.review_interval_days ?? 1,
+      easeFactor: mastery?.ease_factor ?? 2.5,
+      reviewCount: mastery?.review_count ?? 0,
     };
-    const currentMasteryLevel: number = (mastery as any)?.mastery_level ?? 0;
+    const currentMasteryLevel: number = mastery?.mastery_level ?? 0;
 
     // Per-topic, undampened confidence fold (ADR-0001). A topic with no
     // confidence ratings has zero confidence influence — its quality is the
@@ -152,16 +169,14 @@ export async function POST(
     }
 
     // Update mastery row — SR fields always, mastery_level only when bumped.
-    const update: Record<string, unknown> = {
+    const update = {
       last_reviewed_at: new Date().toISOString(),
       next_review_at: nextSr.nextReviewAt.toISOString(),
       review_interval_days: nextSr.intervalDays,
       ease_factor: nextSr.easeFactor,
       review_count: nextSr.reviewCount,
+      ...(evolved && { mastery_level: newMasteryLevel }),
     };
-    if (evolved) {
-      update.mastery_level = newMasteryLevel;
-    }
 
     await supabase
       .from("user_topic_mastery")
@@ -171,7 +186,7 @@ export async function POST(
 
     perTopicResults.push({
       topicId,
-      topicTitle: (mastery as any)?.topics?.title ?? "Unknown topic",
+      topicTitle: mastery?.topics?.title ?? "Unknown topic",
       scorePct: Math.round(scorePct),
       oldInterval: currentState.intervalDays,
       newInterval: nextSr.intervalDays,
@@ -243,10 +258,10 @@ export async function POST(
   const oldTotalXp = dbUser.total_xp || 0;
   const newTotalXp = oldTotalXp + xpEarned;
 
+  await supabase.rpc("increment_user_xp", { p_user_id: dbUser.id, amount: xpEarned });
   await supabase
     .from("users")
     .update({
-      total_xp: newTotalXp,
       current_streak: newStreak,
       longest_streak: newLongestStreak,
       last_study_date: laterDay(dbUser.last_study_date, today),
@@ -254,11 +269,10 @@ export async function POST(
     })
     .eq("id", dbUser.id);
 
-  // Mark review session complete
+  // Store the result on the session claimed above
   await supabase
     .from("review_sessions")
     .update({
-      completed_at: new Date().toISOString(),
       xp_earned: xpEarned,
       question_count: totalAnswers,
       correct_count: correctAnswers,
@@ -269,7 +283,7 @@ export async function POST(
   // Achievements — evaluate every applicable Condition via the shared
   // condition-based evaluator (evaluate-all; replaces the review-only fork).
   // The shell applies condition XP atomically via increment_user_xp, so the
-  // session-XP absolute set above is its base. Review tracks no combo and
+  // session XP added above is its base. Review tracks no combo and
   // completes no episode, so maxCombo/sessionDurationMs are null and
   // completedEpisodeIds is empty; quiz-only badges never fire here.
   const newAchievements = await awardSessionAchievements({

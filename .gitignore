@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-e2e/
 /out/
 
 # production
@@ -58,3 +59,6 @@ storybook-static
 .playwright-mcp/
 generated_imgs/
 .superpowers/
+
+# storybook runtime lock
+.storybook/storybook.lock

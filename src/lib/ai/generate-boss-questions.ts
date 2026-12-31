@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "./model";
 
 export interface BossQuestion {
   type: "mcq" | "open";
@@ -56,7 +57,7 @@ export async function generateBossFightQuestions(params: {
   // stream and accumulate the final message. Streaming keeps the connection
   // alive while Claude writes, regardless of duration.
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     // 32768 keeps comfortable headroom for 15 questions with full MCQ
     // options + explanation + source_topics in Hebrew or other multi-byte
     // languages. Sonnet 4.6 supports up to 64k output tokens.

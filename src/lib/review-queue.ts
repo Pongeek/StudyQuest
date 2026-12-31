@@ -6,13 +6,12 @@
 // definition lives in one place.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./supabase/database.types";
 
-/** Default projection — enough for the topic-title chip surfaces. */
-export const DUE_REVIEW_SELECT = "topic_id, next_review_at, topics(title)";
+const DUE_REVIEW_SELECT =
+  "topic_id, next_review_at, last_score, mastery_level, topics(id, title, episodes(id, title, courses(id, title, theme_name)))";
 
 export interface DueReviewOptions {
-  /** Custom PostgREST select — the API routes need episode/course joins. */
-  select?: string;
   /** Cap the number of due topics (used to size a review session). */
   limit?: number;
   /** Cutoff timestamp (ISO). Defaults to the call time. */
@@ -22,19 +21,18 @@ export interface DueReviewOptions {
 /**
  * Topics due for spaced-repetition review for one user, ordered by how overdue
  * they are (soonest next_review_at first). Returns the raw PostgREST response
- * `{ data, error }` for the requested projection, so callers keep their own
- * error handling and row mapping.
+ * `{ data, error }`, so callers keep their own error handling and row mapping.
  */
 export function getDueReviewTopics(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   userId: string,
   opts: DueReviewOptions = {}
 ) {
-  const { select = DUE_REVIEW_SELECT, limit, now = new Date().toISOString() } = opts;
+  const { limit, now = new Date().toISOString() } = opts;
 
   let query = supabase
     .from("user_topic_mastery")
-    .select(select)
+    .select(DUE_REVIEW_SELECT)
     .eq("user_id", userId)
     .not("next_review_at", "is", null)
     .lte("next_review_at", now)

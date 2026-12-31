@@ -12,6 +12,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import type { OutputLanguage } from "@/lib/ai/generate-questions";
+import { AI_MODEL } from "./model";
 
 /** Deck-size bounds — prompt guidance + server-side clamp. */
 export const RUNE_MIN_CARDS = 8;
@@ -74,7 +75,7 @@ export async function generateRunes(params: {
   );
 
   const stream = client.messages.stream({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 8192,
     system: COACH_PERSONA_SYSTEM,
     tools: [

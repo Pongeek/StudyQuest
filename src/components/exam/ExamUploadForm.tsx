@@ -43,7 +43,7 @@ export default function ExamUploadForm({ courseId }: ExamUploadFormProps) {
       });
 
       const text = await res.text();
-      let data: any;
+      let data: { error?: string; detail?: string; questionCount?: number };
       try {
         data = JSON.parse(text);
       } catch {
@@ -54,7 +54,7 @@ export default function ExamUploadForm({ courseId }: ExamUploadFormProps) {
         // Surface the specific server-side reason so the user knows what
         // to do. Most common: NO_TEXT_LAYER on scanned-image PDFs.
         const headline = data.error || "Failed to process exam";
-        const detail = data.detail as string | undefined;
+        const detail = data.detail;
         if (detail) {
           toast.error(headline, { description: detail, duration: 10000 });
         } else {

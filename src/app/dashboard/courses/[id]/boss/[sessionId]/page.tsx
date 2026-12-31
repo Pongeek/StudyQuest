@@ -47,9 +47,9 @@ async function getBossFightData(sessionId: string, courseId: string, userId: str
     .eq("episode_id", session.episode_id)
     .order("order_index");
 
-  const preppedTopics: PreppedTopic[] = (episodeTopics ?? []).map((t: any) => {
+  const preppedTopics: PreppedTopic[] = (episodeTopics ?? []).map((t) => {
     const myMastery = (t.user_topic_mastery ?? []).find(
-      (m: any) => m.user_id === dbUser.id
+      (m) => m.user_id === dbUser.id
     );
     return {
       title: t.title as string,
@@ -65,7 +65,7 @@ async function getBossFightData(sessionId: string, courseId: string, userId: str
 
   return {
     session,
-    questions: questions.map((q: any) => ({
+    questions: questions.map((q) => ({
       id: q.id,
       type: q.type as "mcq" | "open",
       content: q.content,

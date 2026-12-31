@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
 export interface ExamGradingResult {
   score: number;
@@ -69,7 +70,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   // Tool use enforces schema at the API layer — no JSON parsing of
   // free-form text means no bad-escaped-character bugs on Hebrew/LaTeX.
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1024,
     // Loremaster persona — same voice as quiz grader, applied to exam grading.
     system: COACH_PERSONA_SYSTEM,
@@ -118,7 +119,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   };
 }
 
-export interface ExamDebriefResult {
+export type ExamDebriefResult = {
   predicted_score_pct: number;
   strongest_areas: string[];
   critical_gaps: string[];
@@ -143,7 +144,7 @@ export async function generateExamDebrief(params: {
   }));
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1024,
     // Loremaster persona — end-of-exam debrief speaks in the coach voice.
     system: COACH_PERSONA_SYSTEM,

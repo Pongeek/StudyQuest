@@ -89,8 +89,8 @@ export async function POST(
     }
   }
 
-  const episode = topic.episodes as any;
-  const course = episode.courses as any;
+  const episode = topic.episodes;
+  const course = episode.courses;
 
   // Calculate page count from source_pages for scaling question count
   const sourcePages = topic.source_pages as { start: number; end: number } | null;

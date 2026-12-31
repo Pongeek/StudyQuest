@@ -17,6 +17,17 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 ---
 
+## Safety net (Dec 2026)
+
+- **Typed database.** `scripts/generate-db-types.mjs` builds a throwaway database from the migrations and writes `database.types.ts`; both Supabase clients use it. All 122 `any` lint errors are gone. A wrong column name (the cause of the 0% dashboard bug) is now a type error.
+- **Paid-twice fix for the remaining modes.** Review, rune and Feynman completion checked `completed_at`/`status` and then wrote, so simultaneous requests could each pay. They now claim the session with a conditional update, like quiz/boss/exam, and add XP only through `increment_user_xp`. `applyAchievementXP` uses the RPC too.
+- **One AI model constant**, `src/lib/ai/model.ts`.
+- **End-to-end tests** in `e2e/`: production build + PostgREST + Postgres, with Clerk replaced by a cookie stand-in. They cover quiz, boss, review and rune completion, and one full quiz at phone size in Chromium.
+- **CI** runs types, lint, unit tests, build, security audit and the end-to-end tests. `react-hooks/set-state-in-effect` is a warning until the four quiz engines are merged.
+- **Live database drift:** the live project has `user_talents`, `users.talent_points_unspent` and `users.last_respec_at`, which no migration creates and no code uses. The generated types leave them out.
+
+---
+
 ## What shipped in May 2026
 
 Each subsection here is a contained feature with its own files + migration. If you're picking up work and one of these is being touched, read the matching subsection first.

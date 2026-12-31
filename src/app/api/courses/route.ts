@@ -5,6 +5,9 @@ import { extractPagesFromBuffer } from "@/lib/pdf/extract-text";
 import { extractCourseStructure } from "@/lib/ai/extract-course";
 
 // Covers the extraction too: after() work counts toward this limit.
+const FILE_TYPES = ["lecture", "notes", "past_exam"] as const;
+type FileType = (typeof FILE_TYPES)[number];
+
 export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
@@ -89,11 +92,12 @@ export async function POST(request: NextRequest) {
   }
 
   // Collect file data and upload to Supabase Storage
-  const filesData: Array<{ buffer: Buffer; name: string; type: string }> = [];
+  const filesData: Array<{ buffer: Buffer; name: string; type: FileType }> = [];
 
   for (let i = 0; i < fileCount; i++) {
     const file = formData.get(`file_${i}`) as File | null;
-    const fileType = (formData.get(`type_${i}`) as string) || "lecture";
+    const requestedType = formData.get(`type_${i}`);
+    const fileType = FILE_TYPES.find((t) => t === requestedType) ?? "lecture";
 
     if (!file) continue;
 
@@ -105,7 +109,7 @@ export async function POST(request: NextRequest) {
     const ext = file.name.replace(/.*\./, ".");
     const sanitizedName = `${Date.now()}-file${i}${ext}`;
     const storagePath = `courses/${course.id}/${sanitizedName}`;
-    const { data: uploadData } = await supabase.storage
+    await supabase.storage
       .from("course-files")
       .upload(storagePath, buffer, {
         contentType: "application/pdf",

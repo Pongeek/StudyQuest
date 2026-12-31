@@ -24,6 +24,16 @@ export default defineConfig({
         },
       },
       {
+        // The real app and database, started by e2e/setup.mjs. See README.
+        test: {
+          name: 'e2e',
+          environment: 'node',
+          include: ['e2e/**/*.e2e.ts'],
+          globalSetup: ['./e2e/setup.mjs'],
+          testTimeout: 60_000,
+        },
+      },
+      {
         extends: true,
         plugins: [
           // The plugin will run tests for the stories defined in your Storybook config

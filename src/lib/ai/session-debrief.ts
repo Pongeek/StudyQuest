@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
+import { AI_MODEL } from "./model";
 
-export interface SessionDebrief {
+export type SessionDebrief = {
   strengths: string[];
   gaps: string[];
   next_topic: string;
@@ -29,7 +30,7 @@ export async function generateSessionDebrief(params: {
     .join("\n\n");
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 1024,
     // Loremaster persona — debrief voice. The persona's tone rule for
     // debriefs is "brief assessment, then next move, no motivational speech."

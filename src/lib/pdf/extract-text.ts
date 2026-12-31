@@ -21,7 +21,7 @@ export async function extractPagesFromBuffer(buffer: Buffer): Promise<PDFExtract
   const result = await extractText(new Uint8Array(buffer));
 
   const pages: string[] = Array.isArray(result.text)
-    ? result.text.map((p: any) => String(p))
+    ? result.text.map((p) => String(p))
     : [String(result.text || "")];
 
   const totalPages = result.totalPages || pages.length;

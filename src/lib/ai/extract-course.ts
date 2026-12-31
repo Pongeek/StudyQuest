@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "./model";
 
 export interface TopicStructure {
   title: string;
@@ -173,7 +174,7 @@ ${buildLanguageRule(outputLanguage)}
   });
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL,
     max_tokens: 8192,
     messages: [
       {

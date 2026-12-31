@@ -28,8 +28,8 @@ async function getBossPrepData(episodeId: string, courseId: string, clerkId: str
     .eq("id", episodeId)
     .single();
 
-  if (!episode || (episode.courses as any).user_id !== dbUser.id) return null;
-  if ((episode.courses as any).id !== courseId) return null;
+  if (!episode || episode.courses.user_id !== dbUser.id) return null;
+  if (episode.courses.id !== courseId) return null;
 
   // Fetch topics in this episode
   const { data: topics } = await supabase
@@ -57,7 +57,7 @@ async function getBossPrepData(episodeId: string, courseId: string, clerkId: str
   const sessions = recentSessions || [];
   const bestScore =
     sessions.length > 0
-      ? Math.max(...sessions.map((s: any) => s.score_pct ?? 0))
+      ? Math.max(...sessions.map((s) => s.score_pct ?? 0))
       : null;
 
   return {
@@ -133,7 +133,7 @@ export default async function BossPrepPage({
                 Topics Covered
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {topics.map((t: any) => (
+                {topics.map((t) => (
                   <span
                     key={t.id}
                     className="text-xs bg-white/[0.04] border border-white/[0.07] text-slate-400 px-2.5 py-1 rounded-full"
@@ -215,7 +215,7 @@ export default async function BossPrepPage({
           </p>
         ) : (
           <div className="space-y-2">
-            {recentSessions.map((session: any) => {
+            {recentSessions.map((session) => {
               const score = Math.round(session.score_pct ?? 0);
               const isPassing = score >= 70;
               return (

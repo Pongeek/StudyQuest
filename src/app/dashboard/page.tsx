@@ -12,9 +12,7 @@ import { Button } from "@/components/ui/button";
 import { getDueReviewTopics } from "@/lib/review-queue";
 import {
   countDueRunes,
-  embedOne,
   getDueRuneCards,
-  DUE_RUNE_CHIP_SELECT,
 } from "@/lib/runes-queue";
 import TodaysMission from "@/components/dashboard/TodaysMission";
 import ReviewQueueCard from "@/components/dashboard/ReviewQueueCard";
@@ -114,11 +112,9 @@ async function getProgressCounts(userId: string) {
   ]);
 
   const masteredByCourse = new Map<string, number>();
-  for (const row of (masteredRes.data ?? []) as Array<{ topics: unknown }>) {
-    const topic = embedOne(row.topics) as { episodes?: unknown } | undefined;
-    const episode = embedOne(topic?.episodes) as { course_id?: string } | undefined;
-    if (!episode?.course_id) continue;
-    masteredByCourse.set(episode.course_id, (masteredByCourse.get(episode.course_id) ?? 0) + 1);
+  for (const row of masteredRes.data ?? []) {
+    const courseId = row.topics.episodes.course_id;
+    masteredByCourse.set(courseId, (masteredByCourse.get(courseId) ?? 0) + 1);
   }
 
   return {
@@ -144,7 +140,7 @@ async function getReviewQueue(userId: string) {
   const supabase = createServiceClient();
   const { data } = await getDueReviewTopics(supabase, userId);
 
-  return (data ?? []).map((row: any) => ({
+  return (data ?? []).map((row) => ({
     topicId: row.topic_id as string,
     topicTitle: (row.topics?.title ?? "Unknown topic") as string,
   }));
@@ -157,18 +153,14 @@ async function getReviewQueue(userId: string) {
  */
 async function getRunesDue(userId: string) {
   const supabase = createServiceClient();
-  // Chip projection — no card text on the wire; we only need topic titles.
   const [count, { data: dueRows }] = await Promise.all([
     countDueRunes(supabase, userId),
-    getDueRuneCards(supabase, userId, { limit: 12, select: DUE_RUNE_CHIP_SELECT }),
+    getDueRuneCards(supabase, userId, { limit: 12 }),
   ]);
 
   const titles: string[] = [];
-  for (const row of ((dueRows as unknown[]) ?? [])) {
-    const card = embedOne((row as { rune_cards?: unknown }).rune_cards) as
-      | { topics?: { title?: string | null } | { title?: string | null }[] | null }
-      | undefined;
-    const title = embedOne(card?.topics)?.title ?? "Unknown topic";
+  for (const row of dueRows ?? []) {
+    const { title } = row.rune_cards.topics;
     if (!titles.includes(title)) titles.push(title);
     if (titles.length >= 3) break;
   }
@@ -208,7 +200,7 @@ async function getRecommendations(userId: string) {
 
   // 2) Collect every topic id, then look up the user's mastery in one round-trip
   const allTopicIds: string[] = [];
-  for (const course of courses as any[]) {
+  for (const course of courses) {
     for (const episode of course.episodes || []) {
       for (const topic of episode.topics || []) {
         allTopicIds.push(topic.id);
@@ -224,7 +216,7 @@ async function getRecommendations(userId: string) {
     .in("topic_id", allTopicIds);
 
   const masteryByTopic = new Map<string, number>(
-    (masteryRows || []).map((r: any) => [r.topic_id as string, (r.mastery_level as number) ?? 0])
+    (masteryRows || []).map((r) => [r.topic_id as string, (r.mastery_level as number) ?? 0])
   );
 
   // 3) Walk every course in curriculum order, collecting unmastered topics
@@ -237,14 +229,14 @@ async function getRecommendations(userId: string) {
   };
 
   const candidates: Recommendation[] = [];
-  for (const course of courses as any[]) {
+  for (const course of courses) {
     const sortedEpisodes = (course.episodes || [])
       .slice()
-      .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0));
+      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
     for (const episode of sortedEpisodes) {
       const sortedTopics = (episode.topics || [])
         .slice()
-        .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0));
+        .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
       for (const topic of sortedTopics) {
         const masteryLevel = masteryByTopic.get(topic.id) ?? 0;
         if (masteryLevel >= 2) continue; // skip already-mastered topics
@@ -280,7 +272,7 @@ async function getStudyPlans(userDbId: string) {
   if (!examCourses || examCourses.length === 0) return [];
 
   // 2) For each course, pull episodes + topics + mastery + boss status
-  const courseIds = examCourses.map((c: any) => c.id);
+  const courseIds = examCourses.map((c) => c.id);
 
   const [episodesRes, topicsRes, masteryRes, bossRes] = await Promise.all([
     supabase
@@ -305,13 +297,13 @@ async function getStudyPlans(userDbId: string) {
   const episodes = episodesRes.data || [];
   const topics = topicsRes.data || [];
   const masteryByTopic = new Map<string, { level: number; nextReview: string | null }>(
-    (masteryRes.data || []).map((m: any) => [
+    (masteryRes.data || []).map((m) => [
       m.topic_id as string,
       { level: m.mastery_level as number, nextReview: m.next_review_at as string | null },
     ])
   );
   const defeatedBosses = new Set(
-    (bossRes.data || []).map((b: any) => b.episode_id as string)
+    (bossRes.data || []).map((b) => b.episode_id as string)
   );
 
   const today = new Date();
@@ -319,23 +311,23 @@ async function getStudyPlans(userDbId: string) {
 
   const plans: StudyPlan[] = [];
   for (const course of examCourses) {
-    const courseEpisodes = episodes.filter((e: any) => e.course_id === course.id);
-    const courseEpisodeIds = new Set(courseEpisodes.map((e: any) => e.id));
-    const courseTopics = topics.filter((t: any) => courseEpisodeIds.has(t.episode_id));
+    const courseEpisodes = episodes.filter((e) => e.course_id === course.id);
+    const courseEpisodeIds = new Set(courseEpisodes.map((e) => e.id));
+    const courseTopics = topics.filter((t) => courseEpisodeIds.has(t.episode_id));
 
     // Map topics → StudyPlanTopic
-    const planTopics: StudyPlanTopic[] = courseTopics.map((t: any) => ({
+    const planTopics: StudyPlanTopic[] = courseTopics.map((t) => ({
       topicId: t.id,
       topicTitle: t.title,
       episodeId: t.episode_id,
       episodeTitle:
-        courseEpisodes.find((e: any) => e.id === t.episode_id)?.title || "Episode",
+        courseEpisodes.find((e) => e.id === t.episode_id)?.title || "Episode",
       masteryLevel: masteryByTopic.get(t.id)?.level ?? 0,
       orderIndex: t.order_index ?? 0,
     }));
 
     // Map episodes → StudyPlanEpisode (boss unlocked when ALL topics ≥ 1)
-    const planEpisodes: StudyPlanEpisode[] = courseEpisodes.map((e: any) => {
+    const planEpisodes: StudyPlanEpisode[] = courseEpisodes.map((e) => {
       const epTopics = planTopics.filter((t) => t.episodeId === e.id);
       const bossUnlocked =
         epTopics.length > 0 && epTopics.every((t) => t.masteryLevel >= 1);
@@ -391,7 +383,7 @@ async function getGrimoireCount(userId: string): Promise<number> {
   const { data: answers } = await supabase
     .from("quiz_answers")
     .select("question_id, ai_score")
-    .in("session_id", sessions.map((s: any) => s.id));
+    .in("session_id", sessions.map((s) => s.id));
 
   if (!answers) return 0;
 
@@ -624,7 +616,7 @@ export default async function DashboardPage({
         {/* Empty-state branch was here — now unreachable because the page
             early-returns to <EmptyDashboardHero/> at courses.length === 0. */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {courses.map((course: any) => {
+            {courses.map((course) => {
               const courseStatus = effectiveStatus(course.status, course.created_at);
               const episodeCount = course.episode_count || 0;
               const topicCount = course.topic_count || 0;
@@ -824,7 +816,7 @@ export default async function DashboardPage({
 
         {recentAchievements.length > 0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recentAchievements.map((ua: any) => (
+            {recentAchievements.map((ua) => (
               <div
                 key={ua.id}
                 style={{ ["--alive-rgb" as string]: "245 158 11" }}

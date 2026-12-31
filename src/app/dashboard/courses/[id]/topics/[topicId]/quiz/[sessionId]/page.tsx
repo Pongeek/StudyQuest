@@ -75,7 +75,7 @@ export default async function QuizPage({
       questions={questions}
       topicTitle={topic?.title || ""}
       topicSummary={topic?.summary || ""}
-      episodeTitle={(topic?.episodes as any)?.title || ""}
+      episodeTitle={topic?.episodes?.title || ""}
       userTotalXp={userTotalXp}
     />
   );

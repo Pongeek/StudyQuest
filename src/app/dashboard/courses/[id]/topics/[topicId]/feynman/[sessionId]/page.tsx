@@ -37,7 +37,7 @@ export default async function FeynmanSessionPage({ params }: PageProps) {
     redirect(`/dashboard/courses/${courseId}/topics/${topicId}`);
   }
 
-  const topic = session.topics as any;
+  const topic = session.topics;
 
   return (
     <div className="py-2">
@@ -46,7 +46,7 @@ export default async function FeynmanSessionPage({ params }: PageProps) {
         topicTitle={topic?.title ?? "Topic"}
         courseId={courseId}
         topicId={topicId}
-        initialMessages={Array.isArray(session.messages) ? session.messages : []}
+        initialMessages={session.messages}
       />
     </div>
   );

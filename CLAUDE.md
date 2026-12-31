@@ -25,6 +25,9 @@ npm run dev      # next dev
 npm run build    # next build
 npm run start    # next start
 npm run lint     # eslint
+npm test         # unit tests
+npm run test:e2e # real app + throwaway database + one browser quiz (needs local Postgres + PostgREST, see README)
+npm run db:types # regenerate src/lib/supabase/database.types.ts after adding a migration
 ```
 
 ---
@@ -258,7 +261,10 @@ The migration files live in `supabase/migrations/`. Always update this list when
 ### Gotchas (don't break)
 
 - **Router refresh timing:** never call `router.refresh()` right after `/complete` returns — server pages will see `completed_at` and redirect/404 before the celebration plays. Refresh on the **navigation button onClick** (Back to Course, Return to Realm, etc.). Applied in `SessionDebrief`, `ExamDebrief`, `ReviewSummary`, `BossFightEngine` victory screen.
-- **Session completion is server-scored and pays once.** The quiz, boss and exam `/complete` routes read the saved answers (`lib/session-results.ts`), never the request body, then claim the session with `.is("completed_at", null).select("id")` before touching XP or mastery. A repeat returns the stored result. Add XP only through the `increment_user_xp` RPC. Answer routes must call `getOpenSession()` (`lib/ownership.ts`) before writing.
+- **Session completion is server-scored and pays once.** The quiz, boss and exam `/complete` routes read the saved answers (`lib/session-results.ts`), never the request body, then claim the session with `.is("completed_at", null).select("id")` before touching XP or mastery. A repeat returns the stored result (review, rune and Feynman answer 400 instead). Add XP only through the `increment_user_xp` RPC. Answer routes must call `getOpenSession()` (`lib/ownership.ts`) before writing.
+- **Database types are generated.** `database.types.ts` comes from the migrations through `npm run db:types`, and CI fails when it is stale. Do not cast query results to `any`; a wrong column name must stay a type error. JSON column shapes are listed in `scripts/generate-db-types.mjs`.
+- **The AI model name lives in `src/lib/ai/model.ts`** and nowhere else.
+- **`E2E_FAKE_AUTH` swaps Clerk for a cookie stand-in** (`e2e/clerk/`) in end-to-end tests. `next.config.ts` refuses it on Vercel. Never set it in a deployed environment.
 - **Quizzes never lower mastery.** Use `resolveMasteryLevel`, not `calculateMasteryLevel` directly: the quiz formula tops out at 3, bosses and reviews reach 5. "Mastered" means `mastery_level >= 2` everywhere.
 - **Streak days are local days.** Use `getStudyDay()` (reads the `sq-tz` cookie set by `TimezoneCookie`), not `new Date().toISOString()`.
 - **Background work goes in `after()`.** A bare promise after the response can be frozen on Vercel. `effectiveStatus()` shows anything "processing" for over 10 minutes as failed.

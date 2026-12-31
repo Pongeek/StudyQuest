@@ -660,7 +660,7 @@ function BossFightEngineInner({
                 The <span className="text-white font-semibold">{episodeTitle}</span> boss guards the
                 knowledge of this episode. Its {totalTrials} trials draw from{" "}
                 <span className="text-white font-semibold">every topic</span> in the episode — not
-                just the ones you've practiced. Each miss costs 15 HP.
+                just the ones you&apos;ve practiced. Each miss costs 15 HP.
               </p>
             </motion.div>
 

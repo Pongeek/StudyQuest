@@ -46,10 +46,8 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Session is no longer active" }, { status: 400 });
   }
 
-  const topic = session.topics as any;
-  const existingMessages: ConversationMessage[] = Array.isArray(session.messages)
-    ? session.messages
-    : [];
+  const topic = session.topics;
+  const existingMessages: ConversationMessage[] = session.messages;
 
   // Append student's message
   const updatedMessages: ConversationMessage[] = [

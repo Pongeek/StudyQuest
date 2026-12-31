@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     .eq("id", episodeId)
     .single();
 
-  if (!episode || (episode.courses as any).user_id !== dbUser.id) {
+  if (!episode || episode.courses.user_id !== dbUser.id) {
     return NextResponse.json({ error: "Episode not found" }, { status: 404 });
   }
 
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   }
 
   const allAttempted = topics.every(
-    (t: any) => (t.user_topic_mastery?.[0]?.mastery_level ?? 0) >= 1
+    (t) => (t.user_topic_mastery?.[0]?.mastery_level ?? 0) >= 1
   );
 
   // TODO: Remove this bypass after testing — lets users start a boss fight
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     const courseIdForExams = (episode as { course_id: string }).course_id;
     let examSamples: { content: string; modelAnswer?: string; marks?: number }[] = [];
     try {
-      const episodeTopicIds = topics.map((t: any) => t.id as string);
+      const episodeTopicIds = topics.map((t) => t.id as string);
       const { data: courseExamRows } = await supabase
         .from("exam_questions")
         .select("content, model_answer, topic_ids, marks")
@@ -123,12 +123,12 @@ export async function POST(request: NextRequest) {
         .limit(40);
 
       const allRows = courseExamRows ?? [];
-      const episodeRelevant = allRows.filter((r: any) => {
+      const episodeRelevant = allRows.filter((r) => {
         const tids: string[] = Array.isArray(r.topic_ids) ? r.topic_ids : [];
         return tids.some((t) => episodeTopicIds.includes(t));
       });
       const pool = episodeRelevant.length >= 2 ? episodeRelevant : allRows;
-      examSamples = pool.slice(0, 5).map((r: any) => ({
+      examSamples = pool.slice(0, 5).map((r) => ({
         content: r.content as string,
         modelAnswer: (r.model_answer as string) || undefined,
         marks: typeof r.marks === "number" ? r.marks : undefined,
@@ -146,8 +146,8 @@ export async function POST(request: NextRequest) {
     try {
       bossQuestions = await generateBossFightQuestions({
         episodeTitle: episode.title,
-        courseSubject: (episode.courses as any).subject || "",
-        topics: topics.map((t: any) => ({
+        courseSubject: episode.courses.subject || "",
+        topics: topics.map((t) => ({
           id: t.id,
           title: t.title,
           summary: t.summary,
@@ -158,13 +158,13 @@ export async function POST(request: NextRequest) {
       console.log(
         `[boss-fight] generated ${bossQuestions.length} questions in ${Math.round((Date.now() - generateStart) / 1000)}s`
       );
-    } catch (err: any) {
+    } catch (err) {
       const elapsed = Math.round((Date.now() - generateStart) / 1000);
       console.error(`[boss-fight] generation FAILED after ${elapsed}s:`, err);
       return NextResponse.json(
         {
           error: "Boss question generation failed",
-          detail: err?.message ?? String(err),
+          detail: err instanceof Error ? err.message : String(err),
           stage: "generate",
           elapsedSeconds: elapsed,
         },
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Map topic titles to IDs for source_topic_ids
-    const titleToId = new Map(topics.map((t: any) => [t.title, t.id]));
+    const titleToId = new Map(topics.map((t) => [t.title, t.id]));
 
     const questionRows = bossQuestions.map((q) => ({
       episode_id: episodeId,
@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
       difficulty: q.difficulty,
       source_topic_ids: q.source_topics
         .map((title) => titleToId.get(title))
-        .filter(Boolean),
+        .filter((id) => id !== undefined),
     }));
 
     const { error: insertError } = await supabase
