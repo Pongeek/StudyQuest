@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import {
   Target,
   Clock,
@@ -277,7 +277,7 @@ export default async function TopicMasteryPanel({
                   <details className="group pixel-border bg-amber-500/[0.04]">
                     <summary className="flex items-center justify-between gap-3 px-3 py-2.5 cursor-pointer list-none select-none">
                       <span
-                        dir="auto"
+                        dir={contentDir(q.content)}
                         className="text-xs sm:text-sm text-slate-200 truncate flex-1 group-open:whitespace-normal group-open:truncate-none"
                       >
                         <MarkdownInline>{q.content}</MarkdownInline>
@@ -290,7 +290,7 @@ export default async function TopicMasteryPanel({
                       </span>
                     </summary>
                     <div className="px-3 pb-3 pt-1 text-xs text-slate-400 border-t border-amber-500/10">
-                      <div dir="auto" className="text-slate-300 leading-relaxed">
+                      <div dir={contentDir(q.content)} className="text-slate-300 leading-relaxed">
                         <MarkdownContent>{q.content}</MarkdownContent>
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">

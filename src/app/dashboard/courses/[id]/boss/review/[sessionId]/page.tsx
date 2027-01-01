@@ -11,7 +11,7 @@ import {
   Clock,
   Sparkles,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import MarkdownContent from "@/components/quiz/MarkdownContent";
 
 function isRTL(text: string): boolean {
@@ -113,7 +113,7 @@ export default async function BossReviewPage({
         href={`/dashboard/courses/${courseId}/boss/prep/${episodeId}`}
         className="inline-flex items-center gap-2 text-slate-500 hover:text-white text-sm transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Boss Prep
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Boss Prep
       </Link>
 
       {/* Session header card */}
@@ -123,7 +123,7 @@ export default async function BossReviewPage({
           <h1 className="text-xl font-extrabold text-white mb-1">
             {isPassing ? "Boss Defeated" : "Boss Survives"}
           </h1>
-          <p className="text-sm text-slate-500">{episodeTitle}</p>
+          <p dir={contentDir(episodeTitle)} className="text-sm text-slate-500">{episodeTitle}</p>
         </div>
 
         {/* Stats row */}
@@ -389,7 +389,7 @@ export default async function BossReviewPage({
           href={`/dashboard/courses/${courseId}/boss/prep/${episodeId}`}
           className="inline-flex items-center gap-2 text-indigo-400 hover:text-indigo-300 text-sm font-medium transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Boss Prep
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Boss Prep
         </Link>
       </div>
     </div>

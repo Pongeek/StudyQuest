@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Lock, Play, Star, CheckCircle, Skull, ChevronDown, ChevronUp, Shield, Zap, Swords, Trophy } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import { MASTERY_LABELS } from "@/lib/xp";
 import StartBossButton from "@/components/quiz/StartBossButton";
 import DeleteEpisodeButton from "@/components/course/DeleteEpisodeButton";
@@ -414,7 +414,7 @@ export default function CourseMap({
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="font-bold text-white text-sm sm:text-base line-clamp-2 sm:line-clamp-1">{episode.title}</h2>
+                    <h2 dir={contentDir(episode.title)} className="font-bold text-white text-sm sm:text-base line-clamp-2 sm:line-clamp-1">{episode.title}</h2>
                     {isEpisodeComplete && (
                       <span className="hidden sm:inline text-xs font-semibold text-green-400 flex-shrink-0">
                         Complete
@@ -505,7 +505,7 @@ export default function CourseMap({
                                   />
 
                                   <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold text-white truncate group-hover:text-indigo-200 transition-colors">
+                                    <p dir={contentDir(topic.title)} className="text-sm font-semibold text-white truncate group-hover:text-indigo-200 transition-colors">
                                       {topic.title}
                                     </p>
                                     <div className="flex items-center gap-2 mt-0.5">
@@ -555,7 +555,7 @@ export default function CourseMap({
                                   <Lock className="w-4 h-4 text-slate-600" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-slate-500 truncate">{topic.title}</p>
+                                  <p dir={contentDir(topic.title)} className="text-sm font-medium text-slate-500 truncate">{topic.title}</p>
                                   <span className="text-xs text-slate-700">Reach Novice on previous topic</span>
                                 </div>
                               </div>

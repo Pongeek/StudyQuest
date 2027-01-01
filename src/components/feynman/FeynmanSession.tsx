@@ -201,7 +201,6 @@ function FeynmanSessionInner({
               )}
               <div
                 dir={isRTL(msg.content) ? "rtl" : "ltr"}
-                style={{ unicodeBidi: "plaintext" }}
                 className={cn(
                   "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                   msg.role === "user"

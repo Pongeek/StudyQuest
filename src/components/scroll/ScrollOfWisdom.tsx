@@ -202,7 +202,6 @@ export default function ScrollOfWisdom() {
                   <blockquote
                     dir={isRTL(scroll.content) ? "rtl" : "ltr"}
                     className="text-slate-100 text-base sm:text-lg leading-relaxed italic px-2"
-                    style={{ unicodeBidi: "plaintext" }}
                   >
                     &ldquo;{scroll.content}&rdquo;
                   </blockquote>
