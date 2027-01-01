@@ -51,8 +51,8 @@ const SHOTS = [
     tab: "Dashboard",
     bar: "StudyQuest: dashboard",
     title: "Your day on one screen",
-    text: "Your level, your streak and the countdown to the exam, with one suggested next move, so you never wonder where to start.",
-    alt: "The StudyQuest dashboard. A student called Noa is level 7 with a 9-day streak. A card counts 21 days to the final exam in Automata and Computational Models, and another suggests the next move: defeat the Regular languages boss.",
+    text: "Today's quest tells you what to study next and how long it takes. Your level, your streak and the days left to the exam sit right beside it.",
+    alt: "The StudyQuest dashboard. A card called Today's quest says 1 of 2 done, about 3 minutes left, with the final exam in 21 days and a Start review button. Below it, a student called Noa is level 7 with a 9-day streak.",
   },
   {
     key: "course",
