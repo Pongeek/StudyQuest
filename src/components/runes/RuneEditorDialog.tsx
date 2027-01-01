@@ -155,7 +155,7 @@ export default function RuneEditorDialog({
 
           {showPreview && (
             <div className="rounded-lg border border-purple-500/15 bg-purple-500/[0.04] px-3.5 py-3">
-              <p className="font-pixel text-[8px] tracking-wider text-purple-300/80 mb-2">
+              <p className="font-semibold text-xs tracking-wider text-purple-300/80 mb-2">
                 PREVIEW
               </p>
               {front.trim() && (

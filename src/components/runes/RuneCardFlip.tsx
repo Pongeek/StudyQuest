@@ -57,11 +57,11 @@ export default function RuneCardFlip({
         >
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-400/50 to-transparent" />
           <div className="flex items-center justify-between gap-2 px-4 pt-3">
-            <span className="inline-flex items-center gap-1.5 font-pixel text-[8px] tracking-wider text-purple-300">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-xs tracking-wider text-purple-300">
               <Gem className="w-3 h-3" />
               RUNE
             </span>
-            <span className="text-[10px] text-slate-500 truncate max-w-[60%]">
+            <span className="text-xs text-slate-500 truncate max-w-[60%]">
               {topicTitle}
             </span>
           </div>
@@ -70,7 +70,7 @@ export default function RuneCardFlip({
               <MarkdownContent>{front}</MarkdownContent>
             </div>
           </div>
-          <p className="px-4 pb-3 text-center text-[10px] text-slate-600">
+          <p className="px-4 pb-3 text-center text-xs text-slate-600">
             Tap or press Space to reveal
           </p>
         </div>
@@ -84,15 +84,15 @@ export default function RuneCardFlip({
         >
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-400/50 to-transparent" />
           <div className="flex items-center justify-between gap-2 px-4 pt-3">
-            <span className="font-pixel text-[8px] tracking-wider text-purple-300/80">
+            <span className="font-semibold text-xs tracking-wider text-purple-300/80">
               ANSWER
             </span>
-            <span className="text-[10px] text-slate-500 truncate max-w-[60%]">
+            <span className="text-xs text-slate-500 truncate max-w-[60%]">
               {topicTitle}
             </span>
           </div>
           <div className="flex-1 px-5 py-4 overflow-y-auto">
-            <div dir={dir} className="text-[11px] text-slate-500 mb-2">
+            <div dir={dir} className="text-xs text-slate-500 mb-2">
               <span dir={dir} className="block">
                 <MarkdownContent>{front}</MarkdownContent>
               </span>

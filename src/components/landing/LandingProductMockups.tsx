@@ -261,7 +261,7 @@ function ExamMock() {
   return (
     <div className="space-y-3">
       {/* Header row — course name + countdown chip (the "12 DAYS LEFT" tile
-          students obsess over). Matches ExamCountdownCard's identity. */}
+          students obsess over). */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="font-pixel text-[7px] tracking-wider text-slate-500 flex items-center gap-1">

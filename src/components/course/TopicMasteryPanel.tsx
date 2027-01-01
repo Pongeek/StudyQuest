@@ -197,7 +197,7 @@ export default async function TopicMasteryPanel({
             <Target className="w-4 h-4 text-indigo-400" />
             <h2
               id="topic-mastery-heading"
-              className="font-pixel text-[10px] tracking-wider text-indigo-300"
+              className="font-semibold text-xs tracking-wider text-indigo-300"
             >
               YOUR JOURNEY
             </h2>
@@ -234,13 +234,13 @@ export default async function TopicMasteryPanel({
         {sparkScores.length >= 2 && (
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="font-pixel text-[9px] tracking-wider text-slate-400">
+              <h3 className="font-semibold text-xs tracking-wider text-slate-400">
                 SCORE TRAJECTORY · LAST {sparkScores.length}
               </h3>
               {trend && (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 font-pixel text-[8px] tracking-wider px-2 py-0.5 pixel-border",
+                    "inline-flex items-center gap-1 font-semibold text-xs tracking-wider px-2 py-0.5 pixel-border",
                     trend === "up" && "text-emerald-400 bg-emerald-500/10",
                     trend === "down" && "text-red-400 bg-red-500/10",
                     trend === "flat" && "text-slate-400 bg-slate-500/10"
@@ -267,7 +267,7 @@ export default async function TopicMasteryPanel({
           <div className="border-t border-slate-800/60 pt-5">
             <div className="flex items-center gap-2 mb-3">
               <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <h3 className="font-pixel text-[10px] tracking-wider text-amber-300">
+              <h3 className="font-semibold text-xs tracking-wider text-amber-300">
                 STUMBLES · QUESTIONS YOU&apos;VE MISSED 2+ TIMES
               </h3>
             </div>
@@ -283,7 +283,7 @@ export default async function TopicMasteryPanel({
                         <MarkdownInline>{q.content}</MarkdownInline>
                       </span>
                       <span className="flex items-center gap-2 flex-shrink-0">
-                        <span className="font-pixel text-[9px] tracking-wider text-amber-400 tabular-nums">
+                        <span className="font-semibold text-xs tracking-wider text-amber-400 tabular-nums">
                           {q.failures}/{q.attempts} MISS
                         </span>
                         <ChevronDown className="w-3.5 h-3.5 text-slate-500 transition-transform group-open:rotate-180" />
@@ -294,7 +294,7 @@ export default async function TopicMasteryPanel({
                         <MarkdownContent>{q.content}</MarkdownContent>
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-3 flex-wrap">
-                        <p className="text-[11px] text-slate-500 flex-1 min-w-0">
+                        <p className="text-xs text-slate-500 flex-1 min-w-0">
                           Last attempted{" "}
                           {new Date(q.lastAttemptAt).toLocaleDateString("en-US", {
                             month: "short",
@@ -320,7 +320,7 @@ export default async function TopicMasteryPanel({
 
         {/* Full quiz history */}
         <div className="border-t border-slate-800/60 pt-5">
-          <h3 className="font-pixel text-[10px] tracking-wider text-slate-400 mb-3">
+          <h3 className="font-semibold text-xs tracking-wider text-slate-400 mb-3">
             QUEST LOG · {sessionCount} SESSION{sessionCount === 1 ? "" : "S"}
           </h3>
           <ul className="space-y-1.5">
@@ -361,10 +361,10 @@ export default async function TopicMasteryPanel({
                     >
                       {score}%
                     </span>
-                    <span className="text-[11px] text-slate-500 flex-1 truncate">
+                    <span className="text-xs text-slate-500 flex-1 truncate">
                       {s.correct_count}/{s.question_count} correct · {durationMin}m
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-amber-400 flex-shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs text-amber-400 flex-shrink-0">
                       <Zap className="w-3 h-3" />+{s.xp_earned}
                     </span>
                   </Link>
@@ -465,7 +465,7 @@ function Sparkline({
         ))}
       </svg>
       {/* Tiny min/max scale on the right edge */}
-      <div className="absolute top-0 right-0 h-full flex flex-col justify-between text-[8px] font-pixel text-slate-600 pl-1.5">
+      <div className="absolute top-0 right-0 h-full flex flex-col justify-between text-xs font-semibold text-slate-600 pl-1.5">
         <span>100</span>
         <span>0</span>
       </div>
@@ -502,7 +502,7 @@ function StatTile({
     <div className={cn("pixel-border px-3 py-2.5", c.bg)}>
       <div className={cn("flex items-center gap-1.5 mb-1", c.fg)}>
         {icon}
-        <span className="font-pixel text-[8px] tracking-wider">{label}</span>
+        <span className="font-semibold text-xs tracking-wider">{label}</span>
       </div>
       <div className={cn("font-pixel text-base tabular-nums", c.fg)}>
         {value}

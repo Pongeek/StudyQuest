@@ -38,7 +38,7 @@ export default function EmptyDashboardHero() {
       <div className="relative max-w-2xl mx-auto text-center space-y-8 sm:space-y-10">
         {/* Headline */}
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 font-pixel text-[10px] tracking-wider text-indigo-300/90">
+          <div className="inline-flex items-center gap-2 font-semibold text-xs tracking-wider text-indigo-300/90">
             <Swords className="w-3 h-3" aria-hidden />
             BEGIN YOUR JOURNEY
           </div>
@@ -89,7 +89,7 @@ export default function EmptyDashboardHero() {
             <button
               type="button"
               className={cn(
-                "inline-flex items-center justify-center gap-2 px-6 py-3.5 font-pixel text-[11px] tracking-wider",
+                "inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold text-xs tracking-wider",
                 "bg-amber-500 text-slate-950 shadow-[0_4px_0_0_#78350f]",
                 "hover:shadow-[0_2px_0_0_#78350f] hover:translate-y-0.5",
                 "active:shadow-[0_0_0_0_#78350f] active:translate-y-1",
@@ -154,12 +154,12 @@ function Step({
         >
           {icon}
         </div>
-        <span className={cn("font-pixel text-[10px] tabular-nums", c.fg, "opacity-60")}>
+        <span className={cn("font-semibold text-xs tabular-nums", c.fg, "opacity-60")}>
           {ordinal}
         </span>
       </div>
       <div>
-        <div className={cn("font-pixel text-[9px] tracking-wider", c.fg)}>{label}</div>
+        <div className={cn("font-semibold text-xs tracking-wider", c.fg)}>{label}</div>
         <p className="text-xs text-slate-400 leading-relaxed mt-1">{body}</p>
       </div>
     </div>

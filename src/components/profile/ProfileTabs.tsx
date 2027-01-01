@@ -43,7 +43,7 @@ export default function ProfileTabs({ overview, trophyCase, journey }: Props) {
             className={cn(
               "group relative flex items-center justify-center gap-1.5 sm:gap-2",
               "min-h-[44px] px-1.5 py-2 cursor-pointer select-none outline-none",
-              "font-pixel text-[8px] sm:text-[10px] tracking-wider transition-colors",
+              "font-semibold text-xs tracking-wider transition-colors",
               "text-slate-500 hover:text-slate-300 data-[active]:text-indigo-300",
               "focus-visible:ring-2 focus-visible:ring-indigo-400/60"
             )}

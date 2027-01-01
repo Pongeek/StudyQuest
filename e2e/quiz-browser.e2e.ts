@@ -24,6 +24,13 @@ it("a student plays a whole quiz and sees the progress on the dashboard", async 
 
   for (let n = 1; n <= 5; n++) {
     await page.getByText(`Question ${n}: which statement is true?`).waitFor();
+    if (n === 2) {
+      // Polled because the question card slides in from the side.
+      await expect.poll(async () => {
+        const next = await page.getByRole("button", { name: "Next", exact: true }).boundingBox();
+        return next!.x + next!.width;
+      }).toBeLessThanOrEqual(390);
+    }
     await page.getByText(RIGHT, { exact: true }).first().click();
     await page.getByRole("button", { name: /submit|lock|cast|check/i }).first().click();
     await page.getByRole("button", { name: /next|finish|complete|results/i }).last().click();
@@ -35,6 +42,8 @@ it("a student plays a whole quiz and sees the progress on the dashboard", async 
 
   await page.goto(`${APP}/dashboard`);
   await page.getByText("Automaton Citadel").first().waitFor();
+  await page.getByRole("heading", { name: "Today's quest" }).waitFor();
+  await page.getByRole("listitem").filter({ hasText: /^Studied .*\(done\)$/ }).waitFor();
   const { current, needed } = xpProgressInCurrentLevel(await student.xp());
   await page.getByText(`${current.toLocaleString("en-US")} / ${needed.toLocaleString("en-US")}`).first().waitFor();
   expect(errors).toEqual([]);

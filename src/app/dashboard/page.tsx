@@ -14,31 +14,18 @@ import {
   countDueRunes,
   getDueRuneCards,
 } from "@/lib/runes-queue";
-import TodaysMission from "@/components/dashboard/TodaysMission";
-import ReviewQueueCard from "@/components/dashboard/ReviewQueueCard";
-import RunesDueCard from "@/components/dashboard/RunesDueCard";
-import GrimoireWidget from "@/components/dashboard/GrimoireWidget";
-import StreakWarningBanner from "@/components/dashboard/StreakWarningBanner";
-import ExamCountdownCard from "@/components/dashboard/ExamCountdownCard";
-import QuestBoard from "@/components/gamification/QuestBoard";
+import TodaysQuestCard from "@/components/dashboard/TodaysQuestCard";
 import DashboardHeroCard from "@/components/dashboard/DashboardHeroCard";
 import WelcomeModal from "@/components/dashboard/WelcomeModal";
 import EmptyDashboardHero from "@/components/dashboard/EmptyDashboardHero";
-import NextBestActionCard from "@/components/dashboard/NextBestActionCard";
 import TierPreviewGrid from "@/components/dashboard/TierPreviewGrid";
-import TodayStatsStrip from "@/components/dashboard/TodayStatsStrip";
 import { cn } from "@/lib/utils";
 import { calculateLevel, xpProgressInCurrentLevel } from "@/lib/xp";
-import {
-  generateStudyPlan,
-  type StudyPlan,
-  type StudyPlanTopic,
-  type StudyPlanEpisode,
-} from "@/lib/study-plan";
-import { previousDay } from "@/lib/study-day";
-import { getStudyDay } from "@/lib/study-day-server";
+import { previousDay, studyDayIn } from "@/lib/study-day";
+import { getStudyTimeZone } from "@/lib/study-day-server";
+import { getDailyActivity } from "@/lib/daily-activity";
+import { buildTodaysQuest, type CurriculumCourse } from "@/lib/todays-quest";
 import { effectiveStatus } from "@/lib/processing-status";
-import { pickNextBestActions } from "@/lib/next-best-action";
 import {
   getCourseSubjectIcon,
   type CourseSubjectIcon,
@@ -136,20 +123,16 @@ async function getRecentAchievements(userId: string) {
   return data || [];
 }
 
-async function getReviewQueue(userId: string) {
+async function getDueReviewTitles(userId: string) {
   const supabase = createServiceClient();
   const { data } = await getDueReviewTopics(supabase, userId);
 
-  return (data ?? []).map((row) => ({
-    topicId: row.topic_id as string,
-    topicTitle: (row.topics?.title ?? "Unknown topic") as string,
-  }));
+  return (data ?? []).map((row) => row.topics?.title ?? "Unknown topic");
 }
 
 /**
- * Rune queue summary for the RunesDueCard widget + Next Best Action input:
- * total due count plus up to 3 distinct topic titles among the soonest-due
- * cards (chips).
+ * Due runes for today's quest: the total plus up to 3 distinct topic titles
+ * among the most overdue cards.
  */
 async function getRunesDue(userId: string) {
   const supabase = createServiceClient();
@@ -165,209 +148,57 @@ async function getRunesDue(userId: string) {
     if (titles.length >= 3) break;
   }
 
-  return { count, topics: titles.map((topicTitle) => ({ topicTitle })) };
+  return { count, titles };
 }
 
 /**
- * Quest Board recommendations.
- *
- * Surfaces the user's next 3 unmastered topics IN CURRICULUM ORDER —
- * sorted by (course created order, episode.order_index, topic.order_index).
- * This guarantees topic 1.1 surfaces before topic 3.3 when both are
- * unattempted, instead of whatever order Supabase happened to return rows in.
- *
- * Unmastered = mastery_level < 2 (covers both "never attempted" and
- * "attempted but still weak"). Both deserve to be on the board; curriculum
- * order picks the natural next-thing-to-study.
+ * Every ready course with its episodes, topics and this user's progress, in
+ * curriculum order. Mastery and boss wins are separate queries because a
+ * nested select can't be filtered by user at the deepest level.
  */
-async function getRecommendations(userId: string) {
+async function getCurriculum(userId: string): Promise<CurriculumCourse[]> {
   const supabase = createServiceClient();
-
-  // 1) All ready courses with their episodes + topics. We DON'T fetch
-  // user_topic_mastery via nested join here because Supabase nested selects
-  // don't accept the user_id filter at the deepest level — we'd get every
-  // user's mastery for these topics. Two queries + JS join instead.
-  const { data: courses } = await supabase
-    .from("courses")
-    .select(
-      "id, title, theme_name, episodes(id, order_index, topics(id, title, order_index))"
-    )
-    .eq("user_id", userId)
-    .eq("status", "ready")
-    .order("created_at", { ascending: true });
-
-  if (!courses || courses.length === 0) return [];
-
-  // 2) Collect every topic id, then look up the user's mastery in one round-trip
-  const allTopicIds: string[] = [];
-  for (const course of courses) {
-    for (const episode of course.episodes || []) {
-      for (const topic of episode.topics || []) {
-        allTopicIds.push(topic.id);
-      }
-    }
-  }
-  if (allTopicIds.length === 0) return [];
-
-  const { data: masteryRows } = await supabase
-    .from("user_topic_mastery")
-    .select("topic_id, mastery_level")
-    .eq("user_id", userId)
-    .in("topic_id", allTopicIds);
-
-  const masteryByTopic = new Map<string, number>(
-    (masteryRows || []).map((r) => [r.topic_id as string, (r.mastery_level as number) ?? 0])
-  );
-
-  // 3) Walk every course in curriculum order, collecting unmastered topics
-  type Recommendation = {
-    topicId: string;
-    topicTitle: string;
-    courseId: string;
-    courseName: string;
-    masteryLevel: number;
-  };
-
-  const candidates: Recommendation[] = [];
-  for (const course of courses) {
-    const sortedEpisodes = (course.episodes || [])
-      .slice()
-      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
-    for (const episode of sortedEpisodes) {
-      const sortedTopics = (episode.topics || [])
-        .slice()
-        .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
-      for (const topic of sortedTopics) {
-        const masteryLevel = masteryByTopic.get(topic.id) ?? 0;
-        if (masteryLevel >= 2) continue; // skip already-mastered topics
-        candidates.push({
-          topicId: topic.id,
-          topicTitle: topic.title,
-          courseId: course.id,
-          courseName: course.theme_name || course.title,
-          masteryLevel,
-        });
-      }
-    }
-  }
-
-  return candidates.slice(0, 3);
-}
-
-/**
- * Build StudyPlan inputs for every course this user owns that has an
- * `exam_date` set. Returns generated plans sorted by urgency (soonest first).
- */
-async function getStudyPlans(userDbId: string) {
-  const supabase = createServiceClient();
-
-  // 1) Courses with an exam_date set (status must be ready — others have no topics yet)
-  const { data: examCourses } = await supabase
-    .from("courses")
-    .select("id, title, theme_name, exam_date, exam_label")
-    .eq("user_id", userDbId)
-    .eq("status", "ready")
-    .not("exam_date", "is", null);
-
-  if (!examCourses || examCourses.length === 0) return [];
-
-  // 2) For each course, pull episodes + topics + mastery + boss status
-  const courseIds = examCourses.map((c) => c.id);
-
-  const [episodesRes, topicsRes, masteryRes, bossRes] = await Promise.all([
+  const [coursesRes, masteryRes, bossRes] = await Promise.all([
     supabase
-      .from("episodes")
-      .select("id, title, course_id")
-      .in("course_id", courseIds),
-    supabase
-      .from("topics")
-      .select("id, title, episode_id, order_index, episodes!inner(course_id)")
-      .in("episodes.course_id", courseIds),
+      .from("courses")
+      .select(
+        "id, title, theme_name, exam_date, exam_label, episodes(id, title, order_index, topics(id, title, order_index))"
+      )
+      .eq("user_id", userId)
+      .eq("status", "ready")
+      .order("created_at", { ascending: true }),
     supabase
       .from("user_topic_mastery")
-      .select("topic_id, mastery_level, next_review_at")
-      .eq("user_id", userDbId),
+      .select("topic_id, mastery_level")
+      .eq("user_id", userId),
     supabase
       .from("boss_fight_sessions")
-      .select("episode_id, passed")
-      .eq("user_id", userDbId)
+      .select("episode_id")
+      .eq("user_id", userId)
       .eq("passed", true),
   ]);
 
-  const episodes = episodesRes.data || [];
-  const topics = topicsRes.data || [];
-  const masteryByTopic = new Map<string, { level: number; nextReview: string | null }>(
-    (masteryRes.data || []).map((m) => [
-      m.topic_id as string,
-      { level: m.mastery_level as number, nextReview: m.next_review_at as string | null },
-    ])
-  );
-  const defeatedBosses = new Set(
-    (bossRes.data || []).map((b) => b.episode_id as string)
-  );
+  const mastery = new Map((masteryRes.data ?? []).map((m) => [m.topic_id, m.mastery_level]));
+  const defeated = new Set((bossRes.data ?? []).map((b) => b.episode_id));
+  const inOrder = (a: { order_index: number }, b: { order_index: number }) =>
+    a.order_index - b.order_index;
 
-  const today = new Date();
-  const todayISO = today.toISOString().slice(0, 10);
-
-  const plans: StudyPlan[] = [];
-  for (const course of examCourses) {
-    const courseEpisodes = episodes.filter((e) => e.course_id === course.id);
-    const courseEpisodeIds = new Set(courseEpisodes.map((e) => e.id));
-    const courseTopics = topics.filter((t) => courseEpisodeIds.has(t.episode_id));
-
-    // Map topics → StudyPlanTopic
-    const planTopics: StudyPlanTopic[] = courseTopics.map((t) => ({
-      topicId: t.id,
-      topicTitle: t.title,
-      episodeId: t.episode_id,
-      episodeTitle:
-        courseEpisodes.find((e) => e.id === t.episode_id)?.title || "Episode",
-      masteryLevel: masteryByTopic.get(t.id)?.level ?? 0,
-      orderIndex: t.order_index ?? 0,
-    }));
-
-    // Map episodes → StudyPlanEpisode (boss unlocked when ALL topics ≥ 1)
-    const planEpisodes: StudyPlanEpisode[] = courseEpisodes.map((e) => {
-      const epTopics = planTopics.filter((t) => t.episodeId === e.id);
-      const bossUnlocked =
-        epTopics.length > 0 && epTopics.every((t) => t.masteryLevel >= 1);
-      return {
-        episodeId: e.id,
-        episodeTitle: e.title,
-        bossUnlocked,
-        bossDefeated: defeatedBosses.has(e.id),
-      };
-    });
-
-    // Reviews due in this course
-    const dueReviewTopicIds = planTopics
-      .map((t) => t.topicId)
-      .filter((id) => {
-        const m = masteryByTopic.get(id);
-        return m?.nextReview && m.nextReview.slice(0, 10) <= todayISO;
-      });
-
-    const plan = generateStudyPlan({
-      courseId: course.id,
-      courseTitle: course.theme_name || course.title,
-      examDate: new Date(course.exam_date + "T00:00:00"),
-      examLabel: course.exam_label || null,
-      allTopics: planTopics,
-      episodes: planEpisodes,
-      dueReviewTopicIds,
-      today,
-    });
-    plans.push(plan);
-  }
-
-  // Sort: most-urgent first. Past exams sink to the bottom.
-  plans.sort((a, b) => {
-    if (a.urgency === "past" && b.urgency !== "past") return 1;
-    if (a.urgency !== "past" && b.urgency === "past") return -1;
-    return a.daysUntilExam - b.daysUntilExam;
-  });
-
-  return plans;
+  return (coursesRes.data ?? []).map((course) => ({
+    id: course.id,
+    name: course.theme_name || course.title,
+    examDate: course.exam_date,
+    examLabel: course.exam_label,
+    episodes: [...course.episodes].sort(inOrder).map((episode) => ({
+      id: episode.id,
+      title: episode.title,
+      bossDefeated: defeated.has(episode.id),
+      topics: [...episode.topics].sort(inOrder).map((topic) => ({
+        id: topic.id,
+        title: topic.title,
+        masteryLevel: mastery.get(topic.id) ?? 0,
+      })),
+    })),
+  }));
 }
 
 async function getGrimoireCount(userId: string): Promise<number> {
@@ -401,8 +232,7 @@ async function getGrimoireCount(userId: string): Promise<number> {
 
   // Soft-replaced questions (migration 019) must not count as live demons —
   // the user already retired them via Regenerate, so the grimoire page
-  // hides them. Without this filter the dashboard widget count and the
-  // NBA "demons gather" Tier-A action both stay inflated forever.
+  // hides them. Without this filter the count stays inflated forever.
   const { count: liveDemonCount } = await supabase
     .from("questions")
     .select("id", { count: "exact", head: true })
@@ -436,15 +266,18 @@ export default async function DashboardPage({
   const dbUser = await getOrCreateUser(userId, email, name.trim() || "Adventurer");
   if (!dbUser) redirect("/sign-in");
 
-  const [courses, recentAchievements, recommendations, reviewQueue, grimoireCount, studyPlans, runesDue, progress] = await Promise.all([
+  const timeZone = await getStudyTimeZone();
+  const today = studyDayIn(timeZone);
+
+  const [courses, recentAchievements, curriculum, dueReviewTitles, demonCount, runesDue, progress, activity] = await Promise.all([
     getUserCourses(dbUser.id),
     getRecentAchievements(dbUser.id),
-    getRecommendations(dbUser.id),
-    getReviewQueue(dbUser.id),
+    getCurriculum(dbUser.id),
+    getDueReviewTitles(dbUser.id),
     getGrimoireCount(dbUser.id),
-    getStudyPlans(dbUser.id),
     getRunesDue(dbUser.id),
     getProgressCounts(dbUser.id),
+    getDailyActivity(createServiceClient(), dbUser.id, timeZone),
   ]);
 
   const level = calculateLevel(dbUser.total_xp || 0);
@@ -452,38 +285,22 @@ export default async function DashboardPage({
   const streak = dbUser.current_streak || 0;
   const isHotStreak = streak >= 7;
 
-  const today = await getStudyDay();
   const lastStudyDate =
     typeof dbUser.last_study_date === "string"
       ? dbUser.last_study_date.slice(0, 10)
       : null;
   const studiedToday = lastStudyDate === today;
-  const primaryRec = recommendations[0];
-  const nextQuestHref = primaryRec
-    ? `/dashboard/courses/${primaryRec.courseId}/topics/${primaryRec.topicId}`
-    : courses.length > 0
-    ? `/dashboard/courses/${courses[0].id}`
-    : "/dashboard/courses/new";
+  const streakAtRisk =
+    streak > 0 && !studiedToday && lastStudyDate === previousDay(today);
 
-  const yesterday = previousDay(today);
-  const showStreakWarning =
-    streak > 0 && !studiedToday && lastStudyDate === yesterday;
-
-  // ── Smart Next Best Action ──
-  // Pure decision over the data we already fetched. Returns a prioritized
-  // list — the widget shows actions[0] by default and offers "Show next"
-  // to cycle. If the list is empty (rare — usually the curriculum-order
-  // quest is the floor) the widget hides.
-  const nextBestActions = pickNextBestActions({
-    studyPlans,
-    reviewQueue,
-    grimoireCount,
-    recommendations,
+  const quest = buildTodaysQuest({
+    today,
+    courses: curriculum,
+    dueReviewTitles,
     runesDueCount: runesDue.count,
-    streak,
-    studiedToday,
-    lastStudyDate,
-    now: new Date(),
+    runeTopicTitles: runesDue.titles,
+    demonCount,
+    finished: activity.finished,
   });
 
   // First-run gate — WelcomeModal mounts only when this user has never
@@ -492,8 +309,8 @@ export default async function DashboardPage({
   const showWelcomeModal = !dbUser.onboarding_completed_at;
 
   // Brand-new (or just-emptied) account → swap the entire dashboard for
-  // the EmptyDashboardHero. None of the regular widgets (hero card, exam
-  // plans, today's mission, etc.) have meaningful data at zero courses;
+  // the EmptyDashboardHero. None of the regular widgets (today's quest,
+  // hero card, etc.) have meaningful data at zero courses;
   // showing them would just look broken.
   if (courses.length === 0) {
     return (
@@ -511,10 +328,15 @@ export default async function DashboardPage({
       {/* Dev-only — six-tier visual preview grid, query-param gated. */}
       {showTierPreview && <TierPreviewGrid />}
 
-      {/* ── Streak warning banner ── */}
-      {showStreakWarning && (
-        <StreakWarningBanner streak={streak} href={nextQuestHref} />
-      )}
+      {/* ── Today's quest ── the page's one main action. */}
+      <TodaysQuestCard
+        quest={quest}
+        activity={activity}
+        streak={streak}
+        streakAtRisk={streakAtRisk}
+        fallbackHref={`/dashboard/courses/${courses[0].id}`}
+        hasTopics={curriculum.some((c) => c.episodes.some((e) => e.topics.length > 0))}
+      />
 
       {/* ── Hero Stats Bar ── */}
       <DashboardHeroCard
@@ -523,68 +345,9 @@ export default async function DashboardPage({
         dbUser={dbUser}
         topicsMastered={progress.topicsMastered}
         sessionsCompleted={progress.sessionsCompleted}
-        studiedToday={studiedToday}
         streak={streak}
         isHotStreak={isHotStreak}
       />
-
-      {/* ── Today's stats strip ── slim row of TODAY's numbers (questions,
-            accuracy, minutes, XP). Renders null when there's no activity
-            yet today so a fresh-morning dashboard isn't cluttered with 0s. */}
-      <TodayStatsStrip dbUserId={dbUser.id} />
-
-      {/* ── Today cluster ── the four "what should I do right now?" rows
-            (urgency pair, review queue, mission, grimoire) sit tighter
-            together than the page's section rhythm, so they read as ONE
-            today-panel band instead of four stacked alert banners. */}
-      <div className="space-y-4">
-        {/* ── Urgency row: Exam Countdown (cycle) + Next Best Action ──
-              Both surfaces answer "what's pressing right now?" from different
-              angles — countdown is the timeline context, NBA picks the single
-              best move. Each is a cycling widget: ExamCountdown walks through
-              the user's exam-set courses (soonest first); NBA walks down the
-              priority list. Pairing them puts the urgency picture in one row
-              and `items-stretch` keeps the two cards the same height.
-              With no exam set, NBA renders alone full-width. */}
-        {studyPlans.length > 0 ? (
-          <div className="grid md:grid-cols-2 gap-4 items-stretch">
-            <ExamCountdownCard plans={studyPlans} compact />
-            {nextBestActions.length > 0 && (
-              <NextBestActionCard actions={nextBestActions} />
-            )}
-          </div>
-        ) : (
-          nextBestActions.length > 0 && (
-            <NextBestActionCard actions={nextBestActions} />
-          )
-        )}
-
-        {/* ── Review Queue (spaced repetition) — above Today's Mission ── */}
-        {reviewQueue.length > 0 && (
-          <ReviewQueueCard
-            dueCount={reviewQueue.length}
-            dueTopics={reviewQueue}
-          />
-        )}
-
-        {/* ── Rune queue (per-card SM-2) — the fast recall reps ── */}
-        {runesDue.count > 0 && (
-          <RunesDueCard dueCount={runesDue.count} dueTopics={runesDue.topics} />
-        )}
-
-        {/* ── Today's Mission (streak rescue) — time-sensitive, shown first ── */}
-        <TodaysMission
-          streak={streak}
-          studiedToday={studiedToday}
-          nextQuestHref={nextQuestHref}
-        />
-
-        {/* ── Mistake Grimoire widget ── */}
-        <GrimoireWidget demonCount={grimoireCount} />
-      </div>
-
-      {/* ── Quest Board (Recommended) ── */}
-      <QuestBoard recommendations={recommendations} />
 
       {/* ── Your Realm (Courses) ── */}
       <section
@@ -709,7 +472,7 @@ export default async function DashboardPage({
                       </div>
                       <span
                         className={cn(
-                          "font-pixel text-[8px] tracking-wider px-2 py-1 pixel-border inline-flex items-center gap-1.5",
+                          "font-semibold text-xs tracking-wider px-2 py-1 pixel-border inline-flex items-center gap-1.5",
                           statusConfig.className
                         )}
                       >
@@ -734,7 +497,7 @@ export default async function DashboardPage({
                     {courseStatus === "ready" && (
                       <div className="mt-4">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="font-pixel text-[8px] tracking-wider text-slate-500">
+                          <span className="font-semibold text-xs tracking-wider text-slate-500">
                             PROGRESS
                           </span>
                           <span className="text-xs font-bold text-indigo-400 tabular-nums">
@@ -810,7 +573,7 @@ export default async function DashboardPage({
               </p>
             </div>
           </div>
-          {/* Hairline rule — matches the Your Realm / Quest Board headers */}
+          {/* Hairline rule — matches the Your Realm header */}
           <div aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/[0.09] to-transparent" />
         </header>
 
@@ -842,7 +605,7 @@ export default async function DashboardPage({
                     {ua.achievements?.description}
                   </div>
                   {ua.earned_at && (
-                    <div className="font-pixel text-[8px] tracking-wider text-amber-400/70 mt-1">
+                    <div className="font-semibold text-xs tracking-wider text-amber-400/70 mt-1">
                       EARNED{" "}
                       {new Date(ua.earned_at)
                         .toLocaleDateString("en-US", {
@@ -867,7 +630,7 @@ export default async function DashboardPage({
             <div className="w-12 h-12 pixel-border bg-white/[0.04] text-slate-700 mx-auto mb-3 flex items-center justify-center">
               <Trophy className="w-6 h-6" />
             </div>
-            <p className="font-pixel text-[9px] tracking-wider text-slate-500 mb-2">
+            <p className="font-semibold text-xs tracking-wider text-slate-500 mb-2">
               ADVENTURE BEGINS
             </p>
             <p className="text-xs text-slate-600">

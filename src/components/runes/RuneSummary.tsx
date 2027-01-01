@@ -101,7 +101,7 @@ export default function RuneSummary({
             <p className="text-xl font-extrabold text-white tabular-nums">
               {data.ratedCount}
             </p>
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">
+            <p className="text-xs text-slate-500 uppercase tracking-widest mt-0.5">
               Runes
             </p>
           </div>
@@ -109,7 +109,7 @@ export default function RuneSummary({
             <p className="text-xl font-extrabold text-orange-300 tabular-nums">
               {lapseCount}
             </p>
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">
+            <p className="text-xs text-slate-500 uppercase tracking-widest mt-0.5">
               Relearned
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function RuneSummary({
               <Zap className="w-4 h-4" />
               +{data.xpEarned}
             </p>
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">
+            <p className="text-xs text-slate-500 uppercase tracking-widest mt-0.5">
               XP
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function RuneSummary({
 
         {data.queueCleared && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 mb-5">
-            <p className="font-pixel text-[9px] tracking-wider text-amber-300">
+            <p className="font-semibold text-xs tracking-wider text-amber-300">
               <Sparkles className="w-3 h-3 inline -mt-0.5 mr-1.5" />
               DAILY QUEUE CLEARED — BONUS BANKED
             </p>

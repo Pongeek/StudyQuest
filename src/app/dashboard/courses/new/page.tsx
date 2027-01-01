@@ -48,7 +48,7 @@ export default function NewCoursePage() {
         >
           <FolderPlus className="w-4 h-4" />
           Empty course
-          <span className="text-[10px] uppercase tracking-wider font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-1.5 py-0.5 rounded">
+          <span className="text-xs uppercase tracking-wider font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-1.5 py-0.5 rounded">
             Recommended
           </span>
         </button>

@@ -149,7 +149,7 @@ export default function WelcomeModal() {
               >
                 <div className="flex justify-center pt-1">{slide.icon}</div>
                 <div>
-                  <div className="font-pixel text-[9px] tracking-wider text-indigo-300/90 mb-2">
+                  <div className="font-semibold text-xs tracking-wider text-indigo-300/90 mb-2">
                     {slide.microLabel}
                   </div>
                   <h2
@@ -189,7 +189,7 @@ export default function WelcomeModal() {
                 <button
                   type="button"
                   onClick={prev}
-                  className="font-pixel text-[10px] tracking-wider text-slate-500 hover:text-white transition-colors px-3 py-2 pixel-focus outline-none"
+                  className="font-semibold text-xs tracking-wider text-slate-500 hover:text-white transition-colors px-3 py-2 pixel-focus outline-none"
                 >
                   ← BACK
                 </button>
@@ -199,7 +199,7 @@ export default function WelcomeModal() {
                 onClick={next}
                 disabled={submitting}
                 className={cn(
-                  "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+                  "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
                   // Last slide swaps to amber — the celebration moment.
                   isLast
                     ? "bg-amber-500 text-slate-950 shadow-[0_4px_0_0_#78350f] hover:shadow-[0_2px_0_0_#78350f] active:shadow-[0_0_0_0_#78350f]"

@@ -31,6 +31,17 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 ---
 
+## Daily session and phone fixes (Jan 2027)
+
+- **Today's quest** replaced nine dashboard widgets (streak banner, exam countdown, Next Best Action, review, runes, mission, Grimoire, today-stats strip, Quest Board). With the sample student the dashboard went from 3,554 px to about 1,900 px at 390 px wide. `study-plan.ts` and `next-best-action.ts` are gone with them.
+- "Today" is the student's local study day everywhere on the dashboard; the old stats strip and exam countdown used UTC.
+- **Text under 12 px** is gone from the signed-in app; labels that used the pixel font below 12 px now use the sans font. The public landing page was left alone.
+- **Course page:** only the current topic ("Up next") and a ready boss keep the pixel frame. Untouched topics say "New", not "Locked". Delete course moved into a settings menu.
+- **Phones:** the boss button sits under its text, and quiz, review and exam put Submit on its own row above Prev and Next (they overlapped before).
+- **Profile activity chart** built its days from local midnight but read them as UTC, so east of UTC every bar was a day off and hydration failed. It now uses UTC throughout, like its data.
+
+---
+
 ## Safety net (Dec 2026)
 
 - **Typed database.** `scripts/generate-db-types.mjs` builds a throwaway database from the migrations and writes `database.types.ts`; both Supabase clients use it. All 122 `any` lint errors are gone. A wrong column name (the cause of the 0% dashboard bug) is now a type error.

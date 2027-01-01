@@ -38,7 +38,7 @@ Built with **Next.js 16**, **React 19**, **Tailwind v4**, **Supabase**, **Clerk*
 
 ### UI polish
 - 🎨 **Pixel-elegant Hero HUD** - distinct level frame, rank chip, segmented XP bar, pixel-font stat labels - shared across dashboard, profile, and landing
-- 🎯 **Smart Next Best Action widget** - cycling dashboard pill that picks the single highest-value next move (exam crunch, streak save, boss ready, demon pile, due reviews, today's quest); paired with the Exam Countdown card in one urgency row
+- 🎯 **Today's quest** - one daily session on the dashboard: due reviews, due runes, then the next topic, with a single button to start
 - 📊 **Today's stats strip** - slim row under the hero showing today's questions / accuracy / minutes / XP; hides cleanly on a fresh-morning visit
 - 🔮 **Subject-icon sigils** - each course tile picks a thematic Lucide icon (atom, flask, brain, sword, …) from its subject so the realm grid reads at a glance
 - 🌀 **Grading Overlay** - animated sigil + cycling status messages while Claude grades your session
@@ -145,7 +145,7 @@ src/
     globals.css         # Tailwind v4 theme + custom RPG / HUD utilities
   components/
     ui/                 # shadcn primitives (don't put game UI here)
-    gamification/       # XPBar, LevelBadge, QuestBoard, QuestCard, StreakCounter
+    gamification/       # XPBar, LevelBadge, StreakCounter
     quiz/, exam/, review/, feynman/  # Per-session-type engines + summaries
     course/             # CourseMap, CourseUploadForm, TopicPDFViewer
     dashboard/          # Authed dashboard surfaces

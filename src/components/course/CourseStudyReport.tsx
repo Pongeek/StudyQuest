@@ -148,11 +148,9 @@ export default async function CourseStudyReport({
   // Nothing to say yet — brand-new course with no exam date.
   if (questionsAttempted === 0 && daysToExam === null) return null;
 
-  // Border tone shifts amber if the exam is within 14 days — pulls the
+  // The heading turns amber if the exam is within 14 days — pulls the
   // user's eye to the urgency cue without yelling at them.
   const isCrunch = daysToExam !== null && daysToExam <= 14;
-  const borderTone = isCrunch ? "text-amber-500/80" : "text-indigo-500/70";
-  const nailColor = isCrunch ? "bg-amber-400" : "bg-indigo-400";
   const headerColor = isCrunch ? "text-amber-300" : "text-indigo-300";
 
   const accuracyColor: TileColor =
@@ -170,23 +168,14 @@ export default async function CourseStudyReport({
   return (
     <section
       aria-labelledby="study-report-heading"
-      className={cn(
-        "relative bg-slate-900/95 pixel-border px-5 py-5 sm:px-6 sm:py-6",
-        borderTone
-      )}
+      className="relative rounded-2xl border border-white/[0.08] bg-slate-900/80 p-5 sm:p-6"
     >
-      {/* Status-colored pixel nails — match the rest of the family. */}
-      <span aria-hidden className={cn("absolute top-1.5 left-1.5 w-1.5 h-1.5 z-[2]", nailColor)} />
-      <span aria-hidden className={cn("absolute top-1.5 right-1.5 w-1.5 h-1.5 z-[2]", nailColor)} />
-      <span aria-hidden className={cn("absolute bottom-1.5 left-1.5 w-1.5 h-1.5 z-[2]", nailColor)} />
-      <span aria-hidden className={cn("absolute bottom-1.5 right-1.5 w-1.5 h-1.5 z-[2]", nailColor)} />
-
       <div className="relative z-[1]">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className={cn("w-4 h-4", headerColor)} />
           <h2
             id="study-report-heading"
-            className={cn("font-pixel text-[10px] tracking-wider", headerColor)}
+            className={cn("font-semibold text-xs tracking-wider", headerColor)}
           >
             STUDY REPORT — LAST 7 DAYS
           </h2>
@@ -231,7 +220,7 @@ export default async function CourseStudyReport({
           <div className="border-t border-slate-800/60 pt-3 mt-1">
             <div className="flex items-center gap-2 mb-2.5">
               <TrendingDown className="w-3.5 h-3.5 text-amber-400" />
-              <h3 className="font-pixel text-[9px] tracking-wider text-amber-300">
+              <h3 className="font-semibold text-xs tracking-wider text-amber-300">
                 NEEDS ATTENTION
               </h3>
             </div>
@@ -244,7 +233,7 @@ export default async function CourseStudyReport({
                   <span className="text-slate-300 truncate flex-1">{t.title}</span>
                   <span
                     className={cn(
-                      "font-pixel text-[9px] tracking-wider px-2 py-0.5 pixel-border flex-shrink-0",
+                      "font-semibold text-xs tracking-wider px-2 py-0.5 rounded-md flex-shrink-0",
                       t.masteryLevel <= 1
                         ? "text-slate-400 bg-slate-500/10"
                         : "text-emerald-400 bg-emerald-500/10"
@@ -285,10 +274,10 @@ function StatTile({
   const c = palette[color];
 
   return (
-    <div className={cn("pixel-border px-3 py-2.5", c.bg)}>
+    <div className={cn("rounded-xl px-3 py-2.5", c.bg)}>
       <div className={cn("flex items-center gap-1.5 mb-1", c.fg)}>
         {icon}
-        <span className="font-pixel text-[8px] tracking-wider">{label}</span>
+        <span className="font-semibold text-xs tracking-wider">{label}</span>
       </div>
       <div className={cn("font-pixel text-base tabular-nums", c.fg)}>
         {value}

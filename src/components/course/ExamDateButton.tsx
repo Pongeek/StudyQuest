@@ -156,7 +156,7 @@ export default function ExamDateButton({
               {examLabel || "Exam"}: {dateDisplay}
             </span>
             {daysRemaining !== null && (
-              <span className="text-[11px] font-medium opacity-80">
+              <span className="text-xs font-medium opacity-80">
                 {daysRemaining < 0
                   ? `${Math.abs(daysRemaining)} day${Math.abs(daysRemaining) === 1 ? "" : "s"} ago`
                   : daysRemaining === 0

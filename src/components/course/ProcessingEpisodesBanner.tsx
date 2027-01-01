@@ -63,7 +63,7 @@ export default function ProcessingEpisodesBanner({
             <Sparkles className="w-5 h-5 animate-pulse" aria-hidden />
           </div>
           <div className="min-w-0">
-            <div className="font-pixel text-[9px] tracking-wider text-amber-300/90 mb-1">
+            <div className="font-semibold text-xs tracking-wider text-amber-300/90 mb-1">
               EXTRACTION IN PROGRESS
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white">{headline}</h2>
@@ -110,7 +110,7 @@ function ProcessingRow({
       <span className="text-sm text-slate-200 truncate flex-1">{title}</span>
       <span
         className={cn(
-          "font-pixel text-[9px] tracking-wider text-amber-300/80 tabular-nums flex-shrink-0",
+          "font-semibold text-xs tracking-wider text-amber-300/80 tabular-nums flex-shrink-0",
           // Subtle warning shading past 2 minutes so the user knows it's
           // taking longer than typical but not panic-worthy.
           elapsedSec > 120 && "text-amber-200"

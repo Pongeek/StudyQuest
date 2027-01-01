@@ -51,7 +51,7 @@ export default function FeatureTrophyButton({ achievementId, isFeatured }: Props
       aria-pressed={isFeatured}
       aria-label={isFeatured ? "Unpin this trophy from your crest" : "Feature this trophy on your crest"}
       className={cn(
-        "inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider transition-colors pixel-focus disabled:opacity-50",
+        "inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider transition-colors pixel-focus disabled:opacity-50",
         isFeatured ? "text-amber-300" : "text-slate-500 hover:text-amber-300"
       )}
     >
