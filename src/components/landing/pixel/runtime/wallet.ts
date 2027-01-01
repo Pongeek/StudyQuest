@@ -131,7 +131,7 @@ export function mountWalletDisplay(scope: Scope, wallet: Wallet, ranks: Ranks) {
     you.style.setProperty("--u", String((level - 1) / (TOP_LEVEL - 1)));
     ranks.showOwnLevel(level);
 
-    if (!quiet && !scope.calm) replayClass(chip, "pop");
+    if (!quiet) replayClass(chip, "pop");
   };
 
   wallet.subscribe(() => {

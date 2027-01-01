@@ -8,7 +8,11 @@ export interface Scope {
   readonly root: HTMLElement;
   /** Aborted at teardown. */
   readonly signal: AbortSignal;
-  /** The visitor asked for reduced motion: show end states, run no loops. */
+  /**
+   * The visitor's device asks for reduced motion. The page then keeps its
+   * gentle animations (fades, counters, small in-place loops) and drops the
+   * big movement: parallax, travel, shakes, flashes and smooth scrolling.
+   */
   readonly calm: boolean;
   /** A mouse-like pointer that can hover. */
   readonly fine: boolean;

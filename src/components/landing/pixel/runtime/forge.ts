@@ -34,7 +34,6 @@ export function mountForge(scope: Scope, wallet: Wallet) {
   if (!stage || !paper || !why || marks.length !== stops.length) return;
 
   const hint = Array.from(why.childNodes, (node) => node.cloneNode(true));
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let current: StageNumber = 0;
   let autoplay = false;
   let cancelTimer: (() => void) | null = null;
@@ -130,11 +129,6 @@ export function mountForge(scope: Scope, wallet: Wallet) {
 
   const play = () => {
     started = true;
-    if (motion.matches) {
-      autoplay = false;
-      go(LAST_STAGE);
-      return;
-    }
     autoplay = true;
     go(1);
   };
@@ -199,15 +193,9 @@ export function mountForge(scope: Scope, wallet: Wallet) {
       // The button can sit below the stage: bring the stage back before it plays.
       const top =
         (steps[0] ?? stage).getBoundingClientRect().top + window.scrollY - SCROLL_CLEARANCE;
-      window.scrollTo({ top, behavior: "smooth" });
+      window.scrollTo({ top, behavior: scope.calm ? "auto" : "smooth" });
     });
   }
-
-  scope.on(motion, "change", () => {
-    if (!motion.matches) return;
-    autoplay = false;
-    go(LAST_STAGE);
-  });
 
   scope.cleanup(() => {
     resetAnswer();
@@ -221,10 +209,10 @@ export function mountForge(scope: Scope, wallet: Wallet) {
     for (const mark of marks) mark.style.removeProperty("--at");
   });
 
-  // Under reduced motion the finished state shows at once. Otherwise the
-  // sequence starts the first time the stage scrolls into view, and holds
-  // while it is off screen.
-  if (motion.matches || !("IntersectionObserver" in window)) {
+  // The sequence starts the first time the stage scrolls into view, and holds
+  // while it is off screen. Under reduced motion it still plays, as fades: the
+  // styles swap the scan bar and the flying passages for opacity changes.
+  if (!("IntersectionObserver" in window)) {
     started = true;
     go(LAST_STAGE);
     return;
@@ -241,7 +229,7 @@ export function mountForge(scope: Scope, wallet: Wallet) {
         return;
       }
       resume();
-      if (!started && !motion.matches) play();
+      if (!started) play();
     },
     { threshold: [0, LIVE_RATIO, 0.6] },
   );

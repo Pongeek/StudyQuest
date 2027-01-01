@@ -286,12 +286,9 @@ export function mountDuel(scope: Scope, wallet: Wallet): Duel {
     );
 
     countXpTo(result.total);
-    scope.later(
-      () => {
-        fill.style.width = `${((total - floor) / (ceiling - floor)) * 100}%`;
-      },
-      scope.calm ? 0 : LEVEL_FILL_DELAY_MS,
-    );
+    scope.later(() => {
+      fill.style.width = `${((total - floor) / (ceiling - floor)) * 100}%`;
+    }, LEVEL_FILL_DELAY_MS);
 
     // Bring the result into view: the whole card when it fits, otherwise its top.
     focusQuestion();

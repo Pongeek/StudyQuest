@@ -123,10 +123,6 @@ export function mountWorld(scope: Scope, stage: Stage) {
       goal = CURRENT_AT;
       shakeAt = T;
     }
-    if (calm) {
-      position = goal;
-      draw(stage.clock);
-    }
     // On phones the map is wider than the screen: bring the stop into view.
     if (scroller.scrollWidth > scroller.clientWidth + 4) centreOn(stop);
   };
@@ -163,9 +159,7 @@ export function mountWorld(scope: Scope, stage: Stage) {
     T = seconds - startedAt;
     const elapsed = Math.min(0.2, seconds - lastDrawn);
     lastDrawn = seconds;
-    if (calm) {
-      position = goal;
-    } else if (position !== goal) {
+    if (position !== goal) {
       const direction = Math.sign(goal - position);
       position += direction * elapsed * (intro ? 7 : 16);
       if ((goal - position) * direction < 0) position = goal;
@@ -213,7 +207,7 @@ export function mountWorld(scope: Scope, stage: Stage) {
     g.restore();
 
     if (stop.state === "lock" || stop.state === "boss") {
-      const shaking = T - shakeAt < 0.4;
+      const shaking = !calm && T - shakeAt < 0.4;
       const shake = shaking ? (((T * 24) | 0) % 2 ? 1 : -1) : 0;
       bubble(g, stopX + shake, stopY - 12 - (stop.state === "boss" ? 16 : 0), true);
     } else if (!walking && position === CURRENT_AT) {

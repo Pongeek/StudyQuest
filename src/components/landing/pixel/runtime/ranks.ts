@@ -100,22 +100,20 @@ export function mountRanks(scope: Scope, wallet: Wallet): Ranks {
 
   setLevel(1);
 
-  if (!scope.calm) {
-    const introSpan = RANKS[1].level - 1;
-    whenSeen(
-      scope,
-      crest,
-      () => {
-        scope.later(() => {
-          if (touched) return;
-          tween(scope, INTRO_MS, (k) => {
-            if (!touched) setLevel(1 + introSpan * k);
-          });
-        }, INTRO_DELAY_MS);
-      },
-      0.6,
-    );
-  }
+  const introSpan = RANKS[1].level - 1;
+  whenSeen(
+    scope,
+    crest,
+    () => {
+      scope.later(() => {
+        if (touched) return;
+        tween(scope, INTRO_MS, (k) => {
+          if (!touched) setLevel(1 + introSpan * k);
+        });
+      }, INTRO_DELAY_MS);
+    },
+    0.6,
+  );
 
   scope.cleanup(() => {
     info.setAttribute("aria-live", "polite");

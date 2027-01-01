@@ -9,21 +9,16 @@ export const clamp = (value: number, min: number, max: number) =>
 /** 1234 becomes "1,234". Fixed locale, so the server and the browser agree. */
 export const formatNumber = (value: number) => value.toLocaleString("en-US");
 
-/** Scrolls an element into view, without animation under reduced motion. */
+/** Scrolls an element into view. The scroll is instant under reduced motion. */
 export function reveal(scope: Scope, element: Element, block: ScrollLogicalPosition) {
   element.scrollIntoView({ block, behavior: scope.calm ? "auto" : "smooth" });
 }
 
 /**
  * Eases from 0 to 1 over `ms` (cubic ease-out), calling `step` each frame.
- * Under reduced motion it jumps straight to the end.
+ * It drives counters and bars, which stay on under reduced motion.
  */
 export function tween(scope: Scope, ms: number, step: (k: number) => void, done?: () => void) {
-  if (scope.calm) {
-    step(1);
-    done?.();
-    return;
-  }
   const start = performance.now();
   const tick = (now: number) => {
     const k = clamp((now - start) / ms, 0, 1);

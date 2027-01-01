@@ -83,7 +83,7 @@ export function mountCamps(scope: Scope): Camps {
         const g = context2d(canvas);
 
         stage.add(canvas, (seconds) => {
-          const T = scope.calm ? 1 : seconds + camp * 0.31;
+          const T = seconds + camp * 0.31;
           const lit = camp === 0 || reviewed[camp - 1];
           g.clearRect(0, 0, 60, 54);
           if (camp > 0 && lit) {

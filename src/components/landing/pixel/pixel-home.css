@@ -340,11 +340,6 @@ body:has(.pxh){background:#0e1638;overflow-x:hidden}
  .pxh .end .btn{flex:1;white-space:nowrap;padding:0 8px;font-size:26px}
  .pxh .how,.pxh .boss,.pxh .remember,.pxh .ranks,.pxh .app{padding-top:92px}
 }
-@media(prefers-reduced-motion:reduce){
- html:has(.pxh){scroll-behavior:auto}
- .pxh,.pxh *,.pxh *::before,.pxh *::after{animation:none!important;transition:none!important}
- .pxh.js [data-rv]{opacity:1;transform:none}
-}
 .pxh #round{scroll-margin-top:96px}
 .pxh .end-copy p{text-shadow:0 2px 0 #0a1030,2px 0 0 #0a1030,-2px 0 0 #0a1030,0 -2px 0 #0a1030,2px 2px 0 #0a1030,-2px 2px 0 #0a1030}
 /* forge: "A lecture goes in. A quest comes out."  Load after style.css. Every class is prefixed fg-.
@@ -506,6 +501,20 @@ body:has(.pxh){background:#0e1638;overflow-x:hidden}
  .pxh .fg-why{margin-top:14px}
  .pxh .fg-q{font-size:19px}
 }
+/* ---- reduced motion ----
+   The gentle animations stay: fades, fills, counters and small pops. The big
+   movement goes: travel, zoom, shakes and flashes. A keyframe block redefined
+   in here replaces the one of the same name above while the setting is on, so
+   this block has to stay last in the file. The scenes drawn on canvas follow
+   the same rule in runtime/ (see Scope.calm). */
 @media(prefers-reduced-motion:reduce){
- .pxh .forge .fg-again{display:none}
+ html:has(.pxh){scroll-behavior:auto}
+ .pxh.js [data-rv]{transform:none}
+ .pxh .opt.no,.pxh .fg-opt.fg-no,.pxh .hp i.gone,.pxh .crest.swap img,.pxh .forge[data-stage="1"] .fg-scan{animation:none}
+ .pxh .forge.fg-just .fg-you{transition:none}
+ @keyframes pxh-fl{from{opacity:0}20%,70%{opacity:1}to{opacity:0}}
+ @keyframes pxh-crestin{from{opacity:0}}
+ @keyframes fg-fly{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+ @keyframes fg-land{from{opacity:0}}
+ @keyframes fg-open{from{opacity:0}}
 }

@@ -19,6 +19,12 @@ it("a visitor wins the demo boss fight on the homepage and is sent to sign up", 
   // The interactive parts start after the artwork has loaded.
   await page.locator("#pxh[data-ready]").waitFor();
 
+  // This visitor's device asks for reduced motion. The page keeps its gentle
+  // animations, so the lecture-to-quest sequence still plays and can be replayed.
+  await page.locator(".fg-stage").scrollIntoViewIfNeeded();
+  await page.locator('.forge[data-stage="3"]').waitFor();
+  await page.getByRole("button", { name: "Play again" }).waitFor();
+
   // Three correct answers: the second option is right in each question.
   await page.locator("#duel").scrollIntoViewIfNeeded();
   for (let question = 0; question < 3; question++) {

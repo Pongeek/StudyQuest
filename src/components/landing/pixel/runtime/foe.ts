@@ -44,10 +44,12 @@ export function mountFoe(scope: Scope, stage: Stage, fight: FightView): () => vo
   };
 
   const draw = (seconds: number) => {
-    const T = scope.calm ? 1 : seconds;
+    const T = seconds;
     const sinceHit = seconds - fight.hitAt;
-    const hit = !scope.calm && sinceHit >= 0 && sinceHit < SHAKE_SECONDS;
-    const shake = hit ? (((sinceHit * 24) | 0) % 2 ? 3 : -3) : 0;
+    const hit = sinceHit >= 0 && sinceHit < SHAKE_SECONDS;
+    // Under reduced motion a hit still makes the eyes flare, without the shake and the flash.
+    const jolt = hit && !scope.calm;
+    const shake = jolt ? (((sinceHit * 24) | 0) % 2 ? 3 : -3) : 0;
     const bob = fight.defeated ? 6 : ((T * 1.2) | 0) % 2;
     const x = ((W - SPRITE_WIDTH) >> 1) + shake;
     const y = Math.round(H * 0.46 - 70) + bob;
@@ -72,7 +74,7 @@ export function mountFoe(scope: Scope, stage: Stage, fight: FightView): () => vo
       g.globalAlpha = 1;
     }
 
-    if (hit && sinceHit < FLASH_SECONDS) {
+    if (jolt && sinceHit < FLASH_SECONDS) {
       g.fillStyle = "#fff6dc";
       g.globalAlpha = 0.75;
       g.fillRect(0, 0, W, H);

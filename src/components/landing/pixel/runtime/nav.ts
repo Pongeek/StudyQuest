@@ -62,7 +62,7 @@ export function mountNav(scope: Scope) {
  */
 export function mountReveal(scope: Scope) {
   const blocks = scope.all("[data-rv]");
-  const animate = "IntersectionObserver" in window && !scope.calm;
+  const animate = "IntersectionObserver" in window;
 
   // The page was already painted when this runs. Whatever the visitor can see
   // (or has scrolled past) stays as it is, so nothing blinks out and back in.

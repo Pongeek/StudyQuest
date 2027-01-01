@@ -123,20 +123,19 @@ export function createStage(scope: Scope, art: Art): Stage {
     },
   };
 
-  // Under reduced motion nothing loops: each canvas is drawn once when it is first seen.
-  if (!scope.calm) {
-    const start = performance.now();
-    let last = 0;
-    const tick = (now: number) => {
-      scope.frame(tick);
-      if (now - last < FRAME_MS || document.hidden) return;
-      last = now;
-      clock = (now - start) / 1000;
-      parallax += (pointer - parallax) * 0.3;
-      stage.redraw();
-    };
+  // The loop also runs under reduced motion: the scenes keep their small
+  // in-place life (flames, twinkles, flags). Only the pointer parallax is off.
+  const start = performance.now();
+  let last = 0;
+  const tick = (now: number) => {
     scope.frame(tick);
-  }
+    if (now - last < FRAME_MS || document.hidden) return;
+    last = now;
+    clock = (now - start) / 1000;
+    parallax += (pointer - parallax) * 0.3;
+    stage.redraw();
+  };
+  scope.frame(tick);
 
   return stage;
 }

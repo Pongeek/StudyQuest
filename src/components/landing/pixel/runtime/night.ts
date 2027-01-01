@@ -118,7 +118,7 @@ export function mountNight(scope: Scope, stage: Stage) {
 
   const draw = (seconds: number) => {
     const { W, H, k, phone } = S;
-    const T = scope.calm ? 1 : seconds;
+    const T = seconds;
     const wide = W > SPRITE_WIDTH;
     // Narrow canvases show a window onto the sprites; phones centre it on the camp.
     const windowX = phone
@@ -182,7 +182,7 @@ export function mountNight(scope: Scope, stage: Stage) {
     shooting.push({
       x: (event.clientX - rect.left) / S.k - 40,
       y: (event.clientY - rect.top) / S.k - 16,
-      t: scope.calm ? 1 : stage.clock,
+      t: stage.clock,
     });
   });
   scope.on(window, "resize", () => {

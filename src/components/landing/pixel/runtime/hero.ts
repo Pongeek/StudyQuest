@@ -93,7 +93,7 @@ export function mountHero(scope: Scope, stage: Stage) {
   const draw = (seconds: number) => {
     const { W, H, phone } = size;
     if (startedAt === null) startedAt = seconds;
-    T = calm ? 9 : seconds - startedAt;
+    T = seconds - startedAt;
     const shift = (depth: number) => Math.round(stage.parallax * depth);
     const scrolled = calm ? 0 : Math.min(window.scrollY / size.k, H);
     g.imageSmoothingEnabled = false;
@@ -323,8 +323,9 @@ export function mountHero(scope: Scope, stage: Stage) {
       horizon,
     };
 
-    // After a few seconds a blinking "!" over the cat hints that the scene can be clicked.
-    if (!poked && !calm && T > 5 && ((T * 2) | 0) % 2) {
+    // After a few seconds a "!" over the cat hints that the scene can be clicked.
+    // It blinks, or holds steady under reduced motion.
+    if (!poked && T > 5 && (calm || ((T * 2) | 0) % 2)) {
       const x = catX + 6;
       const y = campY + 12;
       g.fillStyle = "#1d1630";
