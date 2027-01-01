@@ -63,7 +63,7 @@ export default function XPBar({ totalXp, compact = false }: XPBarProps) {
             </div>
 
             <div>
-              <div className="text-[11px] text-slate-500 uppercase tracking-wider font-medium">Level</div>
+              <div className="text-xs text-slate-500 uppercase tracking-wider font-medium">Level</div>
               <AnimatedCounter
                 value={level}
                 duration={0.8}
@@ -74,7 +74,7 @@ export default function XPBar({ totalXp, compact = false }: XPBarProps) {
           </div>
 
           <div className="text-right">
-            <div className="text-[11px] text-slate-500 uppercase tracking-wider font-medium mb-0.5">XP Progress</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider font-medium mb-0.5">XP Progress</div>
             <div className="text-sm font-bold text-amber-400 tabular-nums">
               <AnimatedCounter value={current} duration={1} className="" />
               <span className="text-slate-600 mx-1">/</span>

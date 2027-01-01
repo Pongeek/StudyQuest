@@ -938,7 +938,7 @@ function QuizEngineInner({
                   >
                     {currentQuestion.type === "mcq" ? "Multiple Choice" : "Open Question"}
                   </span>
-                  <span className="text-xs text-slate-600 font-medium">
+                  <span className="hidden sm:inline text-xs text-slate-600 font-medium">
                     Q{currentIdx + 1}
                   </span>
                 </div>
@@ -1156,7 +1156,7 @@ function QuizEngineInner({
                           onClick={() =>
                             updateQState(currentQuestion.id, { clarifierOpen: true })
                           }
-                          className="mt-3 inline-flex items-center gap-1.5 pixel-chip px-3 py-1.5 font-pixel text-[9px] tracking-wider text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/10"
+                          className="mt-3 inline-flex items-center gap-1.5 pixel-chip px-3 py-1.5 font-semibold text-xs tracking-wider text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/10"
                         >
                           <HelpCircle className="w-3.5 h-3.5" />
                           HELP ME UNDERSTAND →
@@ -1188,13 +1188,13 @@ function QuizEngineInner({
               )}
 
               {/* ===== Action Buttons ===== */}
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                 <Button
                   variant="outline"
                   onClick={goPrev}
                   disabled={currentIdx === 0 || isGrading}
                   className={cn(
-                    "border-slate-700/50 text-slate-400 hover:text-white hover:bg-white/5 gap-1.5 transition-all duration-200",
+                    "min-h-11 px-3 border-slate-700/50 text-slate-400 hover:text-white hover:bg-white/5 gap-1.5 transition-all duration-200",
                     currentIdx === 0 && "invisible"
                   )}
                 >
@@ -1202,7 +1202,7 @@ function QuizEngineInner({
                   Prev
                 </Button>
 
-                <div className="flex-1 flex justify-center">
+                <div className="order-first w-full empty:hidden sm:order-none sm:w-auto sm:flex-1 sm:empty:flex flex justify-center">
                   {!isAnswered && (
                     <Button
                       onClick={submitAnswer}
@@ -1216,7 +1216,7 @@ function QuizEngineInner({
                             curState.openAnswer.trim().length < 5 &&
                             !curState.openAnswerImage)
                       }
-                      className="bg-indigo-500 hover:bg-indigo-400 text-white font-medium px-8 gap-2 transition-all duration-150"
+                      className="bg-indigo-500 hover:bg-indigo-400 text-white font-medium w-full sm:w-auto min-h-11 px-8 gap-2 transition-all duration-150"
                     >
                       {isGrading ? (
                         <>
@@ -1238,7 +1238,7 @@ function QuizEngineInner({
                   onClick={goNext}
                   disabled={currentIdx >= questions.length - 1 || isGrading}
                   className={cn(
-                    "border-slate-700/50 text-slate-400 hover:text-white hover:bg-white/5 gap-1.5 transition-all duration-200",
+                    "min-h-11 px-3 border-slate-700/50 text-slate-400 hover:text-white hover:bg-white/5 gap-1.5 transition-all duration-200",
                     currentIdx >= questions.length - 1 && "invisible"
                   )}
                 >

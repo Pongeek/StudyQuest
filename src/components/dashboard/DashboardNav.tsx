@@ -112,7 +112,7 @@ export default function DashboardNav({ totalXp, streak }: DashboardNavProps) {
                   <Shield className={cn("w-3 h-3", chipColors.iconClass)} />
                 </div>
               </div>
-              <span className="font-pixel text-[10px] text-white tabular-nums">
+              <span className="font-semibold text-xs text-white tabular-nums">
                 {levelLabel}
               </span>
             </div>
@@ -120,7 +120,7 @@ export default function DashboardNav({ totalXp, streak }: DashboardNavProps) {
             {/* XP chip */}
             <div className="pixel-chip text-amber-400 bg-amber-500/10">
               <Zap className="w-3 h-3 text-amber-300" />
-              <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
+              <span className="font-semibold text-xs text-amber-300 tabular-nums">
                 {xpLabel}
               </span>
             </div>
@@ -138,7 +138,7 @@ export default function DashboardNav({ totalXp, streak }: DashboardNavProps) {
             <Flame className={cn("w-3 h-3", isHotStreak ? "text-orange-300" : "text-slate-500")} />
             <span
               className={cn(
-                "font-pixel text-[10px] tabular-nums",
+                "font-semibold text-xs tabular-nums",
                 isHotStreak ? "text-orange-300" : "text-slate-400",
               )}
             >
@@ -169,11 +169,11 @@ export default function DashboardNav({ totalXp, streak }: DashboardNavProps) {
           <div className="flex items-center gap-2 mb-3 pb-3 border-b-2 border-slate-800/60 sm:hidden">
             <div className="pixel-chip text-indigo-400 bg-indigo-500/10">
               <Shield className="w-3 h-3 text-indigo-300" />
-              <span className="font-pixel text-[10px] text-white">{levelLabel}</span>
+              <span className="font-semibold text-xs text-white">{levelLabel}</span>
             </div>
             <div className="pixel-chip text-amber-400 bg-amber-500/10">
               <Zap className="w-3 h-3 text-amber-300" />
-              <span className="font-pixel text-[10px] text-amber-300 tabular-nums">
+              <span className="font-semibold text-xs text-amber-300 tabular-nums">
                 {xpLabel}
               </span>
             </div>

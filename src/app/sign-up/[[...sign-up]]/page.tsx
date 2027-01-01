@@ -20,7 +20,7 @@ export default function SignUpPage() {
         <span className="font-pixel text-[14px] text-white tracking-tight">
           STUDY<span className="text-amber-400">QUEST</span>
         </span>
-        <span className="font-pixel text-[8px] text-amber-500 tracking-[0.2em] -mt-1">
+        <span className="font-semibold text-xs text-amber-500 tracking-[0.2em] -mt-1">
           NEW ADVENTURE +1
         </span>
       </Link>

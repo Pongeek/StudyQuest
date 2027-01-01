@@ -57,7 +57,7 @@ export default function FailedEpisodesBanner({
             <AlertTriangle className="w-5 h-5" aria-hidden />
           </div>
           <div className="min-w-0">
-            <div className="font-pixel text-[9px] tracking-wider text-red-300/90 mb-1">
+            <div className="font-semibold text-xs tracking-wider text-red-300/90 mb-1">
               EXTRACTION FAILED
             </div>
             <h2

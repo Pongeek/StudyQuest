@@ -173,7 +173,7 @@ export default function ExamDebrief({
 
         {safeStrongest.length > 0 && (
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-2">Strongest Areas</p>
+            <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Strongest Areas</p>
             <ul className="space-y-1.5">
               {safeStrongest.map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
@@ -187,7 +187,7 @@ export default function ExamDebrief({
 
         {safeGaps.length > 0 && (
           <div>
-            <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-2">Critical Gaps</p>
+            <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Critical Gaps</p>
             <ul className="space-y-1.5">
               {safeGaps.map((g, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
@@ -201,7 +201,7 @@ export default function ExamDebrief({
 
         {safeRecommended.length > 0 && (
           <div className="bg-indigo-500/10 border border-indigo-500/15 rounded-xl p-4">
-            <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-2">Study these topics before your exam</p>
+            <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Study these topics before your exam</p>
             <ul className="space-y-1">
               {safeRecommended.map((t, i) => (
                 <li key={i} className="text-sm font-bold text-indigo-300">{t}</li>
@@ -245,7 +245,7 @@ export default function ExamDebrief({
                   )}
                   <span className="text-xs font-bold text-slate-300">Q{i + 1}</span>
                   {isMcq && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400">
                       MCQ
                     </span>
                   )}
@@ -257,7 +257,7 @@ export default function ExamDebrief({
 
               {/* Question */}
               <div className="px-4 pt-4 pb-2" dir={qRtl ? "rtl" : "ltr"}>
-                <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1.5">Question</p>
+                <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1.5">Question</p>
                 <MarkdownContent className="text-sm text-white font-semibold">
                   {r.question}
                 </MarkdownContent>
@@ -315,7 +315,7 @@ export default function ExamDebrief({
               ) : (
                 /* Open: Your Answer */
                 <div className="px-4 pt-2 pb-2" dir={qRtl ? "rtl" : "ltr"}>
-                  <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1.5">Your Answer</p>
+                  <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1.5">Your Answer</p>
                   {r.userAnswer ? (
                     <MarkdownContent className="text-sm text-slate-300">
                       {r.userAnswer}
@@ -329,7 +329,7 @@ export default function ExamDebrief({
               {/* Model Answer / Explanation — shown when present */}
               {r.modelAnswer && (
                 <div className="px-4 pt-2 pb-2 mx-4 mb-2 rounded-lg bg-green-500/[0.06] border border-green-500/15" dir={qRtl ? "rtl" : "ltr"}>
-                  <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1.5">
+                  <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1.5">
                     {isMcq ? "Explanation" : "Model Answer"}
                   </p>
                   <MarkdownContent className="text-sm text-slate-200">
@@ -340,7 +340,7 @@ export default function ExamDebrief({
 
               {/* Feedback / AI Assessment */}
               <div className="px-4 pt-2 pb-4" dir={qRtl ? "rtl" : "ltr"}>
-                <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1.5">AI Assessment</p>
+                <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1.5">AI Assessment</p>
                 <MarkdownContent className="text-sm text-slate-300">
                   {r.feedback}
                 </MarkdownContent>

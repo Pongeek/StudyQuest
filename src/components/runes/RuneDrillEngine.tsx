@@ -271,13 +271,13 @@ function EngineInner({ sessionId, scope, cards, cramRemaining, onRestart }: Rune
       {/* Progress header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-pixel text-[10px] tracking-wider text-purple-300">
+          <p className="font-semibold text-xs tracking-wider text-purple-300">
             RUNE DRILL
             {scope !== "due" && (
               <span className="text-slate-500"> · {scope.toUpperCase()} CRAM</span>
             )}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {passedCount}/{cards.length} runes
             {lapsedIds.size > 0 && queue.some((id) => lapsedIds.has(id)) && (
               <span className="text-orange-300/80"> · relearning {queue.filter((id) => lapsedIds.has(id)).length}</span>
@@ -336,14 +336,14 @@ function EngineInner({ sessionId, scope, cards, cramRemaining, onRestart }: Rune
             )}
           >
             <span className="block">{btn.label}</span>
-            <span className="block text-[9px] font-normal text-slate-600 mt-0.5">
+            <span className="block text-xs font-normal text-slate-600 mt-0.5">
               {btn.key}
             </span>
           </button>
         ))}
       </div>
       {!flipped && (
-        <p className="text-center text-[11px] text-slate-600">
+        <p className="text-center text-xs text-slate-600">
           Recall the answer first — then flip and rate yourself honestly.
         </p>
       )}

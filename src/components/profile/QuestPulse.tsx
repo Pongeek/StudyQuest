@@ -27,18 +27,18 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
 
   const derived = useMemo(() => {
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    today.setUTCHours(0, 0, 0, 0);
 
     // Build last 90 days, oldest → today
     const days: Array<{ dateStr: string; count: number; weekday: number }> = [];
     for (let i = TIMELINE_DAYS - 1; i >= 0; i--) {
       const d = new Date(today);
-      d.setDate(d.getDate() - i);
+      d.setUTCDate(d.getUTCDate() - i);
       const dateStr = d.toISOString().slice(0, 10);
       days.push({
         dateStr,
         count: data[dateStr] ?? 0,
-        weekday: d.getDay(),
+        weekday: d.getUTCDay(),
       });
     }
 
@@ -140,7 +140,7 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
 
         {/* ── Row 2: Quest Pulse timeline ── */}
         <div className="mb-2">
-          <div className="font-pixel text-[9px] tracking-wider text-amber-400/80 mb-3 flex items-center gap-2">
+          <div className="font-semibold text-xs tracking-wider text-amber-400/80 mb-3 flex items-center gap-2">
             <span aria-hidden>⚡</span>
             QUEST PULSE
             <span className="text-slate-700">&middot;</span>
@@ -177,7 +177,7 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
           </div>
 
           {/* Timeline anchor labels */}
-          <div className="flex justify-between mt-2 font-pixel text-[8px] tracking-wider text-slate-600">
+          <div className="flex justify-between mt-2 font-semibold text-xs tracking-wider text-slate-600">
             <span>~90D AGO</span>
             <span>~60D</span>
             <span>~30D</span>
@@ -187,7 +187,7 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
 
         {/* ── Row 3: Weekday rhythm ── */}
         <div className="mt-6 pt-5 border-t border-white/[0.06]">
-          <div className="font-pixel text-[9px] tracking-wider text-amber-400/80 mb-3 flex items-center gap-2">
+          <div className="font-semibold text-xs tracking-wider text-amber-400/80 mb-3 flex items-center gap-2">
             <Crown className="w-3 h-3" />
             WEEKLY RHYTHM
             {derived.peakWeekday >= 0 && (
@@ -228,7 +228,7 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
                   </div>
                   <div
                     className={cn(
-                      "font-pixel text-[8px] tracking-wider flex items-center gap-1",
+                      "font-semibold text-xs tracking-wider flex items-center gap-1",
                       isPeak ? "text-amber-300" : "text-slate-500"
                     )}
                   >
@@ -248,15 +248,15 @@ export default function QuestPulse({ data, currentStreak }: QuestPulseProps) {
         {/* ── Row 4: Legend ── */}
         <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="font-pixel text-[8px] tracking-wider text-slate-600">LESS</span>
+            <span className="font-semibold text-xs tracking-wider text-slate-600">LESS</span>
             <div className="w-3 h-3 bg-slate-700/40 rounded-[1px]" />
             <div className="w-3 h-3 bg-amber-800 rounded-[1px]" />
             <div className="w-3 h-3 bg-amber-600 rounded-[1px]" />
             <div className="w-3 h-3 bg-amber-500 rounded-[1px]" />
             <div className="w-3 h-3 bg-gradient-to-t from-amber-600 to-yellow-300 rounded-[1px]" />
-            <span className="font-pixel text-[8px] tracking-wider text-slate-600">MORE</span>
+            <span className="font-semibold text-xs tracking-wider text-slate-600">MORE</span>
           </div>
-          <span className="font-pixel text-[8px] tracking-wider text-slate-600">
+          <span className="font-semibold text-xs tracking-wider text-slate-600">
             LAST {TIMELINE_DAYS} DAYS
           </span>
         </div>
@@ -316,7 +316,7 @@ function StatTile({ label, value, sub, accent }: StatTileProps) {
       <div className="font-bold text-white text-2xl leading-none tracking-tight tabular-nums mt-2">
         {value}
       </div>
-      <div className="stat-label text-slate-500 mt-2 truncate">{sub}</div>
+      <div className="stat-label text-slate-500 mt-2 !leading-snug">{sub}</div>
     </motion.div>
   );
 }

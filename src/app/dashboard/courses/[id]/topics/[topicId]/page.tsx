@@ -231,13 +231,13 @@ export default async function TopicPage({
           <Star className="w-4 h-4 text-amber-400" />
           Mastery Path
         </h2>
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {MASTERY_LABELS.slice(1).map((label, i) => {
             const level = i + 1;
             const isReached = masteryLevel >= level;
             const isCurrent = masteryLevel === level;
             return (
-              <div key={label} className="flex-1 text-center min-w-[60px]">
+              <div key={label} className="text-center">
                 <div
                   className={cn(
                     "w-full py-2.5 px-1 rounded-lg text-xs font-bold transition-all duration-300 relative",
@@ -257,7 +257,7 @@ export default async function TopicPage({
                 <div className="hidden sm:block text-center mt-1">
                   <span
                     className={cn(
-                      "text-[8px]",
+                      "text-xs",
                       i === 4
                         ? "invisible"
                         : isReached

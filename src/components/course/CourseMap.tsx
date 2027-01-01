@@ -336,6 +336,10 @@ export default function CourseMap({
     };
   }, [evolutionEvent, episodes, router, pathname, playSfx]);
 
+  const currentTopicId = episodes
+    .flatMap((ep) => ep.topics)
+    .find((t) => t.isUnlocked && t.masteryLevel < 2)?.id;
+
   const breadcrumbEpisodes = episodes.map((ep) => ({
     id: ep.id,
     title: ep.title,
@@ -352,16 +356,13 @@ export default function CourseMap({
         const isCollapsed = collapsedEpisodes.has(episode.id);
         const isEpisodeComplete = epProgress === 100;
 
-        const epNailColor = isEpisodeComplete ? "bg-emerald-400" : "bg-indigo-400";
-
-        // Tier B+ pixel chrome — the outer episode card uses pixel-border
-        // (currentColor drives the border tone) so it joins the rest of the
-        // app's pixel vocabulary (dashboard hero, Grimoire, Feynman). Status
-        // flips text-* class so ALL chrome — border + nails — transitions
-        // together when the episode completes.
-        const epBorderTone = isEpisodeComplete
-          ? "text-emerald-500/80"
-          : "text-indigo-500/70";
+        // Only the current topic and a boss that is ready wear the bright pixel
+        // frame, so the page points at one thing. Episode cards stay quiet.
+        const bossReady =
+          !!episode.bossFight?.isUnlocked &&
+          !episode.bossFight.isDefeated &&
+          episode.topics.length > 0 &&
+          episode.topics.every((t) => t.masteryLevel >= 1);
 
         return (
           <motion.div
@@ -376,16 +377,10 @@ export default function CourseMap({
             }}
             className={cn(
               "relative card-alive overflow-hidden transition-all duration-300",
-              "pixel-border",
-              epBorderTone
+              "rounded-2xl border",
+              isEpisodeComplete ? "border-emerald-500/25" : "border-white/[0.08]"
             )}
           >
-            {/* Pixel nail corners — status-colored, ties episode card to family */}
-            <span aria-hidden className={cn("absolute top-1.5 left-1.5 w-1.5 h-1.5 z-[2]", epNailColor)} />
-            <span aria-hidden className={cn("absolute top-1.5 right-1.5 w-1.5 h-1.5 z-[2]", epNailColor)} />
-            <span aria-hidden className={cn("absolute bottom-1.5 left-1.5 w-1.5 h-1.5 z-[2]", epNailColor)} />
-            <span aria-hidden className={cn("absolute bottom-1.5 right-1.5 w-1.5 h-1.5 z-[2]", epNailColor)} />
-
             {/* Faint dot-matrix texture — lifts the card off the flat-navy look.
                 pointer-events-none so it never intercepts clicks; ~0.065 alpha
                 so it reads as subtle grain, not a grid. */}
@@ -403,10 +398,9 @@ export default function CourseMap({
                 aria-label={`Toggle episode ${episode.title}`}
                 className="flex-1 min-w-0 flex items-center gap-4 text-left cursor-pointer"
               >
-                {/* Episode number badge — pixel-bordered tile (currentColor
-                    drives the border tone so it stays crisp against the fill). */}
+                {/* Episode number badge */}
                 <div className={cn(
-                  "w-11 h-11 pixel-border flex items-center justify-center text-sm font-extrabold text-white flex-shrink-0 transition-all duration-150",
+                  "w-11 h-11 rounded-xl flex items-center justify-center text-sm font-extrabold text-white flex-shrink-0 transition-all duration-150",
                   isEpisodeComplete
                     ? "bg-emerald-500"
                     : "bg-indigo-500"
@@ -420,10 +414,10 @@ export default function CourseMap({
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="font-bold text-white text-sm sm:text-base truncate">{episode.title}</h2>
+                    <h2 className="font-bold text-white text-sm sm:text-base line-clamp-2 sm:line-clamp-1">{episode.title}</h2>
                     {isEpisodeComplete && (
-                      <span className="font-pixel text-[8px] tracking-wider text-green-400 bg-green-500/10 pixel-border px-2 py-1 flex-shrink-0">
-                        COMPLETE
+                      <span className="hidden sm:inline text-xs font-semibold text-green-400 flex-shrink-0">
+                        Complete
                       </span>
                     )}
                   </div>
@@ -457,7 +451,7 @@ export default function CourseMap({
                   type="button"
                   onClick={() => toggleEpisode(episode.id)}
                   aria-label={isCollapsed ? "Expand episode" : "Collapse episode"}
-                  className="text-slate-500 hover:text-slate-300 transition-colors p-1"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center text-slate-500 hover:text-slate-300 transition-colors"
                 >
                   {isCollapsed ? (
                     <ChevronDown className="w-5 h-5" />
@@ -478,11 +472,12 @@ export default function CourseMap({
                   transition={{ duration: 0.25, ease: "easeInOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="px-4 pb-4 space-y-1.5">
+                  <div className="px-4 pt-1 pb-4 space-y-1.5">
                     {episode.topics.map((topic, tIdx) => {
                       const styles = NODE_STYLES[topic.masteryLevel] || NODE_STYLES[0];
                       const isLast = tIdx === episode.topics.length - 1 && !episode.bossFight;
 
+                      const isCurrent = topic.id === currentTopicId;
                       const isEvolvingThisTopic = evolvingTopicId === topic.id;
 
                       return (
@@ -493,10 +488,14 @@ export default function CourseMap({
                             transition={{ delay: tIdx * 0.04 + 0.1, duration: 0.25 }}
                           >
                             {topic.isUnlocked ? (
-                              <Link href={`/dashboard/courses/${courseId}/topics/${topic.id}`}>
+                              <Link
+                                href={`/dashboard/courses/${courseId}/topics/${topic.id}`}
+                                aria-current={isCurrent ? "step" : undefined}
+                              >
                                 <div className={cn(
                                   "flex items-center gap-3.5 px-3 py-3 rounded-xl border transition-all duration-300 cursor-pointer group relative",
                                   styles.card, styles.glow,
+                                  isCurrent && "pixel-border rounded-none text-indigo-400/80",
                                   "hover:border-indigo-500/40 hover:bg-slate-800/40 hover:translate-x-1"
                                 )}>
                                   <MasteryRingIcon
@@ -510,8 +509,9 @@ export default function CourseMap({
                                       {topic.title}
                                     </p>
                                     <div className="flex items-center gap-2 mt-0.5">
-                                      <span className={cn("text-xs font-bold", MASTERY_COLORS_MAP[topic.masteryLevel])}>
+                                      <span className={cn("text-xs font-bold whitespace-nowrap", MASTERY_COLORS_MAP[topic.masteryLevel])}>
                                         {MASTERY_LABELS[topic.masteryLevel]}
+                                        {isCurrent && " · Up next"}
                                       </span>
                                       <span className="text-slate-800">|</span>
                                       <div className="flex items-center gap-0.5">
@@ -528,7 +528,7 @@ export default function CourseMap({
                                       {topic.sessionsCompleted > 0 && (
                                         <>
                                           <span className="text-slate-800">|</span>
-                                          <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                                          <span className="text-xs text-slate-500 flex items-center gap-1">
                                             <Swords className="w-3 h-3" />
                                             {topic.sessionsCompleted}
                                           </span>
@@ -578,7 +578,7 @@ export default function CourseMap({
                               red when the boss is still standing, amber after
                               victory. The `inset: -10px` halo means only the
                               outer ring leaks past the opaque tile background. */}
-                          {episode.bossFight.isUnlocked && (
+                          {(bossReady || episode.bossFight.isDefeated) && (
                             <div
                               aria-hidden
                               className={cn(
@@ -598,7 +598,8 @@ export default function CourseMap({
                                 ["--throne-a" as string]: "0.22",
                               }}
                               className={cn(
-                                "relative px-4 py-5 flex items-center gap-3.5 transition-all duration-150 pixel-border boss-throne-bg overflow-hidden",
+                                "relative px-4 py-5 flex flex-wrap sm:flex-nowrap items-center gap-3.5 transition-all duration-150 boss-throne-bg overflow-hidden",
+                                bossReady ? "pixel-border" : "rounded-xl border border-white/[0.08]",
                                 episode.bossFight.isDefeated
                                   ? "text-amber-500/80"
                                   : "text-red-500/80"
@@ -610,21 +611,9 @@ export default function CourseMap({
                                 aria-hidden
                                 className="absolute inset-0 pixel-scanlines pointer-events-none opacity-50"
                               />
-                              {/* Pixel nails — red for pending, amber for victory */}
-                              {(() => {
-                                const bossNail = episode.bossFight.isDefeated ? "bg-amber-400" : "bg-red-400";
-                                return (
-                                  <>
-                                    <span aria-hidden className={cn("absolute top-1.5 left-1.5 w-1.5 h-1.5 z-[1]", bossNail)} />
-                                    <span aria-hidden className={cn("absolute top-1.5 right-1.5 w-1.5 h-1.5 z-[1]", bossNail)} />
-                                    <span aria-hidden className={cn("absolute bottom-1.5 left-1.5 w-1.5 h-1.5 z-[1]", bossNail)} />
-                                    <span aria-hidden className={cn("absolute bottom-1.5 right-1.5 w-1.5 h-1.5 z-[1]", bossNail)} />
-                                  </>
-                                );
-                              })()}
-
                               <div className={cn(
-                                "w-12 h-12 pixel-border boss-sigil-glow flex items-center justify-center flex-shrink-0 relative z-[1] text-white",
+                                bossReady && "boss-sigil-glow",
+                                "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 relative z-[1] text-white",
                                 episode.bossFight.isDefeated
                                   ? "bg-amber-500"
                                   : "bg-red-600"
@@ -638,7 +627,7 @@ export default function CourseMap({
 
                               <div className="flex-1 min-w-0 relative z-[1]">
                                 <div className={cn(
-                                  "font-pixel text-[9px] tracking-wider flex items-center gap-1.5",
+                                  "font-semibold text-xs tracking-wider flex items-center gap-1.5",
                                   episode.bossFight.isDefeated ? "text-amber-400/90" : "text-red-400/90"
                                 )}>
                                   <Shield className="w-3 h-3" />
@@ -658,7 +647,7 @@ export default function CourseMap({
                                 <StartBossButton episodeId={episode.id} courseId={courseId} />
                               )}
                               {episode.bossFight.isDefeated && (
-                                <span className="font-pixel text-[10px] tracking-wider text-amber-400 bg-amber-500/10 pixel-border px-3 py-1.5 flex-shrink-0 flex items-center gap-1">
+                                <span className="font-semibold text-xs tracking-wider text-amber-400 bg-amber-500/10 rounded-lg px-3 py-1.5 flex-shrink-0 flex items-center gap-1">
                                   <Zap className="w-3 h-3" />
                                   +150 XP
                                 </span>
@@ -682,7 +671,7 @@ export default function CourseMap({
                                 <Lock className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0 relative z-[1]">
-                                <div className="font-pixel text-[9px] tracking-wider text-slate-500 mb-0.5">
+                                <div className="font-semibold text-xs tracking-wider text-slate-500 mb-0.5">
                                   BOSS DORMANT
                                 </div>
                                 <p className="text-sm font-bold text-slate-400">Episode Boss</p>

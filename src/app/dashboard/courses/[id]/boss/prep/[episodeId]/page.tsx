@@ -104,7 +104,7 @@ export default async function BossPrepPage({
       <div className="rpg-card-gold rounded-2xl overflow-hidden">
         <div className="p-5 sm:p-8">
           {/* Tier ribbon */}
-          <p className="text-[11px] uppercase tracking-wider font-medium text-amber-400/80 mb-4">
+          <p className="text-xs uppercase tracking-wider font-medium text-amber-400/80 mb-4">
             Episode Boss
           </p>
 
@@ -129,7 +129,7 @@ export default async function BossPrepPage({
           {/* Topics covered */}
           {topics.length > 0 && (
             <div className="mb-6">
-              <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-2">
+              <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">
                 Topics Covered
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -148,7 +148,7 @@ export default async function BossPrepPage({
           {/* Stats strip */}
           <div className="grid grid-cols-3 divide-x divide-white/[0.07] border border-white/[0.07] rounded-xl overflow-hidden">
             <div className="px-4 py-3 text-center">
-              <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1">
+              <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1">
                 Trials
               </p>
               <p className="text-lg font-bold text-white tabular-nums">
@@ -156,7 +156,7 @@ export default async function BossPrepPage({
               </p>
             </div>
             <div className="px-4 py-3 text-center">
-              <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1">
+              <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1">
                 Best Score
               </p>
               <p
@@ -171,7 +171,7 @@ export default async function BossPrepPage({
               </p>
             </div>
             <div className="px-4 py-3 text-center">
-              <p className="text-[11px] uppercase tracking-wider font-medium text-slate-500 mb-1">
+              <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-1">
                 Attempts
               </p>
               <p className="text-lg font-bold text-white tabular-nums">

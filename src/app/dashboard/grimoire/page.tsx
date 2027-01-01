@@ -69,7 +69,7 @@ export default function GrimoirePage() {
             <div>
               <p
                 className={cn(
-                  "font-pixel text-[9px] tracking-wider mb-1 transition-colors duration-300",
+                  "font-semibold text-xs tracking-wider mb-1 transition-colors duration-300",
                   allCleared ? "text-green-400/90" : "text-purple-400/90"
                 )}
               >
@@ -98,7 +98,7 @@ export default function GrimoirePage() {
             onClick={handleSlay}
             disabled={slaying}
             className={cn(
-              "shrink-0 px-5 py-3 flex items-center justify-center gap-2 font-pixel text-[10px] tracking-wider",
+              "shrink-0 px-5 py-3 flex items-center justify-center gap-2 font-semibold text-xs tracking-wider",
               "bg-purple-500 text-white shadow-[0_4px_0_0_#581c87]",
               "hover:shadow-[0_2px_0_0_#581c87] hover:translate-y-0.5",
               "active:shadow-[0_0_0_0_#581c87] active:translate-y-1",
@@ -137,7 +137,7 @@ export default function GrimoirePage() {
 
           <div className="text-5xl">⚔️</div>
           <div className="space-y-2">
-            <p className="font-pixel text-[9px] tracking-wider text-green-400/90">
+            <p className="font-semibold text-xs tracking-wider text-green-400/90">
               GRIMOIRE SEALED
             </p>
             <h2 className="text-xl font-bold text-green-400">All Demons Vanquished</h2>
@@ -149,7 +149,7 @@ export default function GrimoirePage() {
           <button
             onClick={() => router.push("/dashboard")}
             className={cn(
-              "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+              "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
               "bg-green-500 text-white shadow-[0_4px_0_0_#14532d]",
               "hover:shadow-[0_2px_0_0_#14532d] hover:translate-y-0.5",
               "active:shadow-[0_0_0_0_#14532d] active:translate-y-1",
@@ -184,7 +184,7 @@ export default function GrimoirePage() {
           <span aria-hidden className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 bg-slate-700" />
 
           <div className="text-5xl mb-2">✨</div>
-          <p className="font-pixel text-[9px] tracking-wider text-slate-500/80">
+          <p className="font-semibold text-xs tracking-wider text-slate-500/80">
             GRIMOIRE EMPTY
           </p>
           <h2 className="text-xl font-semibold text-white">No demons recorded</h2>
@@ -195,7 +195,7 @@ export default function GrimoirePage() {
           <button
             onClick={() => router.push("/dashboard")}
             className={cn(
-              "mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+              "mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
               "bg-slate-800 text-slate-300 shadow-[0_4px_0_0_#0f172a]",
               "hover:shadow-[0_2px_0_0_#0f172a] hover:translate-y-0.5",
               "active:shadow-[0_0_0_0_#0f172a] active:translate-y-1",
@@ -284,20 +284,20 @@ function DemonCard({ demon }: { demon: GrimoireDemon }) {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {/* Topic chip — slate pixel-bordered */}
-          <span className="inline-flex items-center px-2 py-0.5 pixel-border text-slate-400 text-[10px]">
+          <span className="inline-flex items-center px-2 py-0.5 pixel-border text-slate-400 text-xs">
             {demon.topicTitle}
           </span>
           {/* Type chip — pixel-bordered, state-colored to indigo (MCQ) or amber (Open) */}
           <span
             className={cn(
-              "inline-flex items-center px-2 py-0.5 pixel-border font-pixel text-[8px] tracking-wider",
+              "inline-flex items-center px-2 py-0.5 pixel-border font-semibold text-xs tracking-wider",
               demon.type === "mcq" ? "text-indigo-400" : "text-amber-400"
             )}
           >
             {demon.type === "mcq" ? "MULTIPLE CHOICE" : "OPEN"}
           </span>
           {demon.isSettled && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 pixel-border font-pixel text-[8px] tracking-wider text-green-400">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 pixel-border font-semibold text-xs tracking-wider text-green-400">
               <CheckCircle className="w-2.5 h-2.5" aria-hidden />
               SETTLED
             </span>
@@ -314,7 +314,7 @@ function DemonCard({ demon }: { demon: GrimoireDemon }) {
             </span>
           ))}
         </div>
-        <span className="text-[10px] text-slate-500 font-pixel tracking-wider">
+        <span className="text-xs text-slate-500 font-semibold tracking-wider">
           {demon.failCount}× FAILED
         </span>
       </div>

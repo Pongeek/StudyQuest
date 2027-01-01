@@ -15,7 +15,7 @@ import EpisodeUploadForm from "@/components/course/EpisodeUploadForm";
 import EpisodeProcessingPoller from "@/components/course/EpisodeProcessingPoller";
 import ProcessingEpisodesBanner from "@/components/course/ProcessingEpisodesBanner";
 import FailedEpisodesBanner from "@/components/course/FailedEpisodesBanner";
-import DeleteCourseDialog from "@/components/course/DeleteCourseDialog";
+import CourseSettingsMenu from "@/components/course/CourseSettingsMenu";
 import CourseStudyReport from "@/components/course/CourseStudyReport";
 
 async function getCourse(courseId: string, userId: string) {
@@ -236,9 +236,16 @@ export default async function CoursePage({
   return (
     <div className="space-y-6" dir={isRTL ? "rtl" : "ltr"}>
       <div>
-        <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-500 hover:text-white mb-6 text-sm transition-colors group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Back to Dashboard
-        </Link>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <Link href="/dashboard" className="inline-flex items-center gap-2 min-h-11 text-slate-400 hover:text-white text-sm transition-colors group">
+            <ArrowLeft className={cn("w-4 h-4 transition-transform", isRTL ? "rotate-180 group-hover:translate-x-1" : "group-hover:-translate-x-1")} /> Back to Dashboard
+          </Link>
+          <CourseSettingsMenu
+            courseId={id}
+            courseName={course.theme_name || course.title}
+            stats={{ episodes: episodes.length, topics: totalTopics, sessions: sessionsCount }}
+          />
+        </div>
 
         <div
           className="rounded-2xl overflow-hidden relative"
@@ -300,12 +307,12 @@ export default async function CoursePage({
                 )}
               </div>
 
-              {/* Percent HUD — pixel-bordered scoreboard with Press Start 2P numerals */}
+              {/* Percent, in pixel numerals. Phones read it from the bar below. */}
               <div className={cn(
-                "shrink-0 inline-flex flex-col items-center justify-center px-4 py-3 pixel-border bg-slate-950/40 min-w-[110px]",
+                "hidden sm:inline-flex shrink-0 flex-col items-center justify-center px-4 py-3 min-w-[110px]",
                 progressPct === 100 ? "text-emerald-400" : "text-indigo-300"
               )}>
-                <span className="font-pixel text-[9px] tracking-wider opacity-80 mb-1">
+                <span className="font-semibold text-xs tracking-wider opacity-80 mb-1">
                   {progressPct === 100 ? "COMPLETE" : "PROGRESS"}
                 </span>
                 <span className={cn(
@@ -321,7 +328,7 @@ export default async function CoursePage({
             <div className="mt-6 pt-5 border-t border-white/[0.06]">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="stat-label text-amber-500/70">MASTERY PROGRESS</span>
-                <span className="text-[11px] text-slate-400 tabular-nums font-medium">
+                <span dir="ltr" className="text-xs text-slate-400 tabular-nums font-medium">
                   {masteredTopics} / {totalTopics}
                 </span>
               </div>
@@ -347,11 +354,11 @@ export default async function CoursePage({
                 />
               </div>
               <div className="flex justify-between mt-1.5">
-                <span className="stat-label text-slate-600">{episodes.length} {episodes.length === 1 ? "EPISODE" : "EPISODES"}</span>
-                <span className="stat-label text-indigo-400/50">
+                <span dir="ltr" className="stat-label text-slate-500">{episodes.length} {episodes.length === 1 ? "EPISODE" : "EPISODES"}</span>
+                <span dir="ltr" className="stat-label text-indigo-300/80">
                   {progressPct === 100 ? "MASTERED" : `${100 - progressPct}% TO GO`}
                 </span>
-                <span className="stat-label text-slate-600">{totalTopics} {totalTopics === 1 ? "TOPIC" : "TOPICS"}</span>
+                <span dir="ltr" className="stat-label text-slate-500">{totalTopics} {totalTopics === 1 ? "TOPIC" : "TOPICS"}</span>
               </div>
             </div>
 
@@ -362,27 +369,6 @@ export default async function CoursePage({
                 courseId={id}
                 examDate={typeof course.exam_date === "string" ? course.exam_date : null}
                 examLabel={typeof course.exam_label === "string" ? course.exam_label : null}
-              />
-            </div>
-
-            {/* Danger zone — quiet by design so it never competes with the
-                primary actions. Placed at the bottom of the hero card so
-                power users can find it but new users won't trip on it. */}
-            <div className="mt-5 pt-4 border-t border-slate-700/30 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-400">Danger zone</p>
-                <p className="text-[11px] text-slate-600 mt-0.5">
-                  Permanently remove this course and everything inside it.
-                </p>
-              </div>
-              <DeleteCourseDialog
-                courseId={id}
-                courseName={course.theme_name || course.title}
-                stats={{
-                  episodes: episodes.length,
-                  topics: totalTopics,
-                  sessions: sessionsCount,
-                }}
               />
             </div>
           </div>
@@ -399,22 +385,17 @@ export default async function CoursePage({
         examDate={course.exam_date ?? null}
       />
 
-      {/* Exam Prep — Tier A: amber pixel-border + nails + pixel-font micro-label */}
+      {/* Exam Prep — amber entry row */}
       <Link href={`/dashboard/courses/${id}/exam`} className="block group">
-        <div className="relative bg-slate-900/95 pixel-border text-amber-500/80 p-5 transition-transform duration-100 group-hover:translate-y-0.5 group-active:translate-y-1">
-          {/* Pixel nails */}
-          <span aria-hidden className="absolute top-1.5 left-1.5 w-1.5 h-1.5 bg-amber-400 z-[1]" />
-          <span aria-hidden className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-amber-400 z-[1]" />
-          <span aria-hidden className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 bg-amber-400 z-[1]" />
-          <span aria-hidden className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 bg-amber-400 z-[1]" />
+        <div className="relative rounded-2xl border border-white/[0.08] bg-slate-900/80 p-4 sm:p-5 transition-colors group-hover:border-white/20">
 
           <div className="relative z-[1] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 pixel-border bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="font-pixel text-[9px] tracking-wider text-amber-400/90 mb-1">
+                <div className="font-semibold text-xs tracking-wider text-amber-400/90 mb-1">
                   EXAM PREPARATION
                 </div>
                 <p className="text-xs text-slate-400">
@@ -425,9 +406,9 @@ export default async function CoursePage({
               </div>
             </div>
             {latestExamSession && (
-              <div className="shrink-0 inline-flex items-center gap-1.5 pixel-border bg-amber-500/10 text-amber-400 px-3 py-1.5">
+              <div className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 text-amber-400 px-3 py-1.5">
                 <Target className="w-4 h-4" />
-                <span className="font-pixel text-[10px] tracking-wider tabular-nums">
+                <span className="font-semibold text-xs tracking-wider tabular-nums">
                   {Math.round(latestExamSession.predicted_score ?? 0)}%
                 </span>
               </div>
@@ -441,19 +422,15 @@ export default async function CoursePage({
           least one deck is forged; mirrors the Exam Prep entry in purple. */}
       {runeCount > 0 && (
         <Link href={`/dashboard/runes?scope=course&courseId=${id}`} className="block group">
-          <div className="relative bg-slate-900/95 pixel-border text-purple-400/80 p-5 transition-transform duration-100 group-hover:translate-y-0.5 group-active:translate-y-1">
-            <span aria-hidden className="absolute top-1.5 left-1.5 w-1.5 h-1.5 bg-purple-400 z-[1]" />
-            <span aria-hidden className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-purple-400 z-[1]" />
-            <span aria-hidden className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 bg-purple-400 z-[1]" />
-            <span aria-hidden className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 bg-purple-400 z-[1]" />
+          <div className="relative rounded-2xl border border-white/[0.08] bg-slate-900/80 p-4 sm:p-5 transition-colors group-hover:border-white/20">
 
             <div className="relative z-[1] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 pixel-border bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
                   <Gem className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-pixel text-[9px] tracking-wider text-purple-400/90 mb-1">
+                  <div className="font-semibold text-xs tracking-wider text-purple-400/90 mb-1">
                     DRILL ALL RUNES
                   </div>
                   <p className="text-xs text-slate-400">
@@ -463,8 +440,8 @@ export default async function CoursePage({
                 </div>
               </div>
               {dueRuneCount > 0 && (
-                <div className="shrink-0 inline-flex items-center gap-1.5 pixel-border bg-purple-500/10 text-purple-400 px-3 py-1.5">
-                  <span className="font-pixel text-[10px] tracking-wider tabular-nums">
+                <div className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-purple-500/10 text-purple-400 px-3 py-1.5">
+                  <span className="font-semibold text-xs tracking-wider tabular-nums">
                     {dueRuneCount} DUE
                   </span>
                 </div>

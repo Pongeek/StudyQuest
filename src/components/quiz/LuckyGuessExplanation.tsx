@@ -86,7 +86,7 @@ export default function LuckyGuessExplanation({
         disabled={status === "loading"}
         aria-busy={status === "loading"}
         className={cn(
-          "mt-3 inline-flex items-center gap-1.5 pixel-chip px-3 py-1.5 font-pixel text-[9px] tracking-wider",
+          "mt-3 inline-flex items-center gap-1.5 pixel-chip px-3 py-1.5 font-semibold text-xs tracking-wider",
           "text-amber-300 border border-amber-500/30 hover:bg-amber-500/10",
           "disabled:opacity-70 disabled:cursor-not-allowed",
         )}
@@ -125,7 +125,7 @@ export default function LuckyGuessExplanation({
 
       <div className="flex items-center gap-2 mb-2">
         <Dice5 aria-hidden className="w-4 h-4 text-amber-400" />
-        <span className="font-pixel text-[9px] tracking-wider text-amber-400">
+        <span className="font-semibold text-xs tracking-wider text-amber-400">
           LOREMASTER&apos;S TAKE
         </span>
       </div>

@@ -77,7 +77,7 @@ export default function CheatSheetPanel({
         <div className="mx-auto w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-3">
           <ScrollText className="w-6 h-6 text-amber-400" />
         </div>
-        <h3 className="font-pixel text-[10px] tracking-wider text-amber-300 mb-1">
+        <h3 className="font-semibold text-xs tracking-wider text-amber-300 mb-1">
           CHEAT SHEET · NOT YET FORGED
         </h3>
         <p className="text-sm text-slate-400 max-w-md mx-auto mb-4">
@@ -89,7 +89,7 @@ export default function CheatSheetPanel({
           onClick={generate}
           disabled={busy}
           className={cn(
-            "pixel-chip inline-flex items-center gap-2 px-4 py-2 font-pixel text-[10px] tracking-wider text-amber-300 border border-amber-500/40 transition-colors",
+            "pixel-chip inline-flex items-center gap-2 px-4 py-2 font-semibold text-xs tracking-wider text-amber-300 border border-amber-500/40 transition-colors",
             busy ? "opacity-60 cursor-not-allowed" : "hover:bg-amber-500/10",
           )}
         >
@@ -124,11 +124,11 @@ export default function CheatSheetPanel({
             <ScrollText className="w-4 h-4 text-amber-400" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-pixel text-[10px] tracking-wider text-amber-300">
+            <h3 className="font-semibold text-xs tracking-wider text-amber-300">
               CHEAT SHEET
             </h3>
             {generatedAt && (
-              <p className="text-[10px] text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Forged{" "}
                 {new Date(generatedAt).toLocaleDateString("en-US", {
                   month: "short",
@@ -144,7 +144,7 @@ export default function CheatSheetPanel({
           <button
             type="button"
             onClick={() => window.print()}
-            className="pixel-chip inline-flex items-center gap-1.5 px-2.5 py-1 font-pixel text-[8px] tracking-wider text-slate-300 border border-white/[0.08] hover:bg-white/[0.04]"
+            className="pixel-chip inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-xs tracking-wider text-slate-300 border border-white/[0.08] hover:bg-white/[0.04]"
           >
             <Printer className="w-3 h-3" />
             PRINT
@@ -154,7 +154,7 @@ export default function CheatSheetPanel({
             onClick={generate}
             disabled={busy}
             className={cn(
-              "pixel-chip inline-flex items-center gap-1.5 px-2.5 py-1 font-pixel text-[8px] tracking-wider text-amber-300 border border-amber-500/30 transition-colors",
+              "pixel-chip inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-xs tracking-wider text-amber-300 border border-amber-500/30 transition-colors",
               busy ? "opacity-60 cursor-not-allowed" : "hover:bg-amber-500/10",
             )}
           >

@@ -97,7 +97,7 @@ export default function GradingOverlay({
             </div>
 
             {/* Pixel title */}
-            <h2 className="font-pixel text-[11px] sm:text-[13px] tracking-[0.22em] text-amber-400 mt-8 mb-4 uppercase">
+            <h2 className="font-semibold text-xs sm:text-[13px] tracking-[0.22em] text-amber-400 mt-8 mb-4 uppercase">
               {title}
             </h2>
 
@@ -118,7 +118,7 @@ export default function GradingOverlay({
             </div>
 
             {/* Subtle reassurance */}
-            <p className="text-[11px] text-slate-500 mt-6 flex items-center justify-center gap-1.5">
+            <p className="text-xs text-slate-500 mt-6 flex items-center justify-center gap-1.5">
               <Sparkles className="w-3 h-3 text-amber-400/60" aria-hidden="true" />
               This usually takes a few moments
             </p>

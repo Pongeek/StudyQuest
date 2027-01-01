@@ -43,12 +43,12 @@ export default function ComboHUD({ count }: ComboHUDProps) {
               >
                 {count}×
               </span>
-              <span className="font-pixel text-[8px] text-amber-400 uppercase tracking-wide leading-none">
+              <span className="font-semibold text-xs text-amber-400 uppercase tracking-wide leading-none">
                 COMBO
               </span>
             </div>
             {/* Bonus sub-line */}
-            <div className="text-[10px] text-amber-500 font-medium tracking-wide mt-1 text-center w-full">
+            <div className="text-xs text-amber-500 font-medium tracking-wide mt-1 text-center w-full">
               +{count * 15}% bonus
             </div>
           </div>

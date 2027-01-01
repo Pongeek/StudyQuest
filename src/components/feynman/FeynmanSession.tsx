@@ -163,7 +163,7 @@ function FeynmanSessionInner({
           🎓
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-pixel text-[9px] tracking-wider text-purple-400/90 mb-0.5">
+          <p className="font-semibold text-xs tracking-wider text-purple-400/90 mb-0.5">
             FEYNMAN MODE
           </p>
           <p className="text-xs text-slate-400 truncate">{topicTitle}</p>
@@ -171,7 +171,7 @@ function FeynmanSessionInner({
         {turnCount > 0 && (
           <span
             className={cn(
-              "inline-flex items-center px-2 py-0.5 pixel-border font-pixel text-[8px] tracking-wider shrink-0 transition-colors duration-200",
+              "inline-flex items-center px-2 py-0.5 pixel-border font-semibold text-xs tracking-wider shrink-0 transition-colors duration-200",
               canEvaluate ? "text-amber-400" : "text-slate-400"
             )}
           >
@@ -300,7 +300,7 @@ function FeynmanSessionInner({
               <div className="space-y-2">
                 <p
                   className={cn(
-                    "font-pixel text-[9px] tracking-wider",
+                    "font-semibold text-xs tracking-wider",
                     result.passed ? "text-green-400/90" : "text-red-400/90"
                   )}
                 >
@@ -314,8 +314,8 @@ function FeynmanSessionInner({
 
               {/* XP earned — amber stays amber (XP semantic), not green */}
               <div className="inline-flex items-center gap-2 px-3 py-1 pixel-border text-amber-400">
-                <span className="font-pixel text-[10px] tracking-wider">+{result.xpEarned} XP</span>
-                {result.passed && <span className="text-[10px] text-slate-400 font-pixel">EARNED</span>}
+                <span className="font-semibold text-xs tracking-wider">+{result.xpEarned} XP</span>
+                {result.passed && <span className="text-xs text-slate-400 font-semibold">EARNED</span>}
               </div>
 
               {/* Achievement(s) */}
@@ -327,7 +327,7 @@ function FeynmanSessionInner({
                       className="flex items-center gap-2 bg-amber-500/10 px-3 py-1.5 pixel-border text-amber-500/80"
                     >
                       <span>{a.icon}</span>
-                      <span className="font-pixel text-[9px] tracking-wider text-amber-400">
+                      <span className="font-semibold text-xs tracking-wider text-amber-400">
                         {a.name.toUpperCase()} UNLOCKED
                       </span>
                     </div>
@@ -341,7 +341,7 @@ function FeynmanSessionInner({
                   <button
                     onClick={() => { router.refresh(); handleGoBack(); }}
                     className={cn(
-                      "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+                      "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
                       "bg-green-500 text-white shadow-[0_4px_0_0_#14532d]",
                       "hover:shadow-[0_2px_0_0_#14532d] hover:translate-y-0.5",
                       "active:shadow-[0_0_0_0_#14532d] active:translate-y-1",
@@ -356,7 +356,7 @@ function FeynmanSessionInner({
                     <button
                       onClick={handleRetry}
                       className={cn(
-                        "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+                        "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
                         "bg-slate-800 text-slate-300 shadow-[0_4px_0_0_#0f172a]",
                         "hover:shadow-[0_2px_0_0_#0f172a] hover:translate-y-0.5",
                         "active:shadow-[0_0_0_0_#0f172a] active:translate-y-1",
@@ -369,7 +369,7 @@ function FeynmanSessionInner({
                     <button
                       onClick={() => { router.refresh(); handleGoBack(); }}
                       className={cn(
-                        "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-pixel text-[10px] tracking-wider",
+                        "inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-xs tracking-wider",
                         "bg-indigo-500 text-white shadow-[0_4px_0_0_#312e81]",
                         "hover:shadow-[0_2px_0_0_#312e81] hover:translate-y-0.5",
                         "active:shadow-[0_0_0_0_#312e81] active:translate-y-1",
@@ -403,7 +403,7 @@ function FeynmanSessionInner({
                   onClick={handleEvaluate}
                   disabled={phase !== "chat"}
                   className={cn(
-                    "w-full inline-flex items-center justify-center gap-2 px-5 py-3 font-pixel text-[10px] tracking-wider",
+                    "w-full inline-flex items-center justify-center gap-2 px-5 py-3 font-semibold text-xs tracking-wider",
                     "bg-amber-500 text-slate-950 shadow-[0_4px_0_0_#78350f]",
                     "hover:shadow-[0_2px_0_0_#78350f] hover:translate-y-0.5",
                     "active:shadow-[0_0_0_0_#78350f] active:translate-y-1",
@@ -441,7 +441,7 @@ function FeynmanSessionInner({
               disabled={!input.trim() || isLoading}
               aria-label="Send"
               className={cn(
-                "inline-flex items-center justify-center h-10 px-4 font-pixel text-[10px] tracking-wider",
+                "inline-flex items-center justify-center h-10 px-4 font-semibold text-xs tracking-wider",
                 "bg-indigo-500 text-white shadow-[0_4px_0_0_#312e81]",
                 "hover:shadow-[0_2px_0_0_#312e81] hover:translate-y-0.5",
                 "active:shadow-[0_0_0_0_#312e81] active:translate-y-1",
