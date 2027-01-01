@@ -147,9 +147,12 @@ export interface Fit {
   H: number;
   /** Screen pixels per art pixel, always a whole number. */
   k: number;
-  /** Narrow or portrait box: the scenes switch to their phone composition. */
+  /** Narrow or portrait window: the scenes switch to their phone composition. */
   phone: boolean;
 }
+
+/** The same condition as the phone block in pixel-home.css, so art and text change layout together. */
+const PHONE_LAYOUT = "(max-width:900px),(max-aspect-ratio:1/1)";
 
 /** Sizes a canvas to cover `box` at a whole-number scale, so pixels stay square and crisp. */
 export function fit(canvas: HTMLCanvasElement, box: HTMLElement): Fit {
@@ -165,7 +168,7 @@ export function fit(canvas: HTMLCanvasElement, box: HTMLElement): Fit {
   canvas.height = H;
   canvas.style.width = `${W * k}px`;
   canvas.style.height = `${H * k}px`;
-  return { W, H, k, phone: w < 700 || w < h };
+  return { W, H, k, phone: window.matchMedia(PHONE_LAYOUT).matches };
 }
 
 /** A soft additive light, `size` art pixels across, centred on (x, y). */

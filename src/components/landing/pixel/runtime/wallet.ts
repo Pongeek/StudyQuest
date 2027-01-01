@@ -23,7 +23,7 @@ const BOSS_TOTALS = Array.from(
 export interface Wallet {
   readonly total: number;
   readonly level: number;
-  /** The latest boss fight replaces the one before it: a rematch never stacks. */
+  /** Banks the best boss fight: a rematch never stacks, and a worse one takes nothing away. */
   setBoss(xp: number): void;
   /** Pays a one-off reward. Returns false when that reward was already paid. */
   credit(source: ExtraSource): boolean;
@@ -83,6 +83,7 @@ export function createWallet(): Wallet {
       return levelProgress(total()).level;
     },
     setBoss(xp) {
+      if (xp <= state.boss) return;
       state.boss = xp;
       changed();
     },

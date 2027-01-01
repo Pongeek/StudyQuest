@@ -258,7 +258,7 @@ export default function PixelHome() {
                 </div>
                 <div className="fg-cap">
                   <h3>It becomes a trail of topics</h3>
-                  <p>Each key idea in your pages becomes a stop. Clear one and the next one opens.</p>
+                  <p>Each key idea in your pages becomes a stop, laid out in the order to learn them.</p>
                 </div>
               </div>
               <i className="fg-arrow fg-a2" aria-hidden="true" />
@@ -317,7 +317,7 @@ export default function PixelHome() {
                   width={480}
                   height={128}
                   role="img"
-                  aria-label="A pixel map. A trail leads from the library over a bridge, through finished topics marked with flags, to the current topic, then locked ones, and ends at the observatory."
+                  aria-label="A pixel map. A trail leads from the library over a bridge, through finished topics marked with flags, to the current topic, then the ones still ahead, and ends at the observatory."
                 />
                 <div id="stops" />
               </div>
@@ -397,7 +397,7 @@ export default function PixelHome() {
             <div className="boss-copy" data-rv>
               <h2>Every chapter ends with a boss</h2>
               <p>
-                Clear the topics and the fight unlocks: one long quiz across the whole chapter, where every correct
+                The last stop of a chapter is its boss: one long quiz across the whole chapter, where every correct
                 answer lands a hit. This one takes three.
               </p>
               <ul>

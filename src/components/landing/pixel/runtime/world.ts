@@ -48,13 +48,13 @@ const STOPS: readonly Stop[] = [
     name: "Context-free grammars",
     state: "now",
     mastery: 1,
-    text: "You are here. Eight questions left, then the next topic opens.",
+    text: "You are here. Eight questions left, then on to the next topic.",
   },
   {
     at: 64,
     name: "Pushdown automata",
     state: "lock",
-    text: "Opens when you finish context-free grammars.",
+    text: "Next up after context-free grammars.",
   },
   { at: 72, name: "Turing machines", state: "lock", text: "Two topics away." },
   { at: 80, name: "Decidability", state: "lock", text: "The last topic before the summit." },
@@ -62,7 +62,7 @@ const STOPS: readonly Stop[] = [
     at: 88,
     name: "The summit",
     state: "boss",
-    text: "The chapter boss waits in the observatory. It unlocks when every topic reaches mastery 1.",
+    text: "The chapter boss waits in the observatory: one long quiz across every topic on the trail.",
     linksToBoss: true,
   },
 ];
@@ -71,7 +71,7 @@ const STATE_LABEL: Record<StopState, string> = {
   home: "Start",
   done: "Cleared",
   now: "Current topic",
-  lock: "Locked",
+  lock: "Still ahead",
   boss: "Boss fight",
 };
 
