@@ -238,7 +238,7 @@ export default function ScrollOfWisdom() {
                     onClick={handleDismiss}
                     disabled={dismissing}
                     className="mx-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg
-                               font-pixel text-[10px] tracking-wider
+                               text-xs font-semibold tracking-wider
                                bg-amber-500 text-slate-950 shadow-[0_4px_0_0_#78350f]
                                hover:shadow-[0_2px_0_0_#78350f] hover:translate-y-0.5
                                active:shadow-[0_0_0_0_#78350f] active:translate-y-1

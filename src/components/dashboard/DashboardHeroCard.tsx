@@ -33,7 +33,6 @@ interface Props {
   topicsMastered: number;
   /** Completed quizzes, matching the profile page's Sessions tile. */
   sessionsCompleted: number;
-  studiedToday: boolean;
   streak: number;
   isHotStreak: boolean;
 }
@@ -104,7 +103,6 @@ export default function DashboardHeroCard({
   dbUser,
   topicsMastered,
   sessionsCompleted,
-  studiedToday,
   streak,
   isHotStreak,
 }: Props) {
@@ -163,9 +161,9 @@ export default function DashboardHeroCard({
               <span aria-hidden="true" className="opacity-50">&#9670;</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-white truncate leading-tight tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white truncate leading-tight tracking-tight">
               {dbUser.name.split(" ")[0] || "Adventurer"}
-            </h1>
+            </h2>
 
             {/* Streak Title — fire honorific earned at 7/14/30/60/100-day
                 streaks. Hidden below the first threshold. */}
@@ -176,17 +174,11 @@ export default function DashboardHeroCard({
               </div>
             )}
 
-            <p className="text-slate-500 text-sm mt-1 mb-3">
-              {studiedToday
-                ? `Today's quest complete · ${streak}-day streak burning`
-                : "Your adventure continues..."}
-            </p>
-
             {/* Pixel XP bar — CSS transition triggered on mount */}
-            <div>
+            <div className="mt-3">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="stat-label text-amber-500/70">XP to next level</span>
-                <span className="text-[11px] text-slate-400 tabular-nums font-medium">
+                <span className="stat-label text-amber-500/70">Next level</span>
+                <span className="text-xs text-slate-400 tabular-nums font-medium whitespace-nowrap">
                   {xpProgress.current.toLocaleString()} / {xpProgress.needed.toLocaleString()}
                 </span>
               </div>
@@ -211,9 +203,9 @@ export default function DashboardHeroCard({
           </div>
         </div>
 
-        {/* New Course CTA */}
-        <Link href="/dashboard/courses/new" className="shrink-0 self-start sm:self-auto mt-1">
-          <Button className="w-full sm:w-auto bg-indigo-500 hover:bg-indigo-400 text-white gap-2 font-medium">
+        {/* New Course CTA — phones use the "Discover New World" card below */}
+        <Link href="/dashboard/courses/new" className="hidden sm:block shrink-0 mt-1">
+          <Button className="bg-indigo-500 hover:bg-indigo-400 text-white gap-2 font-medium">
             <Plus className="w-4 h-4" /> New Course
           </Button>
         </Link>
@@ -286,7 +278,7 @@ export default function DashboardHeroCard({
                   : "Freeze tokens: earn 1 every 7-day streak. They protect against missed days."
               }
               className={cn(
-                "inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums",
+                "inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
                 (dbUser.streak_freeze_tokens ?? 0) > 0
                   ? "text-cyan-400"
                   : "text-slate-600",

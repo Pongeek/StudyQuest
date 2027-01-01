@@ -272,13 +272,13 @@ function TierBar({
         <div className="flex items-baseline justify-between gap-2 mb-1.5">
           <span
             className={cn(
-              "font-pixel text-[10px] tracking-wider opacity-50",
+              "font-semibold text-xs tracking-wider opacity-50",
               meta.text
             )}
           >
             {meta.label}
           </span>
-          <span className="font-pixel text-[9px] tracking-wider text-slate-500">
+          <span className="font-semibold text-xs tracking-wider text-slate-500">
             LOW DATA
           </span>
         </div>
@@ -294,7 +294,7 @@ function TierBar({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-1.5">
-        <span className={cn("font-pixel text-[10px] tracking-wider", meta.text)}>
+        <span className={cn("font-semibold text-xs tracking-wider", meta.text)}>
           {meta.label}
         </span>
         <span className={cn("font-bold tabular-nums text-sm", meta.text)}>
@@ -344,7 +344,7 @@ export default function TruesightSection({ view }: { view: CalibrationView }) {
           <Eye className="w-4 h-4" />
         </div>
         <div>
-          <div className="font-pixel text-[9px] tracking-wider text-purple-400/90">
+          <div className="font-semibold text-xs tracking-wider text-purple-400/90">
             CALIBRATION
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">

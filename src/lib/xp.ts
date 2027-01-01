@@ -234,7 +234,7 @@ export function getLevelTitle(level: number): string {
   return LEVEL_TIERS.find((t) => level >= t.min && level <= t.max)?.title ?? "Adventurer";
 }
 
-export const MASTERY_LABELS = ["Locked", "Novice", "Apprentice", "Adept", "Expert", "Master"] as const;
+export const MASTERY_LABELS = ["New", "Novice", "Apprentice", "Adept", "Expert", "Master"] as const;
 export const MASTERY_COLORS = [
   "text-gray-400",
   "text-slate-500",

@@ -81,7 +81,7 @@ export default function ReviewQueueCard({
         <div className="flex-1 min-w-0">
           <div
             className={cn(
-              "text-[11px] uppercase tracking-wider font-medium mb-1",
+              "text-xs uppercase tracking-wider font-medium mb-1",
               isUrgent ? "text-orange-400/90" : "text-cyan-400/90"
             )}
           >
@@ -141,7 +141,7 @@ export default function ReviewQueueCard({
           <span
             className={cn(
               "w-full sm:w-auto px-5 py-2.5 rounded-lg flex items-center justify-center gap-2",
-              "font-pixel text-[10px] tracking-wider transition-colors duration-150",
+              "font-semibold text-xs tracking-wider transition-colors duration-150",
               isUrgent
                 ? "bg-orange-500 text-slate-950 shadow-[0_4px_0_0_#7c2d12] hover:bg-orange-400"
                 : "border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60"

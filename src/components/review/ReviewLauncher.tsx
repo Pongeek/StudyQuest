@@ -66,7 +66,7 @@ export default function ReviewLauncher({ userTotalXp, userStreak }: ReviewLaunch
           <Loader2 className="absolute -bottom-1 -right-1 w-5 h-5 text-cyan-400 animate-spin" />
         </div>
         <div className="space-y-1">
-          <p className="font-pixel text-cyan-400 text-[10px] uppercase tracking-widest">
+          <p className="font-semibold text-cyan-400 text-xs uppercase tracking-widest">
             Calibrating
           </p>
           <p className="text-slate-400 text-sm">Preparing your review session&hellip;</p>

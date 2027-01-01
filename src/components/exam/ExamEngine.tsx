@@ -1038,14 +1038,14 @@ function ExamEngineInner({
             )}
 
             {/* ===== Prev / Submit / Next ===== */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
               {/* Previous */}
               <Button
                 variant="outline"
                 onClick={goPrev}
                 disabled={currentIdx === 0 || isGrading}
                 className={cn(
-                  "border-white/[0.08] text-slate-300 hover:bg-white/[0.04] hover:text-white gap-1.5 transition-all duration-200",
+                  "min-h-11 px-3 border-white/[0.08] text-slate-300 hover:bg-white/[0.04] hover:text-white gap-1.5 transition-all duration-200",
                   currentIdx === 0 && "invisible"
                 )}
               >
@@ -1054,12 +1054,12 @@ function ExamEngineInner({
               </Button>
 
               {/* Center: Submit (only if unanswered) */}
-              <div className="flex-1 flex justify-center">
+              <div className="order-first w-full empty:hidden sm:order-none sm:w-auto sm:flex-1 sm:empty:flex flex justify-center">
                 {!isAnswered && (
                   <Button
                     onClick={submitAnswer}
                     disabled={submitDisabled}
-                    className="bg-indigo-500 hover:bg-indigo-400 text-white font-medium px-8 gap-2 transition-colors duration-150"
+                    className="bg-indigo-500 hover:bg-indigo-400 text-white font-medium w-full sm:w-auto min-h-11 px-8 gap-2 transition-colors duration-150"
                   >
                     {isGrading ? (
                       <>
@@ -1082,7 +1082,7 @@ function ExamEngineInner({
                 onClick={goNext}
                 disabled={currentIdx >= questions.length - 1 || isGrading}
                 className={cn(
-                  "border-white/[0.08] text-slate-300 hover:bg-white/[0.04] hover:text-white gap-1.5 transition-all duration-200",
+                  "min-h-11 px-3 border-white/[0.08] text-slate-300 hover:bg-white/[0.04] hover:text-white gap-1.5 transition-all duration-200",
                   currentIdx >= questions.length - 1 && "invisible"
                 )}
               >

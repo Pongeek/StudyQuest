@@ -8,7 +8,7 @@ import { createServiceClient } from "@/lib/supabase/server";
  * Body: { examDate: "YYYY-MM-DD" | null, examLabel?: string | null }
  *
  * Sets or clears the exam date for a course. The dashboard's
- * ExamCountdownCard surfaces an auto-generated study plan when this is set.
+ * Today's quest counts down to it and puts this course first.
  *
  * Authorization: the calling user must own the course (enforced by the
  * `user_id` filter on the UPDATE). RLS would also catch this, but explicit

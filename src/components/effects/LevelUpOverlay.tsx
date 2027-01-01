@@ -175,7 +175,7 @@ export default function LevelUpOverlay({
                     transition={{ delay: 0.55, type: "spring", damping: 14 }}
                     className="mt-4 mb-2 px-4 py-3 rounded-xl border border-purple-500/40 bg-purple-900/20"
                   >
-                    <p className="text-[10px] font-pixel text-purple-400 uppercase tracking-widest mb-1">
+                    <p className="text-xs font-semibold text-purple-400 uppercase tracking-widest mb-1">
                       New Tier Unlocked
                     </p>
                     <p

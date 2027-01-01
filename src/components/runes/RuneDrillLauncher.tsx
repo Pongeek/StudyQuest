@@ -107,7 +107,7 @@ export default function RuneDrillLauncher({
           <Loader2 className="absolute -bottom-1 -right-1 w-5 h-5 text-purple-400 animate-spin" />
         </div>
         <div className="space-y-1">
-          <p className="font-pixel text-purple-400 text-[10px] uppercase tracking-widest">
+          <p className="font-semibold text-purple-400 text-xs uppercase tracking-widest">
             Attuning
           </p>
           <p className="text-slate-400 text-sm">Drawing your runes&hellip;</p>

@@ -55,7 +55,7 @@ function StatTile({
       <div className="font-bold text-white text-2xl leading-none tracking-tight tabular-nums mt-2">
         {value}
       </div>
-      <div className="stat-label text-slate-500 mt-2 truncate">{sub}</div>
+      <div className="stat-label text-slate-500 mt-2 !leading-snug">{sub}</div>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export default function LifetimeStatsGrid({
           <ListChecks className="w-4 h-4" />
         </div>
         <div>
-          <div className="font-pixel text-[9px] tracking-wider text-indigo-400/90">
+          <div className="font-semibold text-xs tracking-wider text-indigo-400/90">
             CHRONICLE OF DEEDS
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">

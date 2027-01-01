@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Loader2, Skull, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, Skull } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,11 +12,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 interface DeleteCourseDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   courseId: string;
   /** Display name of the course (used for the type-to-confirm check) */
   courseName: string;
@@ -38,12 +39,13 @@ interface DeleteCourseDialogProps {
  * user has weeks/months of study progress on a course.
  */
 export default function DeleteCourseDialog({
+  open,
+  onOpenChange,
   courseId,
   courseName,
   stats,
 }: DeleteCourseDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -62,7 +64,7 @@ export default function DeleteCourseDialog({
         throw new Error(body?.error || "Could not delete");
       }
       toast.success(`"${courseName}" banished from your realm.`);
-      setOpen(false);
+      onOpenChange(false);
       // Navigate back to the dashboard — the course we're sitting on no
       // longer exists, so we can't stay on this page.
       router.push("/dashboard");
@@ -74,7 +76,7 @@ export default function DeleteCourseDialog({
   };
 
   const closeAndReset = (next: boolean) => {
-    setOpen(next);
+    onOpenChange(next);
     if (!next) {
       setTyped("");
       setBusy(false);
@@ -83,18 +85,6 @@ export default function DeleteCourseDialog({
 
   return (
     <Dialog open={open} onOpenChange={closeAndReset}>
-      <DialogTrigger
-        render={
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-red-500/25 bg-red-500/[0.06] text-red-400 hover:bg-red-500/10 hover:border-red-500/40 text-sm font-medium transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
-            Delete course
-          </button>
-        }
-      />
-
       <DialogContent className="sm:max-w-md border-red-500/20 bg-slate-950">
         <DialogHeader>
           <div className="flex items-center gap-3">

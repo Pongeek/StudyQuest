@@ -51,7 +51,7 @@ export default function ConfidenceRow({
 }: ConfidenceRowProps) {
   return (
     <div className="mt-3" dir={dir}>
-      <p className="font-pixel text-[8px] tracking-wider text-slate-500 mb-2">
+      <p className="font-semibold text-xs tracking-wider text-slate-500 mb-2">
         HOW CONFIDENT WERE YOU?
       </p>
       <div className={cn("flex gap-2", dir === "rtl" && "flex-row-reverse")}>
@@ -64,7 +64,7 @@ export default function ConfidenceRow({
               disabled={disabled}
               onClick={() => onChange(b.value)}
               className={cn(
-                "pixel-chip px-3 py-1.5 font-pixel text-[9px] tracking-wider border transition-colors",
+                "pixel-chip px-3 py-1.5 font-semibold text-xs tracking-wider border transition-colors",
                 b.tone,
                 !disabled && !selected && b.hover,
                 selected && "bg-white/[0.04] ring-1 ring-inset ring-white/10",

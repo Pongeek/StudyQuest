@@ -242,7 +242,7 @@ export default function EpisodeUploadForm({ courseId }: EpisodeUploadFormProps) 
                   <p className="text-sm text-white font-medium truncate">{file.name}</p>
                   <p
                     className={cn(
-                      "text-[11px]",
+                      "text-xs",
                       v.tier === "error"
                         ? "text-red-400"
                         : v.tier === "warn"

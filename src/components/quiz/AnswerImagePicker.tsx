@@ -88,7 +88,7 @@ export default function AnswerImagePicker({
         )}
         <div className="min-w-0 max-w-[200px] sm:max-w-[280px]">
           <p className="text-xs text-slate-200 font-medium truncate">{image.name}</p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {(image.size / 1024).toFixed(0)} KB
           </p>
         </div>
@@ -119,13 +119,13 @@ export default function AnswerImagePicker({
         <Paperclip className="w-3.5 h-3.5" />
         {isRTL ? "צרף שרטוט / תמונה" : "Attach diagram or photo"}
       </button>
-      <p className="text-[11px] text-slate-600">
+      <p className="text-xs text-slate-600">
         {isRTL
           ? "JPG / PNG / WebP · עד 5MB"
           : "JPG / PNG / WebP · up to 5MB"}
       </p>
       {error && (
-        <p className="text-[11px] text-red-400" role="alert">
+        <p className="text-xs text-red-400" role="alert">
           {error}
         </p>
       )}

@@ -120,13 +120,13 @@ export default function ClarifierThread({
   return (
     <div className="mt-4 pixel-border bg-slate-950/60 p-4" dir={dir}>
       <div className="flex items-center justify-between mb-3">
-        <p className="font-pixel text-[9px] tracking-wider text-indigo-400">
+        <p className="font-semibold text-xs tracking-wider text-indigo-400">
           LOREMASTER · CLARIFY
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="pixel-chip px-2.5 py-1 font-pixel text-[8px] tracking-wider text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10 inline-flex items-center gap-1.5"
+          className="pixel-chip px-2.5 py-1 font-semibold text-xs tracking-wider text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/10 inline-flex items-center gap-1.5"
         >
           <Check className="w-3 h-3" />
           I GET IT
@@ -175,7 +175,7 @@ export default function ClarifierThread({
       </div>
 
       {showSoftCap && !closedByBudget && (
-        <p className="font-pixel text-[8px] tracking-wider text-amber-400/80 mb-2">
+        <p className="font-semibold text-xs tracking-wider text-amber-400/80 mb-2">
           WRAP THIS UP — TRY A ONE-LINER IN YOUR OWN WORDS →
         </p>
       )}
@@ -205,7 +205,7 @@ export default function ClarifierThread({
             type="button"
             onClick={send}
             disabled={!draft.trim() || sending || opening}
-            className="pixel-chip self-end px-3 py-2 font-pixel text-[9px] tracking-wider text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="pixel-chip self-end px-3 py-2 font-semibold text-xs tracking-wider text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             SEND
           </button>

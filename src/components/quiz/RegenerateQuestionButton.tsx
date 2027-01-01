@@ -102,7 +102,7 @@ export default function RegenerateQuestionButton({
         aria-busy={busy}
         title={confirming ? "Tap again to confirm" : "Replace this question with a fresh AI variant"}
         className={cn(
-          "inline-flex items-center gap-1.5 px-2 py-1 font-pixel text-[9px] tracking-wider transition-colors pixel-border",
+          "inline-flex items-center gap-1.5 px-2 py-1 font-semibold text-xs tracking-wider transition-colors pixel-border",
           confirming
             ? "bg-amber-500/15 text-amber-300 border-amber-500/40 animate-pulse"
             : "bg-slate-900/60 text-slate-400 hover:text-amber-300 hover:bg-amber-500/10",
@@ -138,7 +138,7 @@ export default function RegenerateQuestionButton({
           : "Regenerate — replaces this question with a fresh AI variant"
       }
       className={cn(
-        "group inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] rounded-md border transition-colors",
+        "group inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md border transition-colors",
         confirming
           ? "border-amber-500/50 bg-amber-500/15 text-amber-300 animate-pulse"
           : "border-slate-700 bg-slate-900/40 text-slate-400 hover:text-amber-300 hover:border-amber-500/40 hover:bg-amber-500/10",

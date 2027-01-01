@@ -154,7 +154,7 @@ export default function ProfileHeroCard({
           ADVENTURER PROFILE
         </span>
         {memberSinceLabel && (
-          <span className="text-[11px] text-slate-500 font-medium tracking-wide">
+          <span className="text-xs text-slate-500 font-medium tracking-wide">
             Joined {memberSinceLabel}
           </span>
         )}
@@ -214,11 +214,11 @@ export default function ProfileHeroCard({
               aria-label={`Featured trophy: ${featuredTrophyName}`}
             >
               <Star aria-hidden className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />
-              <span className="text-[11px] text-amber-200/90 font-semibold truncate">
+              <span className="text-xs text-amber-200/90 font-semibold truncate">
                 {featuredTrophyIcon ? `${featuredTrophyIcon} ` : ""}
                 {featuredTrophyName}
               </span>
-              <span className="font-pixel text-[7px] tracking-wider text-amber-400/60 shrink-0">
+              <span className="font-semibold text-xs tracking-wider text-amber-400/60 shrink-0">
                 FEATURED
               </span>
             </div>
@@ -234,7 +234,7 @@ export default function ProfileHeroCard({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="stat-label text-amber-500/70">XP Progress</span>
-              <span className="text-[11px] text-slate-400 tabular-nums font-medium">
+              <span className="text-xs text-slate-400 tabular-nums font-medium">
                 {xpProgress.current.toLocaleString()} / {xpProgress.needed.toLocaleString()}
               </span>
             </div>
@@ -251,7 +251,7 @@ export default function ProfileHeroCard({
             <div className="flex justify-between mt-1.5">
               <span className="stat-label text-slate-600">LV.{level}</span>
               <span className="stat-label text-indigo-400/50">
-                {100 - xpProgress.percentage}% to next rank
+                {100 - xpProgress.percentage}% to go
               </span>
               <span className="stat-label text-slate-600">LV.{level + 1}</span>
             </div>

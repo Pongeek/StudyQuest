@@ -179,7 +179,7 @@ export default function ReviewSummary({
           transition={{ duration: 0.4 }}
           className="text-center space-y-3 pt-4"
         >
-          <p className="font-pixel text-cyan-400 text-[11px] uppercase tracking-widest">
+          <p className="font-semibold text-cyan-400 text-xs uppercase tracking-widest">
             Review Complete
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
@@ -271,7 +271,7 @@ export default function ReviewSummary({
           transition={{ delay: 0.15, type: "spring", damping: 14 }}
           className="rpg-card rounded-2xl p-6 text-center border-cyan-500/20 bg-cyan-500/5"
         >
-          <div className="text-[11px] uppercase tracking-wider text-cyan-400/80 font-medium mb-1">
+          <div className="text-xs uppercase tracking-wider text-cyan-400/80 font-medium mb-1">
             XP Earned
           </div>
           <AnimatedCounter
@@ -344,7 +344,7 @@ export default function ReviewSummary({
                               stiffness: 200,
                             }}
                             className={cn(
-                              "shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider",
+                              "shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-bold uppercase tracking-wider",
                               REVIEW_TIER_BADGE[result.evolved.toLevel] ?? REVIEW_TIER_BADGE[1]
                             )}
                           >
@@ -408,7 +408,7 @@ export default function ReviewSummary({
             transition={{ delay: 0.5 + perTopicResults.length * 0.08, duration: 0.35 }}
             className="rpg-card rounded-xl px-4 py-3.5"
           >
-            <p className="text-[11px] uppercase tracking-wider text-slate-500 font-medium mb-2">
+            <p className="text-xs uppercase tracking-wider text-slate-500 font-medium mb-2">
               Next reviews scheduled
             </p>
             <div className="space-y-1">

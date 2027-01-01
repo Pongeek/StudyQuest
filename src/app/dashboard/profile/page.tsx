@@ -465,7 +465,7 @@ export default async function ProfilePage({
                 <Zap className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-pixel text-[9px] tracking-wider text-indigo-400/90">
+                <div className="font-semibold text-xs tracking-wider text-indigo-400/90">
                   ACTIVITY LOG
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
@@ -519,14 +519,14 @@ export default async function ProfilePage({
                     <div className="text-3xl font-extrabold text-white tabular-nums tracking-tight leading-none">
                       {earnedCount}
                     </div>
-                    <div className="font-pixel text-[9px] tracking-wider text-amber-400/75 mt-1.5">
+                    <div className="font-semibold text-xs tracking-wider text-amber-400/75 mt-1.5">
                       OF {totalAchievements}
                     </div>
                   </div>
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="font-pixel text-[9px] tracking-wider text-amber-400/90 flex items-center gap-2 mb-2">
+                <div className="font-semibold text-xs tracking-wider text-amber-400/90 flex items-center gap-2 mb-2">
                   <Crown className="w-3 h-3" />
                   THE TROPHY CASE
                 </div>
@@ -544,7 +544,7 @@ export default async function ProfilePage({
             {/* Earned */}
             {earnedAchievementsList.length > 0 && (
               <>
-                <div className="font-pixel text-[9px] tracking-wider text-amber-400/90 mb-3 flex items-center gap-2 px-1">
+                <div className="font-semibold text-xs tracking-wider text-amber-400/90 mb-3 flex items-center gap-2 px-1">
                   <Sparkles className="w-3 h-3" />
                   EARNED
                   <span className="text-slate-700">&middot;</span>
@@ -563,7 +563,7 @@ export default async function ProfilePage({
                 stays bounded even as the achievement set grows past 30. */}
             {lockedAchievementsList.length > 0 && (
               <>
-                <div className="font-pixel text-[9px] tracking-wider text-slate-500 mb-3 flex items-center gap-2 px-1">
+                <div className="font-semibold text-xs tracking-wider text-slate-500 mb-3 flex items-center gap-2 px-1">
                   <Lock className="w-3 h-3" />
                   SEALED CHESTS
                   <span className="text-slate-700">&middot;</span>
@@ -580,12 +580,12 @@ export default async function ProfilePage({
                         <summary className="flex items-center gap-3 px-3 py-2.5 cursor-pointer select-none list-none">
                           <Icon className={cn("w-3.5 h-3.5 flex-shrink-0", group.meta.accent)} />
                           <span className={cn(
-                            "font-pixel text-[9px] tracking-wider flex-1",
+                            "font-semibold text-xs tracking-wider flex-1",
                             group.meta.accent
                           )}>
                             {group.meta.label.toUpperCase()}
                           </span>
-                          <span className="text-[10px] text-slate-600 tabular-nums">
+                          <span className="text-xs text-slate-600 tabular-nums">
                             {group.items.length}
                           </span>
                           <ChevronDown className="w-3.5 h-3.5 text-slate-600 transition-transform group-open:rotate-180" />
@@ -617,7 +617,7 @@ export default async function ProfilePage({
               <ScrollText className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-pixel text-[9px] tracking-wider text-indigo-400/90">
+              <div className="font-semibold text-xs tracking-wider text-indigo-400/90">
                 ADVENTURER&apos;S DIARY
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
@@ -655,7 +655,7 @@ export default async function ProfilePage({
                     <span className="text-[14.5px] text-white font-semibold truncate leading-snug">
                       {topicTitle}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-medium">
+                    <span className="text-xs text-slate-500 font-medium">
                       {completedAt.toLocaleDateString(undefined, { weekday: "short" })}{" "}
                       ·{" "}
                       {completedAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
@@ -668,13 +668,13 @@ export default async function ProfilePage({
                         {failing && <X className="w-3.5 h-3.5" strokeWidth={3} />}
                         <span>{score}%</span>
                       </div>
-                      <div className="font-pixel text-[9px] tracking-wider text-slate-500 mt-0.5">
+                      <div className="font-semibold text-xs tracking-wider text-slate-500 mt-0.5">
                         SCORE
                       </div>
                     </div>
                     <div className="inline-flex items-center gap-1 pixel-border bg-amber-500/10 text-amber-400 px-2.5 py-1">
                       <Zap className="w-3 h-3" />
-                      <span className="font-pixel text-[10px] tracking-wider tabular-nums">
+                      <span className="font-semibold text-xs tracking-wider tabular-nums">
                         +{s.xp_earned ?? 0}
                       </span>
                     </div>
@@ -704,7 +704,7 @@ export default async function ProfilePage({
                 <Star className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-pixel text-[9px] tracking-wider text-emerald-400/90">
+                <div className="font-semibold text-xs tracking-wider text-emerald-400/90">
                   SKILL CONSTELLATIONS
                 </div>
                 {/* "Topic Mastery" — NOT "Mastered Topics". This lists every
@@ -752,7 +752,7 @@ export default async function ProfilePage({
                         </svg>
                       ))}
                     </div>
-                    <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-slate-500 mt-1.5 tabular-nums">
+                    <div className="text-xs uppercase tracking-[0.18em] font-bold text-slate-500 mt-1.5 tabular-nums">
                       {topics.length} topic{topics.length === 1 ? "" : "s"}
                     </div>
                   </div>
@@ -784,7 +784,7 @@ export default async function ProfilePage({
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <div className="font-pixel text-[9px] tracking-wider text-amber-400/90">
+            <div className="font-semibold text-xs tracking-wider text-amber-400/90">
               RECENTLY EARNED
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
@@ -892,7 +892,7 @@ function ChestCard({
         <div className="chest-name truncate">{ach.name}</div>
         {/* line-clamp-2 — see TrophyCard for the same rationale. */}
         <div className="chest-desc line-clamp-2">{ach.description}</div>
-        <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-stone-500 uppercase tracking-[0.08em]">
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-stone-500 uppercase tracking-[0.08em]">
           <Zap className="w-3 h-3" />
           +{ach.xp_reward} XP
           <span className="text-stone-700">·</span>

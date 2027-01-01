@@ -37,7 +37,7 @@ export default function ClosestTrophiesLadder({ items }: { items: LadderItem[] }
           <Target className="w-4 h-4" />
         </div>
         <div>
-          <div className="font-pixel text-[9px] tracking-wider text-amber-400/90">
+          <div className="font-semibold text-xs tracking-wider text-amber-400/90">
             CLOSEST TROPHIES
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
@@ -58,7 +58,7 @@ export default function ClosestTrophiesLadder({ items }: { items: LadderItem[] }
                   <span className="text-[14.5px] text-white font-semibold truncate leading-snug">
                     {it.name}
                   </span>
-                  <span className="font-pixel text-[10px] tracking-wider text-amber-300 tabular-nums shrink-0">
+                  <span className="font-semibold text-xs tracking-wider text-amber-300 tabular-nums shrink-0">
                     {it.current}
                     <span className="text-slate-600">/{it.target}</span>
                   </span>

@@ -111,7 +111,7 @@ export default function AchievementUnlockOverlay({
               <div className="rpg-card-gold rounded-2xl overflow-hidden">
                 {/* Header ribbon */}
                 <div className="px-6 pt-5 pb-3 text-center border-b border-amber-500/20">
-                  <p className="font-pixel text-[9px] text-amber-300 uppercase tracking-[0.2em]">
+                  <p className="font-semibold text-xs text-amber-300 uppercase tracking-[0.2em]">
                     Achievement Unlocked
                   </p>
                 </div>

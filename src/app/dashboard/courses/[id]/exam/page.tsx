@@ -207,7 +207,7 @@ export default async function ExamPrepPage({
         <div className="rpg-card rounded-2xl p-5 sm:p-6">
           <div className="flex items-baseline justify-between mb-4">
             <h2 className="font-bold text-white">Previous Attempts</h2>
-            <span className="text-[10px] uppercase tracking-wider font-medium text-slate-500">
+            <span className="text-xs uppercase tracking-wider font-medium text-slate-500">
               Tap to review
             </span>
           </div>

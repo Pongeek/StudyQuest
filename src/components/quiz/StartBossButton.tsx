@@ -20,7 +20,7 @@ export default function StartBossButton({
       onClick={() =>
         router.push(`/dashboard/courses/${courseId}/boss/prep/${episodeId}`)
       }
-      className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium gap-2 transition-all duration-150"
+      className="relative z-[1] w-full sm:w-auto min-h-11 bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium gap-2 transition-all duration-150"
     >
       <Skull className="w-4 h-4" />
       Challenge Boss

@@ -93,7 +93,7 @@ export default function EpisodeBreadcrumb({
         >
           <span
             className={cn(
-              "font-pixel text-[9px] tracking-wider px-2 py-1 pixel-border flex-shrink-0",
+              "font-semibold text-xs tracking-wider px-2 py-1 pixel-border flex-shrink-0",
               isComplete
                 ? "text-emerald-400 bg-emerald-500/10"
                 : "text-indigo-300 bg-indigo-500/10"
