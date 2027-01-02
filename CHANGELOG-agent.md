@@ -17,6 +17,18 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 ---
 
+## Checked answer keys (Jan 2027)
+
+- **Why.** Reading all 84 live topic and exam questions found 11 wrong answers and 14 flawed explanations; the 27 boss questions, read later, had 5 wrong and 2 flawed. The generators write a key in one pass without thinking, and every grade trusts it.
+- **Second look.** `lib/ai/check-questions.ts` solves each choice again without the key (any disagreement, no correct option or two correct options rejects it) and reviews each open answer. Thinking is on, effort medium, batches of 4 in parallel. `lib/ai/checked-questions.ts` writes one replacement for a rejected question, then leaves it out. Boss questions are left out directly. Past-exam questions are never dropped; `check-exam-questions.ts` corrects them in `after()`.
+- **Schema order.** `explanation` now comes before `correct_answer` in the generators, so the options are worked through before the key is written.
+- **Old questions are retired after the new ones are saved.** Before, a failed regeneration left a topic with no questions.
+- **Graders** solve first and add a note when the saved answer looks wrong (`answer-key-doubt.ts`).
+- **Cost:** about one more AI call per batch of 4 questions, and one extra reading of the PDF per past exam.
+- **Tests:** `e2e/fake-ai.mjs` is a stand-in AI, so `e2e/questions.e2e.ts` follows questions through the real routes into the database.
+
+---
+
 ## Pixel arcade homepage (Jan 2027)
 
 - **New public homepage.** After six prototype rounds Max picked the Pixel arcade look and asked for it as the real "/" page. `src/app/page.tsx` now renders `components/landing/pixel/PixelHome.tsx`; signed-in users are still redirected to `/dashboard`.

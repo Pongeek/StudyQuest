@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import http from "node:http";
 import path from "node:path";
 import { databaseUrl, resetDatabase } from "./database.mjs";
+import { replyAsAi } from "./fake-ai.mjs";
 
 const root = path.join(import.meta.dirname, "..");
 const APP_PORT = 3210;
@@ -26,11 +27,16 @@ const appEnv = {
   NEXT_TELEMETRY_DISABLED: "1",
 };
 
-/** Supabase's /rest/v1 path. Anything else, such as an AI call, gets a 401. */
+/** Supabase's /rest/v1 path and the stand-in AI. Anything else gets a 401. */
 function startGateway() {
   const server = http.createServer((req, res) => {
     if (!req.url?.startsWith("/rest/v1")) {
-      res.writeHead(401, { "content-type": "application/json" }).end('{"error":"not available in tests"}');
+      const chunks = [];
+      req.on("data", (chunk) => chunks.push(chunk));
+      req.on("end", () => {
+        if (req.url?.startsWith("/v1/messages") && replyAsAi(Buffer.concat(chunks).toString(), res)) return;
+        res.writeHead(401, { "content-type": "application/json" }).end('{"error":"not available in tests"}');
+      });
       return;
     }
     const headers = { ...req.headers };
