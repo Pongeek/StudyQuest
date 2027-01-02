@@ -1,32 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { Brain, Loader2 } from "lucide-react";
 import ReviewEngine from "./ReviewEngine";
 
-interface ReviewQuestion {
-  id: string;
-  type: "mcq" | "open";
-  content: string;
-  options: string[] | null;
-  correct_answer: string;
-  explanation: string;
-  difficulty: number;
-  topicId: string;
-  topicTitle: string;
-}
-
-interface ReviewLauncherProps {
-  userTotalXp: number;
-  userStreak: number;
-}
 
 type LaunchState =
   | { status: "loading" }
-  | { status: "ready"; sessionId: string; questions: ReviewQuestion[] }
+  | ({ status: "ready" } & ComponentProps<typeof ReviewEngine>)
   | { status: "error"; message: string };
 
-export default function ReviewLauncher({ userTotalXp, userStreak }: ReviewLauncherProps) {
+export default function ReviewLauncher() {
   const [state, setState] = useState<LaunchState>({ status: "loading" });
 
   useEffect(() => {
@@ -89,12 +73,5 @@ export default function ReviewLauncher({ userTotalXp, userStreak }: ReviewLaunch
     );
   }
 
-  return (
-    <ReviewEngine
-      sessionId={state.sessionId}
-      questions={state.questions}
-      userTotalXp={userTotalXp}
-      userStreak={userStreak}
-    />
-  );
+  return <ReviewEngine sessionId={state.sessionId} questions={state.questions} />;
 }

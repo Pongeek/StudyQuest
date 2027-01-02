@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { isChoice } from "@/lib/quiz-session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { gradeExamAnswer } from "@/lib/ai/grade-exam-answer";
 import { uploadAnswerImage } from "@/lib/answer-image";
@@ -83,7 +84,7 @@ export async function POST(
 
   const { data: question } = await supabase
     .from("exam_questions")
-    .select("content, model_answer, marks, type, correct_answer")
+    .select("content, model_answer, marks, type, options, correct_answer")
     .eq("id", questionId)
     .single();
 
@@ -100,7 +101,7 @@ export async function POST(
 
   // Upload diagram image (open questions only) — Claude sees it inline.
   const uploadedImage =
-    question.type !== "mcq" && imageFile
+    !isChoice(question) && imageFile
       ? await uploadAnswerImage({
           file: imageFile,
           userId,
@@ -114,7 +115,7 @@ export async function POST(
   let feedback: string;
   let modelAnswerForResponse: string | undefined;
 
-  if (question.type === "mcq") {
+  if (isChoice(question)) {
     // MCQ fast-path: exact-match grading, no Claude call
     const isCorrect =
       typeof question.correct_answer === "string" &&

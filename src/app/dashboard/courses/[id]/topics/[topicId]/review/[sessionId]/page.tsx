@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
+import { answerText } from "@/lib/quiz-session";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
   ArrowLeft,
@@ -333,8 +334,8 @@ export default async function SessionReviewPage({
                           Your Answer
                         </p>
                         <div className="text-sm text-slate-300 bg-slate-800/50 rounded-lg px-3 py-2 border border-slate-700/30">
-                          {answer.user_answer ? (
-                            <MarkdownContent>{answer.user_answer}</MarkdownContent>
+                          {answerText(answer.user_answer, !!answer.image_url) ? (
+                            <MarkdownContent>{answerText(answer.user_answer, !!answer.image_url)}</MarkdownContent>
                           ) : (
                             <span className="italic text-slate-600">
                               No answer provided
