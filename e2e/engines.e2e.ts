@@ -136,7 +136,7 @@ describe.concurrent("study modes on screen", () => {
       "insert into course_files (course_id, file_url, file_name, file_type) values ($1, 'x.pdf', 'Past exam.pdf', 'past_exam') returning id", [student.courseId]);
     await query(
       `insert into exam_questions (course_id, source_file_id, content, topic_ids, marks, order_index, type, options, correct_answer) values
-       ($1, $2, 'Exam one', '[]', 10, 0, 'mcq', $3, $4), ($1, $2, 'Exam two', '[]', 10, 1, 'mcq', $3, $4), ($1, $2, 'Exam three', '[]', 10, 2, 'open', null, null)`,
+       ($1, $2, 'Exam one', '[]', 10, 0, 'mcq', $3, $4), ($1, $2, 'Exam two', '[]', 10, 1, 'mcq', $3, $4), ($1, $2, 'Exam three', '[]', 10, 2, 'open', null, null), ($1, $2, 'Exam four', '[]', 10, 3, 'open', null, null)`,
       [student.courseId, file.id, options, `A. ${RIGHT}`]);
     const { id } = await row<{ id: string }>(
       "insert into exam_sessions (user_id, source_file_id, mode) values ($1, $2, 'timed') returning id", [student.userId, file.id]);
@@ -167,10 +167,19 @@ describe.concurrent("study modes on screen", () => {
     const answers = await query("select ai_score::float from exam_answers where exam_session_id = $1", [id]);
     expect(answers).toEqual([{ ai_score: 1 }, { ai_score: 1 }]);
 
+    // A drawing on its own is an answer too.
+    await page.route("**/api/exams/*/answer", (route) => route.fulfill(json({ score: 0.9, feedback: "Good drawing." })));
+    await question(page, 4, "unanswered").click();
+    await page.getByText("Exam four").waitFor();
+    await page.locator('input[type="file"]').setInputFiles({ name: "dfa.png", mimeType: "image/png", buffer: Buffer.from("x") });
+    await button(page, "Submit Answer").click();
+    await page.getByText("Answer locked in. Full results at the end of the exam.").waitFor();
+
     await button(page, /1 left/).click();
     await button(page, "Finish Anyway").click();
     await page.getByText("Halfway there.").waitFor();
-    expect(completion).toEqual({ maxCombo: 1 });
+    await page.getByText("Answered with a drawing.").waitFor();
+    expect(completion).toEqual({ maxCombo: 2 });
     expect(errors).toEqual([]);
     await page.context().close();
   });

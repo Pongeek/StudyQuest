@@ -21,6 +21,7 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 - Quiz, boss, review and exam were four copies of the same engine (about 5,000 lines). They now share `lib/quiz-session.ts` and `components/quiz/engine/`, and each mode file holds only what is special to it. `e2e/engines.e2e.ts` was written against the old code first, then run on the new code.
 - Sharing one rule set fixed: an exam answer that was only a drawing could not be sent; a draft saved just after sending could come back later; an answer could be changed while it was being graded; options without "A." showed the first letter of their text.
+- Results say "Answered with a drawing." instead of "No answer provided", and a multiple-choice question that lost its options is graded as a written one.
 - Boss misses now show the explanation too. Written answers need 3 letters in every mode (was 5 outside exams).
 - On Hebrew questions the Next and Prev arrows point the right way, course names keep their word order, and the exam header no longer squeezes on phones.
 

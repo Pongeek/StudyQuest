@@ -65,8 +65,11 @@ const blankAnswer = (visited = false): AnswerState => ({
 
 export const isPass = (score: number) => score >= PASS_SCORE;
 
-/** A multiple-choice question that lost its options is answered in writing. */
-export const isChoice = (question: EngineQuestion) =>
+/**
+ * A multiple-choice question that lost its options is answered in writing. The
+ * answer routes use this too, so the screen and the grading always agree.
+ */
+export const isChoice = (question: { type?: string | null; options?: string[] | null }) =>
   question.type === "mcq" && !!question.options?.length;
 
 export function createSession<Q extends EngineQuestion>(questions: Q[]): QuizSession<Q> {
@@ -151,14 +154,18 @@ export function dotStatus<Q extends EngineQuestion>(
 export const answeredCount = <Q extends EngineQuestion>(session: QuizSession<Q>) =>
   session.questions.filter((q) => session.answers[q.id].grade).length;
 
+/** What "Your answer" shows afterwards, when a drawing may be all the student sent. */
+export const answerText = (text: string | null | undefined, hasDrawing: boolean) =>
+  text || (hasDrawing ? "Answered with a drawing." : "");
+
 /** One line per question for the results screen; blanks score 0. */
 export function sessionResults<Q extends EngineQuestion>(session: QuizSession<Q>) {
   return session.questions.map((question) => {
-    const { grade, selectedOption, text } = session.answers[question.id];
+    const { grade, selectedOption, text, image } = session.answers[question.id];
     return {
       questionId: question.id,
       question: question.content,
-      userAnswer: !grade ? "" : isChoice(question) ? selectedOption ?? "" : text,
+      userAnswer: !grade ? "" : isChoice(question) ? selectedOption ?? "" : answerText(text.trim(), !!image),
       score: grade?.score ?? 0,
       feedback: grade?.feedback ?? "Unanswered",
       type: question.type ?? ("open" as const),

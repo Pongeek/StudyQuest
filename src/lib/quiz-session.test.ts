@@ -54,6 +54,11 @@ describe("grading", () => {
   });
 });
 
+it("says so when the answer was only a drawing", () => {
+  const s = patchAnswer(start(), "q2", { image: new File(["x"], "drawing.png") });
+  expect(sessionResults(gradeAnswer(s, "q2", grade(0.9)))[1].userAnswer).toBe("Answered with a drawing.");
+});
+
 describe("answers ready to send", () => {
   const blank = start().answers.q2;
   const image = new File(["x"], "drawing.png");
