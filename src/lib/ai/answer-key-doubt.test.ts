@@ -45,6 +45,14 @@ describe.each(Object.entries(graders))("the %s grader", (_name, grade) => {
     await expect(grade()).resolves.toEqual({ score: 0.9, feedback: "יפה." });
   });
 
+  it("fails instead of saving a grade when the reply was cut off before the score", async () => {
+    create.mockResolvedValue({
+      stop_reason: "max_tokens",
+      content: [{ type: "tool_use", input: { own_solution: "long" } }],
+    });
+    await expect(grade()).rejects.toThrow("no score");
+  });
+
   it("tells the student in their language when the saved answer looks wrong", async () => {
     create.mockResolvedValue(graded("האוטומט מקבל גם את 10."));
     expect((await grade()).feedback).toBe(

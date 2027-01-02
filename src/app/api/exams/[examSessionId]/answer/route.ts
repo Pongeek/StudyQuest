@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isChoice } from "@/lib/quiz-session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { gradeExamAnswer } from "@/lib/ai/grade-exam-answer";
+import { gradeExamChoice } from "@/lib/answer-key";
 import { uploadAnswerImage } from "@/lib/answer-image";
 import { classifyAiError, classifiedErrorBody } from "@/lib/ai-error";
 
@@ -117,14 +118,7 @@ export async function POST(
 
   if (isChoice(question)) {
     // MCQ fast-path: exact-match grading, no Claude call
-    const isCorrect =
-      typeof question.correct_answer === "string" &&
-      userAnswer.trim() === question.correct_answer.trim();
-
-    score = isCorrect ? 1.0 : 0;
-    feedback = isCorrect
-      ? "Correct! ✓"
-      : `Not quite. The correct answer is: ${question.correct_answer ?? "unknown"}`;
+    ({ score, feedback } = gradeExamChoice(userAnswer, question.correct_answer));
     modelAnswerForResponse = question.model_answer ?? undefined;
   } else {
     // Open question: AI grading via Claude (with optional diagram image)

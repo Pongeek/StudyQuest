@@ -62,6 +62,19 @@ export function matchKeyToOption(options: string[], key: string): string | null 
   return bareLetter ? options[LETTERS.indexOf(bareLetter[1].toUpperCase())] ?? null : null;
 }
 
+/** A choice that can be solved even when its saved key is unusable. */
+export function isSolvableChoice(question: CheckableQuestion): boolean {
+  const count = question.options?.length ?? 0;
+  return question.type === "mcq" && !!question.content?.trim() && count >= 2 && count <= LETTERS.length;
+}
+
+/** Grades a past-exam choice. Also used to grade it again when its key changes. */
+export function gradeExamChoice(answer: string, key: string | null): { score: 0 | 1; feedback: string } {
+  return key !== null && answer.trim() === key.trim()
+    ? { score: 1, feedback: "Correct! ✓" }
+    : { score: 0, feedback: `Not quite. The correct answer is: ${key ?? "unknown"}` };
+}
+
 /** Repairs the key's spelling, or rejects a question no answer could be right for. */
 export function checkFormat<T extends CheckableQuestion>(question: T): CheckedQuestion<T> {
   if (!question.content?.trim() || !question.correct_answer?.trim()) {
@@ -80,7 +93,6 @@ export function checkFormat<T extends CheckableQuestion>(question: T): CheckedQu
   return { status: "ok", question: { ...question, correct_answer: key } };
 }
 
-/** Call with a question that passed `checkFormat`. */
 export function applyChoiceSolution<T extends CheckableQuestion>(
   question: T,
   solution: ChoiceSolution

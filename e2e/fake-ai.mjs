@@ -2,6 +2,8 @@
 // through the second look, into the database. It only answers requests that
 // carry MARKER; every other AI call keeps failing, as it does without a key.
 export const MARKER = "CHECKED-TOPIC";
+/** Add to a topic title to make its answers take a while. */
+export const SLOW = "SLOW";
 const TRUE = "A. TRUE";
 const FALSE = "B. FALSE";
 
@@ -59,7 +61,9 @@ export function replyAsAi(body, res) {
     { type: "message_delta", delta: { stop_reason: reply.tool ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
     { type: "message_stop" },
   ];
-  res.writeHead(200, { "content-type": "text/event-stream" });
-  res.end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""));
+  setTimeout(() => {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.end(events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""));
+  }, body.includes(SLOW) ? 1500 : 0);
   return true;
 }

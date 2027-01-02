@@ -1,4 +1,4 @@
-import { keepWithBestAnswer, type CheckableQuestion } from "@/lib/answer-key";
+import { gradeExamChoice, keepWithBestAnswer, type CheckableQuestion } from "@/lib/answer-key";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkQuestions } from "./check-questions";
 import type { ExtractedExamQuestion } from "./extract-exam-questions";
@@ -64,7 +64,30 @@ export async function checkSavedExamQuestions(
       const update = examQuestionUpdate(saved[index], keepWithBestAnswer(result));
       if (!update) return;
       const { error } = await supabase.from("exam_questions").update(update).eq("id", saved[index].id);
-      if (error) console.error("[check-exam-questions] could not save a correction:", error.message);
+      if (error) {
+        console.error("[check-exam-questions] could not save a correction:", error.message);
+        return;
+      }
+      if (update.correct_answer) await regradeChoice(supabase, saved[index].id, update.correct_answer);
+    })
+  );
+}
+
+/** The exam opens right after the upload, so someone may have answered already. */
+async function regradeChoice(
+  supabase: ReturnType<typeof createServiceClient>,
+  questionId: string,
+  key: string
+): Promise<void> {
+  const { data: answers } = await supabase
+    .from("exam_answers")
+    .select("id, user_answer")
+    .eq("exam_question_id", questionId);
+
+  await Promise.all(
+    (answers ?? []).map(({ id, user_answer }) => {
+      const { score, feedback } = gradeExamChoice(user_answer ?? "", key);
+      return supabase.from("exam_answers").update({ ai_score: score, ai_feedback: feedback }).eq("id", id);
     })
   );
 }

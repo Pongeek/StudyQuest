@@ -129,6 +129,20 @@ export async function POST(
     return NextResponse.json({ error: "Failed to generate questions" }, { status: 502 });
   }
 
+  // Writing took minutes. If another request, such as a second tap after a
+  // reload, saved a new set meanwhile, keep that one and drop this one.
+  const { data: liveNow, error: liveNowError } = await supabase
+    .from("questions")
+    .select("id")
+    .eq("topic_id", topicId)
+    .is("replaced_at", null);
+  if (liveNowError) return NextResponse.json({ error: liveNowError.message }, { status: 500 });
+  const nobodyElseSaved =
+    liveIds.length === 0 ? liveNow.length === 0 : liveNow.some((q) => liveIds.includes(q.id));
+  if (!nobodyElseSaved) {
+    return NextResponse.json({ message: "Questions already exist", count: liveNow.length });
+  }
+
   const toInsert = questions.map((q) => ({
     topic_id: topicId,
     type: q.type,
@@ -149,11 +163,11 @@ export async function POST(
   // generation leaves the topic as it was. They are stamped, never deleted: a
   // DELETE would cascade through quiz_answers and review_answers and wipe the
   // history behind mastery, stumbles and the quest log (migration 019).
-  if (liveIds.length > 0) {
+  if (liveNow.length > 0) {
     const { error: replaceError } = await supabase
       .from("questions")
       .update({ replaced_at: new Date().toISOString() })
-      .in("id", liveIds);
+      .in("id", liveNow.map((q) => q.id));
     if (replaceError) {
       await supabase
         .from("questions")

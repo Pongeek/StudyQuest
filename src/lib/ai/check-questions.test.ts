@@ -107,9 +107,17 @@ describe("checkQuestions", () => {
     expect(stream).not.toHaveBeenCalled();
   });
 
-  it("sends the exam along for open questions", async () => {
+  it("sends the exam along for both kinds of question", async () => {
     stream.mockReturnValue(reply([]));
-    await checkQuestions([open], { deadline: soon(), examPdf: Buffer.from("pdf") });
-    expect(stream.mock.calls[0][0].messages[0].content[0].type).toBe("document");
+    await checkQuestions([open, choice(1)], { deadline: soon(), examPdf: Buffer.from("pdf") });
+    const firstBlocks = stream.mock.calls.map(([request]) => request.messages[0].content[0].type);
+    expect(firstBlocks).toEqual(["document", "document"]);
+  });
+
+  it("solves an exam choice whose key is unusable, because the exam keeps it", async () => {
+    stream.mockReturnValue(reply([{ number: 1, working: "w", correct_options: ["B"] }]));
+    const broken = { ...choice(1), correct_answer: "" };
+    const [result] = await checkQuestions([broken], { deadline: soon(), examPdf: Buffer.from("pdf") });
+    expect(result).toMatchObject({ status: "rejected", solution: { key: "B. two" } });
   });
 });

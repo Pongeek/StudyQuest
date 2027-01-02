@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { query } from "./database.mjs";
-import { MARKER } from "./fake-ai.mjs";
+import { MARKER, SLOW } from "./fake-ai.mjs";
 import { APP, createStudent, post, row } from "./helpers";
 
 /** A student whose topic the stand-in AI writes questions for. */
@@ -34,6 +34,17 @@ describe("new questions", () => {
     const reply = await post(student.clerkId, `/api/topics/${student.topicId}/questions`, { regenerate: true });
     expect(reply.status).toBe(502);
     expect(await liveQuestions(student.topicId)).toHaveLength(5);
+  });
+
+  it("are dropped when another request saved a set first", async () => {
+    const student = await createCheckedStudent();
+    await row("delete from questions where topic_id = $1", [student.topicId]);
+    await row("update topics set title = $2 where id = $1", [student.topicId, `${MARKER} ${SLOW}`]);
+    const slow = post(student.clerkId, `/api/topics/${student.topicId}/questions`);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await row("insert into questions (topic_id, type, content, correct_answer) values ($1, 'open', 'first', 'x')", [student.topicId]);
+    expect((await slow).status).toBe(200);
+    expect(await liveQuestions(student.topicId)).toEqual([{ content: "first", correct_answer: "x" }]);
   });
 
   it("replace a single question", async () => {
@@ -84,6 +95,20 @@ describe("a past exam", () => {
   it("keeps every question and corrects the answers after the upload", async () => {
     const student = await createStudent();
     await row("update courses set theme_name = $2 where id = $1", [student.courseId, MARKER]);
+    // Someone who answers before the check is done is marked by the wrong saved
+    // key, so the correction must grade that answer again.
+    await query(`create or replace function answer_early() returns trigger language plpgsql as $$
+      declare session uuid;
+      begin
+        if new.course_id = '${student.courseId}' and new.correct_answer = 'B. FALSE' then
+          insert into exam_sessions (user_id, source_file_id, mode)
+          values ('${student.userId}', new.source_file_id, 'timed') returning id into session;
+          insert into exam_answers (exam_session_id, exam_question_id, user_answer, ai_score, ai_feedback)
+          values (session, new.id, 'A. TRUE', 0, 'Not quite.');
+        end if;
+        return new;
+      end $$`, []);
+    await query("create trigger answer_early after insert on exam_questions for each row execute function answer_early()", []);
     const form = new FormData();
     form.append("courseId", student.courseId);
     form.append("file", new Blob([examPdf()], { type: "application/pdf" }), "exam.pdf");
@@ -101,5 +126,11 @@ describe("a past exam", () => {
       { correct_answer: "A. TRUE", model_answer: "A is true." },
       { correct_answer: "flawed", model_answer: "fixed" },
     ]);
+    await expect
+      .poll(() => row(
+        `select a.ai_score::float, a.ai_feedback from exam_answers a
+         join exam_sessions s on s.id = a.exam_session_id where s.user_id = $1`, [student.userId]))
+      .toEqual({ ai_score: 1, ai_feedback: "Correct! ✓" });
+    await query("drop trigger answer_early on exam_questions", []);
   });
 });

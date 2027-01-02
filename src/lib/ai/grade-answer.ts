@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
+import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, readScore, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import { AI_MODEL } from "./model";
 
@@ -97,7 +97,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
   // the returned object against `input_schema` before delivering it.
   const message = await client.messages.create({
     model: AI_MODEL,
-    max_tokens: 1536,
+    max_tokens: 4096,
     // Loremaster persona — coats the feedback in a consistent coach voice
     // across grader / scroll / debrief. The user content below still
     // carries the rubric and task instructions; persona only flavors tone.
@@ -143,7 +143,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
   }
   const input = toolUse.input as { answer_key_problem?: string; score: number; feedback: string };
   return {
-    score: Math.max(0, Math.min(1, Number(input.score))),
+    score: readScore(input.score, message.stop_reason),
     feedback: withKeyDoubt(input.feedback || "", input.answer_key_problem),
   };
 }

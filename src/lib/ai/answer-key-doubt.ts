@@ -30,3 +30,14 @@ export function withKeyDoubt(feedback: string, problem: unknown): string {
       : "**The saved answer may be wrong.**";
   return `${feedback}\n\n${label} ${note}`;
 }
+
+/**
+ * The score comes after the solution, so a reply that was cut off has none.
+ * Throwing keeps the student's answer on screen for another try.
+ */
+export function readScore(score: unknown, stopReason: string | null): number {
+  if (typeof score !== "number" || !Number.isFinite(score)) {
+    throw new Error(`The grader returned no score (stop_reason=${stopReason})`);
+  }
+  return Math.max(0, Math.min(1, score));
+}

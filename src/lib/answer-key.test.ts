@@ -3,6 +3,8 @@ import {
   applyChoiceSolution,
   applyOpenReview,
   checkFormat,
+  gradeExamChoice,
+  isSolvableChoice,
   keepWithBestAnswer,
   matchKeyToOption,
   type CheckableQuestion,
@@ -105,6 +107,22 @@ describe("applyOpenReview", () => {
     for (const verdict of ["bad_question", "wrong_answer"] as const) {
       expect(applyOpenReview(open, { verdict, problems: "x", ...noChange }).status).toBe("rejected");
     }
+  });
+});
+
+describe("gradeExamChoice", () => {
+  it("compares the exact option and never passes an answer without a key", () => {
+    expect(gradeExamChoice("A. x ", "A. x").score).toBe(1);
+    expect(gradeExamChoice("B. y", "A. x")).toEqual({ score: 0, feedback: "Not quite. The correct answer is: A. x" });
+    expect(gradeExamChoice("", null).score).toBe(0);
+  });
+});
+
+describe("isSolvableChoice", () => {
+  it("needs options but not a usable key", () => {
+    expect(isSolvableChoice({ ...choice, correct_answer: "" })).toBe(true);
+    expect(isSolvableChoice({ ...choice, options: [] })).toBe(false);
+    expect(isSolvableChoice(open)).toBe(false);
   });
 });
 

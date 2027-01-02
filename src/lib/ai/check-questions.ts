@@ -3,6 +3,7 @@ import {
   applyChoiceSolution,
   applyOpenReview,
   checkFormat,
+  isSolvableChoice,
   optionLetter,
   type CheckableQuestion,
   type CheckedQuestion,
@@ -88,6 +89,8 @@ const CHOICE_PROMPT = `Solve each multiple-choice question below. Work out the a
 
 Report every option that is correct, not only the best one. ${MATH_RULES}`;
 
+const CHOICE_PDF_PROMPT = `The attached PDF is the original exam. Use it for every figure, table or definition that a question refers to. If the PDF itself marks or prints the official answer, report that option.`;
+
 const OPEN_PROMPT = `Check the saved model answer of each open question below. Students are graded against it, so a wrong statement in it teaches them something false. The author worked quickly and did not check it.
 
 For each question:
@@ -100,12 +103,16 @@ For each question:
 
 ${MATH_RULES}`;
 
-const PDF_PROMPT = `The attached PDF is the original exam. Also compare each question with it: numbers, definitions, examples, and every arrow and label of each diagram. If the saved question differs from the PDF in a way that changes its meaning, use "wrong_answer" and write the faithful question in corrected_question. Never change what the exam asks, and never use "bad_question" for a question that matches the PDF.`;
+const OPEN_PDF_PROMPT = `The attached PDF is the original exam. Also compare each question with it: numbers, definitions, examples, and every arrow and label of each diagram. If the saved question differs from the PDF in a way that changes its meaning, use "wrong_answer" and write the faithful question in corrected_question. Never change what the exam asks, and never use "bad_question" for a question that matches the PDF.`;
 
 interface CheckOptions {
   /** `Date.now()` value by which the caller needs an answer. */
   deadline: number;
-  /** The exam the questions were copied from, to compare the copies with. */
+  /**
+   * The exam the questions were copied from, to compare the copies with. These
+   * questions are kept whatever happens, so a choice with an unusable key is
+   * solved too instead of being given up.
+   */
   examPdf?: Buffer;
 }
 
@@ -124,7 +131,9 @@ export async function checkQuestions<T extends CheckableQuestion>(
   { deadline, examPdf }: CheckOptions
 ): Promise<CheckedQuestion<T>[]> {
   const results = questions.map((question) => checkFormat(question));
-  const passed = results.flatMap((result, index) => (result.status === "ok" ? [index] : []));
+  const passed = results.flatMap((result, index) =>
+    result.status === "ok" || (examPdf && isSolvableChoice(result.question)) ? [index] : []
+  );
   const ofType = (type: T["type"]) => passed.filter((index) => questions[index].type === type);
 
   const run = async <R extends { number: number }>(
@@ -150,28 +159,29 @@ export async function checkQuestions<T extends CheckableQuestion>(
     }
   };
 
-  const text = (value: string): Anthropic.Messages.ContentBlockParam => ({ type: "text", text: value });
+  const batchSize = examPdf ? PDF_BATCH_SIZE : BATCH_SIZE;
+  const message = (
+    prompt: string,
+    pdfPrompt: string,
+    shown: string[]
+  ): Anthropic.Messages.ContentBlockParam[] =>
+    examPdf
+      ? [pdfBlock(examPdf), { type: "text", text: [prompt, pdfPrompt, ...shown].join("\n\n") }]
+      : [{ type: "text", text: [prompt, ...shown].join("\n\n") }];
 
   await Promise.all([
-    ...batches(ofType("mcq"), BATCH_SIZE).map((batch) =>
+    ...batches(ofType("mcq"), batchSize).map((batch) =>
       run<ChoiceSolution & { number: number }>(
         batch,
-        () => [text(`${CHOICE_PROMPT}\n\n${batch.map((i) => showChoice(results[i].question, i + 1)).join("\n\n")}`)],
+        () => message(CHOICE_PROMPT, CHOICE_PDF_PROMPT, batch.map((i) => showChoice(results[i].question, i + 1))),
         CHOICE_SCHEMA,
         applyChoiceSolution
       )
     ),
-    ...batches(ofType("open"), examPdf ? PDF_BATCH_SIZE : BATCH_SIZE).map((batch) =>
+    ...batches(ofType("open"), batchSize).map((batch) =>
       run<OpenReview & { number: number }>(
         batch,
-        () => [
-          ...(examPdf ? [pdfBlock(examPdf)] : []),
-          text(
-            [OPEN_PROMPT, examPdf ? PDF_PROMPT : "", ...batch.map((i) => showOpen(results[i].question, i + 1))]
-              .filter(Boolean)
-              .join("\n\n")
-          ),
-        ],
+        () => message(OPEN_PROMPT, OPEN_PDF_PROMPT, batch.map((i) => showOpen(results[i].question, i + 1))),
         OPEN_SCHEMA,
         applyOpenReview
       )

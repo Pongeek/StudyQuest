@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
+import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, readScore, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import { AI_MODEL } from "./model";
 
@@ -74,7 +74,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   // free-form text means no bad-escaped-character bugs on Hebrew/LaTeX.
   const message = await client.messages.create({
     model: AI_MODEL,
-    max_tokens: 2048,
+    max_tokens: 4096,
     // Loremaster persona — same voice as quiz grader, applied to exam grading.
     system: COACH_PERSONA_SYSTEM,
     tools: [
@@ -118,7 +118,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   }
   const input = toolUse.input as { answer_key_problem?: string; score: number; feedback: string };
   return {
-    score: Math.max(0, Math.min(1, Number(input.score))),
+    score: readScore(input.score, message.stop_reason),
     feedback: withKeyDoubt(input.feedback || "", input.answer_key_problem),
   };
 }
