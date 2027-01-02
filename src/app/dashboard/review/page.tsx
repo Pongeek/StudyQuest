@@ -60,9 +60,6 @@ export default async function ReviewPage() {
   }
 
   return (
-    <ReviewLauncher
-      userTotalXp={dbUser.total_xp || 0}
-      userStreak={dbUser.current_streak || 0}
-    />
+    <ReviewLauncher />
   );
 }
