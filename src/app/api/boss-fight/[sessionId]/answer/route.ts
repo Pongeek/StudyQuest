@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { isChoice } from "@/lib/quiz-session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { gradeOpenAnswer } from "@/lib/ai/grade-answer";
 import { uploadAnswerImage } from "@/lib/answer-image";
@@ -77,7 +78,7 @@ export async function POST(
   }
 
   const uploadedImage =
-    question.type !== "mcq" && imageFile
+    !isChoice(question) && imageFile
       ? await uploadAnswerImage({
           file: imageFile,
           userId,
@@ -89,7 +90,7 @@ export async function POST(
   let score = 0;
   let feedback = "";
 
-  if (question.type === "mcq") {
+  if (isChoice(question)) {
     score = userAnswer === question.correct_answer ? 1 : 0;
     feedback = score === 1
       ? `Correct! ${question.explanation}`

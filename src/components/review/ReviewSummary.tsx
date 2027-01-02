@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useCelebration } from "@/components/quiz/engine/useCelebration";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -15,10 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Confetti from "@/components/effects/Confetti";
-import LevelUpOverlay from "@/components/effects/LevelUpOverlay";
-import AchievementUnlockOverlay, {
-  type UnlockedAchievement,
-} from "@/components/effects/AchievementUnlockOverlay";
+import type { UnlockedAchievement } from "@/components/effects/AchievementUnlockOverlay";
 import AnimatedCounter from "@/components/effects/AnimatedCounter";
 import { cn } from "@/lib/utils";
 import { useSound } from "@/lib/useSound";
@@ -80,8 +78,6 @@ function formatInterval(days: number): string {
   return `in ${weeks} week${weeks !== 1 ? "s" : ""}`;
 }
 
-type SummaryPhase = "summary" | "level-up" | "achievements" | "done";
-
 export default function ReviewSummary({
   xpEarned,
   correctCount,
@@ -96,7 +92,6 @@ export default function ReviewSummary({
 }: ReviewSummaryProps) {
   const router = useRouter();
   const allPassed = perTopicResults.every((r) => r.passed);
-  const [phase, setPhase] = useState<SummaryPhase>("summary");
   const { play: playSfx } = useSound();
 
   // Count how many topics actually evolved during this review — used to
@@ -125,51 +120,21 @@ export default function ReviewSummary({
     }
   }, [playSfx, evolvedTopicsCount, evolvedMaxTier]);
 
+  // Let the summary land first, then celebrate.
+  const { start, overlays } = useCelebration();
   useEffect(() => {
-    // Advance through phases after summary is shown
-    if (phase === "summary") {
-      if (leveledUp) {
-        const t = setTimeout(() => setPhase("level-up"), 1200);
-        return () => clearTimeout(t);
-      } else if (newAchievements.length > 0) {
-        const t = setTimeout(() => setPhase("achievements"), 1200);
-        return () => clearTimeout(t);
-      }
-    }
-  }, [phase, leveledUp, newAchievements.length]);
-
-  const handleLevelUpClose = () => {
-    if (newAchievements.length > 0) {
-      setPhase("achievements");
-    } else {
-      setPhase("done");
-    }
-  };
-
-  const handleAchievementsDismissed = () => {
-    setPhase("done");
-  };
+    const t = setTimeout(
+      () => start(leveledUp ? { fromLevel: oldLevel, toLevel: newLevel, newRank } : null, newAchievements),
+      1200,
+    );
+    return () => clearTimeout(t);
+  }, [start, leveledUp, oldLevel, newLevel, newRank, newAchievements]);
 
   return (
     <>
       {allPassed && <Confetti trigger={1} count={100} duration={3500} />}
 
-      {leveledUp && (
-        <LevelUpOverlay
-          show={phase === "level-up"}
-          fromLevel={oldLevel}
-          toLevel={newLevel}
-          newRank={newRank}
-          onClose={handleLevelUpClose}
-        />
-      )}
-
-      {phase === "achievements" && newAchievements.length > 0 && (
-        <AchievementUnlockOverlay
-          achievements={newAchievements}
-          onAllDismissed={handleAchievementsDismissed}
-        />
-      )}
+      {overlays}
 
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Hero */}

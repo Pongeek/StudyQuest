@@ -17,7 +17,7 @@ export default async function GrimoireSessionPage({ params }: PageProps) {
   // Resolve internal user
   const { data: dbUser } = await supabase
     .from("users")
-    .select("id, total_xp, current_streak")
+    .select("id")
     .eq("clerk_id", userId)
     .single();
 
@@ -82,12 +82,7 @@ export default async function GrimoireSessionPage({ params }: PageProps) {
 
       {/* Reuse the full ReviewEngine — it handles grading + completion via
           the existing /api/review/[sessionId]/answer and /complete routes */}
-      <ReviewEngine
-        sessionId={sessionId}
-        questions={shaped}
-        userTotalXp={dbUser.total_xp ?? 0}
-        userStreak={dbUser.current_streak ?? 0}
-      />
+      <ReviewEngine sessionId={sessionId} questions={shaped} />
     </div>
   );
 }

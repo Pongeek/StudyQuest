@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect, notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/server";
+import { answerText } from "@/lib/quiz-session";
 import ExamEngine from "@/components/exam/ExamEngine";
 import ExamDebrief from "@/components/exam/ExamDebrief";
 
@@ -80,6 +81,7 @@ async function getCompletedSessionData(
   type ExamAnswerRow = {
     exam_question_id: string;
     user_answer: string | null;
+    image_url: string | null;
     ai_score: number | null;
     ai_feedback: string | null;
     exam_questions: {
@@ -97,7 +99,7 @@ async function getCompletedSessionData(
   const { data: examAnswersRaw } = await supabase
     .from("exam_answers")
     .select(
-      "exam_question_id, user_answer, ai_score, ai_feedback, exam_questions!inner(id, content, marks, model_answer, order_index, type, options, correct_answer)"
+      "exam_question_id, user_answer, image_url, ai_score, ai_feedback, exam_questions!inner(id, content, marks, model_answer, order_index, type, options, correct_answer)"
     )
     .eq("exam_session_id", examSessionId);
 
@@ -114,7 +116,7 @@ async function getCompletedSessionData(
     return {
       questionId: q.id,
       question: q.content,
-      userAnswer: a.user_answer ?? "",
+      userAnswer: answerText(a.user_answer, !!a.image_url),
       score: typeof a.ai_score === "number" ? a.ai_score : 0,
       feedback: a.ai_feedback ?? "No feedback available.",
       modelAnswer: q.model_answer ?? undefined,

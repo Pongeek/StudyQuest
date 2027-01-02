@@ -95,7 +95,6 @@ export default async function BossFightPage({
   return (
     <BossFightEngine
       sessionId={sessionId}
-      episodeId={data.session.episode_id}
       courseId={courseId}
       questions={data.questions}
       episodeTitle={data.episodeTitle}

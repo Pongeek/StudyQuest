@@ -8,7 +8,7 @@ async function getSessionData(sessionId: string, userId: string, topicId: string
 
   const { data: dbUser } = await supabase
     .from("users")
-    .select("id, current_streak, total_xp")
+    .select("id, total_xp")
     .eq("clerk_id", userId)
     .single();
 
@@ -36,7 +36,7 @@ async function getSessionData(sessionId: string, userId: string, topicId: string
 
   const { data: topic } = await supabase
     .from("topics")
-    .select("title, summary, episodes!inner(title)")
+    .select("title")
     .eq("id", topicId)
     .single();
 
@@ -44,7 +44,6 @@ async function getSessionData(sessionId: string, userId: string, topicId: string
     session,
     questions: questions || [],
     topic,
-    dbUser,
     userTotalXp: (dbUser.total_xp as number | null) ?? 0,
   };
 }
@@ -61,7 +60,7 @@ export default async function QuizPage({
   const data = await getSessionData(sessionId, userId, topicId);
   if (!data) notFound();
 
-  const { session, questions, topic, dbUser, userTotalXp } = data;
+  const { session, questions, topic, userTotalXp } = data;
 
   if (session.completed_at) {
     redirect(`/dashboard/courses/${courseId}/topics/${topicId}`);
@@ -74,8 +73,6 @@ export default async function QuizPage({
       courseId={courseId}
       questions={questions}
       topicTitle={topic?.title || ""}
-      topicSummary={topic?.summary || ""}
-      episodeTitle={topic?.episodes?.title || ""}
       userTotalXp={userTotalXp}
     />
   );

@@ -1,8 +1,7 @@
 "use client";
 
+import type { Confidence } from "@/lib/quiz-session";
 import { cn } from "@/lib/utils";
-
-export type Confidence = "guessed" | "unsure" | "confident";
 
 interface ConfidenceRowProps {
   value: Confidence | null;

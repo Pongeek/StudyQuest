@@ -222,7 +222,7 @@ The MVP plus the full feature set is shipped; the app is in active polish + new-
 - **Particle background:** dashboard, profile, landing all share the same particle layer.
 - **Today's quest (Jan 2027):** the dashboard leads with ONE card, `TodaysQuestCard`: due reviews, due runes, then the next unmastered topic (a ready boss once a course has no topics left), with one primary button. `lib/todays-quest.ts` decides (pure, tested); `lib/daily-activity.ts` reads what was finished on the student's local study day. A step is ticked after one matching session even if more is due, so the quest always ends. It replaced the streak banner, exam countdown, Next Best Action, review, runes, mission, Grimoire, today-stats and Quest Board widgets; do not add a second "what next" widget, add to the quest or its "More training" list.
 - **Landing page:** "Large" tier — ambient hero, **Cinematic Scroll Quest** (Jun 2026: two scroll-scrubbed sticky chapter stages in `LandingScrollQuest.tsx` — Ch 01 FORGE: PDF disintegrates into shards + course map draws itself; Ch 03 FINAL TRIAL: boss HP drains per scroll-landed hit → VICTORY slam; the interactive quiz demo between them is labeled Ch 02 THE TRIAL and **assembles itself from the same pixel shards** as it scrolls into view; replaced the old `LandingStory` crossfade scrollytelling), product mockups, comparison, particle-burst CTA. Hero: HUD card has cursor-reactive 3D tilt + glare (pointer-fine only), and the fold has a scroll-exit handoff (content drifts up/dims into Ch 01; cue reads CHAPTER 01 AWAITS). Press_Start_2P font drives arcade headlines.
-- **Mode-gated exam UX:** *Both* Timed and Untimed defer all per-question feedback. MCQ options only show `default | selected` state — no correct/wrong tint mid-exam. Combos tracked silently via `maxComboRef`, XP awarded at completion. Navigator shows `answered` instead of `correct/wrong`. Neutral cue: *"Answer locked in. Full results at the end of the exam."*
+- **Mode-gated exam UX:** *Both* Timed and Untimed defer all per-question feedback. MCQ options only show `default | selected` state — no correct/wrong tint mid-exam. Combos tracked silently in the session (`maxCombo`), XP awarded at completion. Navigator shows `answered` instead of `correct/wrong`. Neutral cue: *"Answer locked in. Full results at the end of the exam."*
 - **Exam navigator:** auto-scrolls to current dot via `scrollIntoView`, has chevron `ChevronLeft`/`ChevronRight` buttons (`scrollNavBy`), and a `Leave Exam` button (`DoorOpen` icon) with confirm.
 
 ### Migrations applied (Supabase Dashboard — keep this in sync)
@@ -262,6 +262,7 @@ The migration files live in `supabase/migrations/`. Always update this list when
 
 ### Gotchas (don't break)
 
+- **Question modes share one engine** (`components/quiz/engine/`). Exams pass `reveal={false}`, which is what keeps right and wrong hidden until the debrief. `e2e/engines.e2e.ts` plays all four modes.
 - **Router refresh timing:** never call `router.refresh()` right after `/complete` returns — server pages will see `completed_at` and redirect/404 before the celebration plays. Refresh on the **navigation button onClick** (Back to Course, Return to Realm, etc.). Applied in `SessionDebrief`, `ExamDebrief`, `ReviewSummary`, `BossFightEngine` victory screen.
 - **Session completion is server-scored and pays once.** The quiz, boss and exam `/complete` routes read the saved answers (`lib/session-results.ts`), never the request body, then claim the session with `.is("completed_at", null).select("id")` before touching XP or mastery. A repeat returns the stored result (review, rune and Feynman answer 400 instead). Add XP only through the `increment_user_xp` RPC. Answer routes must call `getOpenSession()` (`lib/ownership.ts`) before writing.
 - **Database types are generated.** `database.types.ts` comes from the migrations through `npm run db:types`, and CI fails when it is stale. Do not cast query results to `any`; a wrong column name must stay a type error. JSON column shapes are listed in `scripts/generate-db-types.mjs`.
@@ -311,8 +312,9 @@ summary, migrations list, and key-files index stay here.
 
 ### Key files to know
 
-- `src/components/exam/ExamEngine.tsx` — large; mode-gated feedback, navigator, leave-confirm, silent combo tracking.
-- `src/components/quiz/QuizEngine.tsx` + `BossFightEngine.tsx` + `src/components/review/ReviewEngine.tsx` — sound + router.refresh discipline + image-answer attach lives here.
+- `src/lib/quiz-session.ts` — the rules every question mode shares, with no React: moving, grading, combos, when an answer is ready to send, results, level-ups. Unit tested.
+- `src/components/quiz/engine/` — the shared engine. `useQuizSession` (state, drafts, sending answers, finishing), `useCelebration` (level-up, then achievements), `QuestionPlayer` (the whole screen for quiz, review and exam), and the parts the boss arena reuses (`AnswerInput`, `AnswerFeedback`, `LeaveBanner`). `PracticeParts` holds what only quiz and review share. Colours per mode are in `themes.ts`.
+- `src/components/quiz/QuizEngine.tsx`, `BossFightEngine.tsx`, `review/ReviewEngine.tsx`, `exam/ExamEngine.tsx` — only what is special to each mode. Put anything that should work in more than one mode in the engine, not here.
 - `src/components/quiz/SessionDebrief.tsx` — end-of-quiz mount sound + nav-button refresh + Feynman "Teach It Back" CTA when score < 60%.
 - `src/components/quiz/AnswerImagePicker.tsx` — shared image picker for diagram answers; RTL-aware.
 - `src/components/course/CourseMap.tsx` — episode collapse + topic nodes + boss-fight node + per-episode delete button. Header is split (left collapse / right delete+chevron) due to nested-button HTML rules.
@@ -370,7 +372,7 @@ summary, migrations list, and key-files index stay here.
 The user is actively studying their real Automata / Computational Models course on this app (primary use case, not a demo). Stated focus: "functionality first — intuitive, fun, smart, without bugs or security problems." Dated sprint history → `CHANGELOG-agent.md`.
 
 **Open queue (bigger lifts):**
-- **Phase 2 of confidence + clarifier** — expand to Review / Boss / Exam. SM-2 quality changes + lucky-guess clarifier shipped on the Quiz path; Review still needs (1) a `confidence` column + UI, (2) the same SM-2 modulation in its `/complete`, (3) the polymorphic clarifier endpoint to lift its `answerKind !== "quiz"` gate. (Migration 024 already added `UNIQUE(answer_kind, answer_id)` for the upsert.)
+- **Phase 2 of confidence + clarifier** — Quiz and Review have it. Boss and Exam still need a `confidence` column, an `answerId` in their answer replies and a clarifier `answerKind`; the screen part is then `AnswerFollowUp` from the shared engine.
 - **Question 👎 feedback button** — orthogonal to Regenerate (Regenerate = action; thumb-down = label). New `answer_feedback` table.
 - **Profile page Tier-B+ adoption** — page predates the Tier-B+ vocabulary. ~8 tasks.
 - **Daily review push/email** — habit loop. Needs email infra + cron job.
@@ -383,6 +385,6 @@ The user is actively studying their real Automata / Computational Models course 
 Deliberately deferred: voice/TTS, cross-course topic linking, friend leaderboard (Max is solo-studying).
 
 **Durable workflow rules (don't backslide):**
-- Confirm scope before refactoring large files (`ExamEngine.tsx`, `CourseMap.tsx`, `BossFightEngine.tsx`, `ReviewEngine.tsx`). Tight, focused commits over megacommits.
+- Confirm scope before refactoring large files (`CourseMap.tsx`, `BossFightEngine.tsx`) or changing the shared question engine. Tight, focused commits over megacommits.
 - **Feature branch + rollback tag is the standard for any multi-file design pass:** branch → push → fast-forward merge to main → delete branch.
 - **Run `/code-review` after a feature sprint, not during** — the bundled review catches real bugs the in-flight happy-path reviews miss.
