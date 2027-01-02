@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { buildTrail, type CampCourse } from "@/lib/camp";
+import { buildTrail, plural, whenInDays, type CampCourse, type TrailStrip } from "@/lib/camp";
 import { contentDir } from "@/lib/utils";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export interface CampCourseCard {
   id: string;
@@ -41,7 +39,6 @@ export default function CampTrails({ courses }: { courses: CampCourseCard[] }) {
 
 function TrailCard({ course }: { course: CampCourseCard }) {
   const trail = course.curriculum ? buildTrail(course.curriculum) : null;
-  const when = (days: number) => (days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
 
   return (
     <Link className="trail board" href={`/dashboard/courses/${course.id}`}>
@@ -57,7 +54,7 @@ function TrailCard({ course }: { course: CampCourseCard }) {
           {course.status === "error" && <span className="tag red">Could not be read</span>}
           {course.exam && (
             <span className="tag gold">
-              <bdi>{course.exam.label}</bdi> {when(course.exam.daysLeft)}
+              <bdi>{course.exam.label}</bdi> {whenInDays(course.exam.daysLeft)}
             </span>
           )}
           {trail?.drawingChapter != null && (
@@ -70,7 +67,7 @@ function TrailCard({ course }: { course: CampCourseCard }) {
         <>
           <div className="trail-strip">
             {/* Drawn by ./runtime from this data. The text below says the same. */}
-            <canvas data-trail={JSON.stringify({ items: trail.items, rtl: trail.rtl })} aria-hidden />
+            <canvas data-trail={JSON.stringify({ items: trail.items, rtl: trail.rtl } satisfies TrailStrip)} aria-hidden />
           </div>
           <div className="trail-prog">
             <span>

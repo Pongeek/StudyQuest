@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plural, whenInDays } from "@/lib/camp";
 import type { DailyActivity } from "@/lib/daily-activity";
 import type { QuestStepKind, TodaysQuest, UpcomingExam } from "@/lib/todays-quest";
 
@@ -32,7 +33,7 @@ export default function CampQuest({ quest, activity, streak, streakAtRisk, fallb
 
   const summary = next
     ? doneCount === 0
-      ? `${steps.length} ${steps.length === 1 ? "step" : "steps"} · about ${minutesLeft} min`
+      ? `${plural(steps.length, "step")} · about ${minutesLeft} min`
       : `${doneCount} of ${steps.length} done · about ${minutesLeft} min left`
     : complete
       ? `${doneCount} of ${steps.length} done · all set for today`
@@ -152,15 +153,13 @@ export default function CampQuest({ quest, activity, streak, streakAtRisk, fallb
 }
 
 function ExamNote({ exam }: { exam: UpcomingExam }) {
-  const when =
-    exam.daysLeft === 0 ? "today" : exam.daysLeft === 1 ? "tomorrow" : `in ${exam.daysLeft} days`;
   return (
     <Link href={`/dashboard/courses/${exam.courseId}`} className="quest-note">
       <i className="pin" aria-hidden />
       <span>
-        <bdi>{exam.label}</bdi> {when}
+        <bdi>{exam.label}</bdi> {whenInDays(exam.daysLeft)}
         {exam.topicsLeft > 0 &&
-          ` · ${exam.topicsLeft} ${exam.topicsLeft === 1 ? "topic" : "topics"} left to master`}
+          ` · ${plural(exam.topicsLeft, "topic")} left to master`}
       </span>
     </Link>
   );

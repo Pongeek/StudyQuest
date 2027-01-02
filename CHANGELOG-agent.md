@@ -21,9 +21,10 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 - **The dashboard in the Pixel arcade look.** Max liked the prototype of the signed-in pages (Camp dashboard + Trail map course page) and asked for them to be built, dashboard first. `/dashboard` is now the Camp: a scene banner with the student's identity on it, Today's quest as a parchment scroll, a streak board with three lifetime numbers, one "trail" card per course, the three latest trophies.
 - **Nothing invented.** Every part of the scene is a number the app already had: streak, freeze tokens, mastered topics, exam date. The quest is still `buildTodaysQuest`; only its drawing changed. Numbers that were shown before and are still shown: level, XP in level, streak, topics mastered, quizzes finished, total XP, today's XP and accuracy.
-- **Left out on purpose:** the old hero's tier-drift colours and the per-course subject icons (`course-subject-icon.ts` is now unused by the dashboard). `getTierNavChipColors` is no longer called.
+- **Left out on purpose:** the old hero's tier-drift colours and the per-course subject icons.
 - **Shared kit.** `components/pixel/` holds the fonts and `pixel-app.css` for every signed-in page; the top bar is new on all of them. Other pages keep their old body until they are redrawn.
-- **Removed:** `TodaysQuestCard`, `DashboardHeroCard`, `EmptyDashboardHero` (replaced by `camp/`; git has them).
+- **Removed:** `TodaysQuestCard`, `DashboardHeroCard`, `EmptyDashboardHero` (replaced by `camp/`), and with them `lib/course-subject-icon.ts` and the nav chip palette in `level-tier.ts`, which nothing else used. Git has them.
+- **One courses query.** The page used to read the courses twice (cards and curriculum); it now reads them once and counts mastered topics without a join.
 - **Found while building:** `.stats` was used by both the top bar and the page and the two rules fought (fixed by renaming); an off-screen canvas that is sized but never drawn stays blank in a full-page capture, so sizing now draws once regardless of visibility.
 - **Checked** in Chromium at 360, 390, 700, 820, 1024, 1100, 1280 and 1440 wide, with reduced motion, and with four sample students: mid-course with an exam, a Hebrew name and course with a chapter still processing plus failed and empty courses, everything mastered with a long name, and a brand-new account. Not checked on a real iPhone or Safari.
 

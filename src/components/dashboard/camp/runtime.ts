@@ -9,7 +9,7 @@
 
 import { createScope } from "@/components/landing/pixel/runtime/scope";
 import { seeded } from "@/components/landing/pixel/runtime/art";
-import type { FireLevel, TrailItem } from "@/lib/camp";
+import { CAMP_LANTERNS, MASTERED_LEVEL, type FireLevel, type TrailStrip } from "@/lib/camp";
 
 export interface CampSceneData {
   fire: FireLevel;
@@ -21,11 +21,6 @@ export interface CampSceneData {
   exam: boolean;
   /** Today's quest is finished: the fire throws more sparks. */
   questDone: boolean;
-}
-
-interface StripData {
-  items: TrailItem[];
-  rtl: boolean;
 }
 
 type Sprite = HTMLImageElement | HTMLCanvasElement;
@@ -41,20 +36,17 @@ type Art = Record<ArtName, Sprite>;
 
 /** Milliseconds between frames: pixel art reads best at about 12 fps. */
 const FRAME_MS = 82;
-/** The same breakpoint as the "captions sit on the scene" block in pixel-app.css. */
-const WIDE = "(min-width:1100px)";
 
 // The two banner mountains (public/app/mountain*.png): the summit and the
 // eight lantern posts up the trail, in image pixels. From the art script.
 const MOUNTAIN = {
-  big: { art: "mountain", w: 202, h: 120, peak: [102, 17], posts: [[141, 95], [67, 85], [132, 74], [76, 64], [123, 54], [86, 44], [113, 34], [99, 24]] },
-  small: { art: "mountain-s", w: 118, h: 70, peak: [59, 9], posts: [[83, 56], [38, 50], [78, 44], [43, 39], [72, 33], [48, 27], [66, 22], [56, 16]] },
+  big: { art: "mountain", h: 120, peak: [102, 17], posts: [[141, 95], [67, 85], [132, 74], [76, 64], [123, 54], [86, 44], [113, 34], [99, 24]] },
+  small: { art: "mountain-s", h: 70, peak: [59, 9], posts: [[83, 56], [38, 50], [78, 44], [43, 39], [72, 33], [48, 27], [66, 22], [56, 16]] },
 } as const;
 
 /** Marker colour for a topic's mastery level 0-5 (New ... Master). */
 const TIER = ["#74809a", "#ffdf83", "#8fcf7a", "#7db0bd", "#e79ac6", "#f8b24a"];
 const TIER_DARK = ["#4a5470", "#c98a3b", "#4f8a4a", "#4a7f96", "#a85f8c", "#c77f35"];
-const MASTERED = 2;
 
 function loadSprite(url: string): Promise<Sprite> {
   return new Promise((resolve) => {
@@ -82,7 +74,10 @@ interface Layout {
   W: number;
   H: number;
   k: number;
+  /** The short scene with the small mountain (phones). */
   small: boolean;
+  /** The identity panel and the captions sit on the scene. */
+  wide: boolean;
   M: (typeof MOUNTAIN)[keyof typeof MOUNTAIN];
   campY: number;
   ground: number;
@@ -108,14 +103,13 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
   };
   const strips = scope.all<HTMLCanvasElement>("canvas[data-trail]").flatMap((canvas) => {
     try {
-      return [{ canvas, data: JSON.parse(canvas.dataset.trail ?? "") as StripData }];
+      return [{ canvas, data: JSON.parse(canvas.dataset.trail ?? "") as TrailStrip }];
     } catch {
       return [];
     }
   });
 
-  const wide = window.matchMedia(WIDE);
-  const lit = Math.max(0, Math.min(8, data.lit));
+  const lit = Math.max(0, Math.min(CAMP_LANTERNS, data.lit));
   let art: Art | null = null;
   let S: Layout | null = null;
   let stars: Array<[number, number, number, number]> = [];
@@ -196,14 +190,17 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
     scene.style.width = `${W * k}px`;
     scene.style.height = `${H * k}px`;
 
-    const small = w < 700;
+    // The stylesheet decides both layouts: the scene is short on phones, and
+    // from 1100px it sets --camp-wide to put the panel and captions on the scene.
+    const small = h < 280;
+    const wide = getComputedStyle(sceneBox).getPropertyValue("--camp-wide").trim() === "1";
     const M = small ? MOUNTAIN.small : MOUNTAIN.big;
     const feet = H - (small ? 8 : 10); // where the figures stand
     const campY = feet - 31;
     const ground = campY - 3; // top of the meadow
     let fx: number;
     let centre: number; // the mountain's summit
-    if (wide.matches && me) {
+    if (wide && me) {
       // The identity panel covers the left of the scene: the camp starts beside it.
       const panelRight = (me.getBoundingClientRect().right - sceneBox.getBoundingClientRect().left) / k;
       fx = Math.round(Math.max(panelRight + 126, W * 0.4));
@@ -217,7 +214,7 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
     }
     const mX = centre - M.peak[0];
     const mY = ground + (small ? 3 : 4) - M.h; // the forest edge hides the foot of the mountain
-    S = { W, H, k, small, M, campY, ground, fx, mX, mY, logsX: wide.matches ? fx - 82 : fx - 15 };
+    S = { W, H, k, small, wide, M, campY, ground, fx, mX, mY, logsX: wide ? fx - 82 : fx - 15 };
 
     const random = seeded(77);
     stars = Array.from({ length: ((W * H) / 520) | 0 }, () => [
@@ -237,7 +234,7 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
       cap.style.top = "";
       delete cap.dataset.anchor;
     }
-    if (!S || !wide.matches) return;
+    if (!S?.wide) return;
     const { k, fx, campY, logsX, mX, mY, M, W } = S;
     const at = (cap: HTMLElement | null, x: number, y: number, anchor: "above" | "left" | "right") => {
       if (!cap) return;
@@ -432,7 +429,7 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
   }
 
   /** A course in one line: a marker per topic, a tower per chapter boss, the walker on the next topic. */
-  function drawStrip(canvas: HTMLCanvasElement, { items, rtl }: StripData, T: number) {
+  function drawStrip(canvas: HTMLCanvasElement, { items, rtl }: TrailStrip, T: number) {
     const W = canvas.width;
     const H = canvas.height;
     const g = canvas.getContext("2d");
@@ -512,7 +509,7 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
       }
       const level = item.level;
       g.fillStyle = "#1d1630";
-      if (level < MASTERED) {
+      if (level < MASTERED_LEVEL) {
         // A lantern: unlit when new, lit once the topic is started.
         g.fillRect(x, y - 5, 1, 6);
         g.fillRect(x - 2, y - 9, 5, 5);
@@ -571,10 +568,56 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
     if (flame && (all || visible.has(flame))) drawFlame(clock);
     for (const strip of strips) if (all || visible.has(strip.canvas)) drawStrip(strip.canvas, strip.data, clock);
   };
+  // A resize that changes none of the measured sizes does nothing: phones fire
+  // one every time the address bar slides away.
+  let measured = "";
   const resize = () => {
+    const sizes = [
+      sceneBox?.clientWidth,
+      sceneBox?.clientHeight,
+      me?.offsetWidth,
+      caps.exam?.offsetWidth,
+      caps.climb?.offsetWidth,
+      ...strips.map((strip) => strip.canvas.parentElement?.clientWidth),
+    ].join();
+    if (sizes === measured) return;
+    measured = sizes;
     layout();
     for (const strip of strips) sizeStrip(strip.canvas);
     redraw(true);
+  };
+  let resizeQueued = false;
+  const queueResize = () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    scope.frame(() => {
+      resizeQueued = false;
+      resize();
+    });
+  };
+
+  // The loop also runs under reduced motion: flames, twinkles and flags are
+  // small in-place loops, which the gentle setting keeps. It stops while no
+  // canvas is on screen.
+  let running = false;
+  let started = 0;
+  let last = 0;
+  const tick = (now: number) => {
+    if (visible.size === 0) {
+      running = false;
+      return;
+    }
+    scope.frame(tick);
+    if (now - last < FRAME_MS) return;
+    last = now;
+    clock = (now - started) / 1000;
+    redraw();
+  };
+  const run = () => {
+    if (running) return;
+    running = true;
+    started ||= performance.now();
+    scope.frame(tick);
   };
 
   void loadArt().then((loaded) => {
@@ -582,29 +625,19 @@ export function mountCamp(root: HTMLElement, data: CampSceneData): () => void {
     art = loaded;
     for (const canvas of watched) {
       scope.watch(canvas, (entry) => {
-        if (entry.isIntersecting) visible.add(canvas);
-        else visible.delete(canvas);
-        if (entry.isIntersecting) redraw();
+        if (entry.isIntersecting) {
+          visible.add(canvas);
+          run();
+        } else {
+          visible.delete(canvas);
+        }
       });
     }
     resize();
-    scope.on(window, "resize", resize, { passive: true });
+    scope.on(window, "resize", queueResize, { passive: true });
     // The identity panel's width depends on the web font, and the camp is placed beside it.
     void document.fonts?.ready.then(() => !scope.stopped && resize());
     root.dataset.ready = "1";
-
-    // The loop also runs under reduced motion: flames, twinkles and flags are
-    // small in-place loops, which the gentle setting keeps.
-    const start = performance.now();
-    let last = 0;
-    const tick = (now: number) => {
-      scope.frame(tick);
-      if (now - last < FRAME_MS || document.hidden) return;
-      last = now;
-      clock = (now - start) / 1000;
-      redraw();
-    };
-    scope.frame(tick);
   });
 
   return teardown;

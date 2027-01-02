@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
 import { calculateLevel, getLevelTitle } from "@/lib/xp";
-import { crestIndex } from "@/lib/camp";
+import { crestSrc } from "@/lib/camp";
 import SoundToggle from "@/components/dashboard/SoundToggle";
 
 const navLinks = [
@@ -30,7 +30,7 @@ export default function DashboardNav({ totalXp, streak }: DashboardNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const level = calculateLevel(totalXp);
-  const crest = `/home/crest${crestIndex(level)}.png`;
+  const crest = crestSrc(level);
   const xp = totalXp.toLocaleString("en-US");
 
   const links = navLinks.map(({ href, label }) => (

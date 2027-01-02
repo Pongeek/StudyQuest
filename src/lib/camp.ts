@@ -3,12 +3,11 @@
  * into what is drawn. Pure functions; the drawing itself is in
  * components/dashboard/camp/runtime.ts.
  */
-import { LEVEL_TIERS } from "@/lib/xp";
+import { levelTierIndex } from "@/lib/xp";
 import { isRTLText } from "@/lib/utils";
-import type { CurriculumCourse } from "@/lib/todays-quest";
+import { MASTERED_LEVEL, type CurriculumCourse } from "@/lib/todays-quest";
 
-/** "Mastered" everywhere in the app. */
-const MASTERED_LEVEL = 2;
+export { MASTERED_LEVEL };
 
 /** Lanterns on the mountain path. */
 export const CAMP_LANTERNS = 8;
@@ -31,10 +30,19 @@ export function litLanterns(mastered: number, total: number): number {
   return Math.floor((Math.min(mastered, total) / total) * CAMP_LANTERNS);
 }
 
-/** Which of the six crests (public/home/crest0-5.png) a level wears. */
-export function crestIndex(level: number): number {
-  const index = LEVEL_TIERS.findIndex((tier) => level >= tier.min && level <= tier.max);
-  return index < 0 ? 0 : index;
+/** The crest a level wears: one of six, by tier (public/home/crest0-5.png). */
+export function crestSrc(level: number): string {
+  return `/home/crest${levelTierIndex(level)}.png`;
+}
+
+/** "1 topic", "3 topics". */
+export function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** "today", "tomorrow", "in 12 days". */
+export function whenInDays(days: number): string {
+  return days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
 export type CampEpisode = CurriculumCourse["episodes"][number] & {
@@ -68,6 +76,9 @@ export interface Trail {
   /** 1-based number of the first chapter still being read, or null. */
   drawingChapter: number | null;
 }
+
+/** What a trail strip needs to draw itself: handed to the canvas as JSON. */
+export type TrailStrip = Pick<Trail, "items" | "rtl">;
 
 export function buildTrail(course: CampCourse): Trail {
   const items: TrailItem[] = [];

@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- pixel art must not be resampled */
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+import { plural } from "@/lib/camp";
 
 interface CampSideProps {
   streak: number;

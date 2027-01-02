@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTrail, countTopics, crestIndex, fireLevel, litLanterns, type CampCourse } from "./camp";
+import { buildTrail, countTopics, crestSrc, fireLevel, litLanterns, type CampCourse } from "./camp";
 
 const course = (episodes: CampCourse["episodes"], name = "Automata"): CampCourse => ({
   id: "c1", name, examDate: null, examLabel: null, episodes,
@@ -25,9 +25,11 @@ describe("litLanterns", () => {
   });
 });
 
-describe("crestIndex", () => {
+describe("crestSrc", () => {
   it("follows the six level tiers", () => {
-    expect([1, 4, 5, 9, 10, 20, 35, 50, 120].map(crestIndex)).toEqual([0, 0, 1, 1, 2, 3, 4, 5, 5]);
+    expect([1, 4, 5, 9, 10, 20, 35, 50, 120].map(crestSrc)).toEqual(
+      [0, 0, 1, 1, 2, 3, 4, 5, 5].map((n) => `/home/crest${n}.png`),
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import { getLevelTitle, LEVEL_TIERS } from "@/lib/xp";
+import { getLevelTitle, levelTierIndex } from "@/lib/xp";
 import { cn } from "@/lib/utils";
 
 interface LevelBadgeProps {
@@ -36,11 +36,6 @@ const SIZE_CLASSES: Record<NonNullable<LevelBadgeProps["size"]>, {
   },
 };
 
-/** Index of the level tier in `LEVEL_TIERS`. Higher = more ornate. */
-function tierIndexFor(level: number): number {
-  const i = LEVEL_TIERS.findIndex((t) => level >= t.min && level <= t.max);
-  return i < 0 ? 0 : i;
-}
 
 /**
  * Hexagonal level badge with optional RPG class title.
@@ -56,7 +51,7 @@ export default function LevelBadge({
 }: LevelBadgeProps) {
   const sz = SIZE_CLASSES[size];
   const title = getLevelTitle(level);
-  const tier = tierIndexFor(level);
+  const tier = levelTierIndex(level);
   const isElite = tier >= 2; // Adept and above
 
   return (

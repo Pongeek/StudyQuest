@@ -1,11 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- pixel art must not be resampled */
 import Link from "next/link";
 import { getLevelTitle } from "@/lib/xp";
-import { crestIndex } from "@/lib/camp";
+import { crestSrc, plural, whenInDays } from "@/lib/camp";
 import { contentDir } from "@/lib/utils";
 import type { UpcomingExam } from "@/lib/todays-quest";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 interface CampBannerProps {
@@ -25,14 +24,6 @@ interface CampBannerProps {
  * number one part of the picture shows, so the page also reads without it.
  */
 export default function CampBanner({ name, level, xp, streak, freezes, exam, climb }: CampBannerProps) {
-  const when = exam
-    ? exam.daysLeft === 0
-      ? "today"
-      : exam.daysLeft === 1
-        ? "tomorrow"
-        : `in ${exam.daysLeft} days`
-    : "";
-
   return (
     <section className="camp" aria-label="Your camp">
       <div className="camp-scene">
@@ -51,7 +42,7 @@ export default function CampBanner({ name, level, xp, streak, freezes, exam, cli
         {exam && (
           <Link className="cap cap-exam" data-cap="exam" href={`/dashboard/courses/${exam.courseId}`}>
             <span>
-              <bdi>{exam.label}</bdi> {when}
+              <bdi>{exam.label}</bdi> {whenInDays(exam.daysLeft)}
             </span>
           </Link>
         )}
@@ -64,7 +55,7 @@ export default function CampBanner({ name, level, xp, streak, freezes, exam, cli
 
       <div className="wrap camp-over">
         <div className="me board" data-me>
-          <img src={`/home/crest${crestIndex(level)}.png`} width={72} height={72} alt="" />
+          <img src={crestSrc(level)} width={72} height={72} alt="" />
           <div className="me-text">
             <div>
               <h1 dir={contentDir(name)}>{name}</h1>

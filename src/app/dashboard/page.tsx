@@ -19,7 +19,7 @@ import { calculateLevel, xpProgressInCurrentLevel } from "@/lib/xp";
 import { previousDay, studyDayIn } from "@/lib/study-day";
 import { getStudyTimeZone } from "@/lib/study-day-server";
 import { getDailyActivity } from "@/lib/daily-activity";
-import { buildTodaysQuest } from "@/lib/todays-quest";
+import { buildTodaysQuest, daysUntil, MASTERED_LEVEL } from "@/lib/todays-quest";
 import { countTopics, fireLevel, litLanterns, type CampCourse } from "@/lib/camp";
 import { effectiveStatus } from "@/lib/processing-status";
 
@@ -43,29 +43,18 @@ async function getOrCreateUser(clerkId: string, email: string, name: string) {
   return data;
 }
 
-async function getUserCourses(userId: string) {
-  const supabase = createServiceClient();
-  const { data } = await supabase
-    .from("courses")
-    .select("*, episodes(count)")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
-
-  return data || [];
-}
-
 /**
  * Lifetime counts for the stat tiles. "Mastered" means
- * mastery_level >= 2, the same rule as the course page and course map.
+ * mastery_level >= MASTERED_LEVEL, the same rule as the course page and course map.
  */
 async function getProgressCounts(userId: string) {
   const supabase = createServiceClient();
   const [masteredRes, sessionsRes] = await Promise.all([
     supabase
       .from("user_topic_mastery")
-      .select("topic_id, topics!inner(episodes!inner(course_id))")
+      .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
-      .gte("mastery_level", 2),
+      .gte("mastery_level", MASTERED_LEVEL),
     supabase
       .from("quiz_sessions")
       .select("id", { count: "exact", head: true })
@@ -73,15 +62,8 @@ async function getProgressCounts(userId: string) {
       .not("completed_at", "is", null),
   ]);
 
-  const masteredByCourse = new Map<string, number>();
-  for (const row of masteredRes.data ?? []) {
-    const courseId = row.topics.episodes.course_id;
-    masteredByCourse.set(courseId, (masteredByCourse.get(courseId) ?? 0) + 1);
-  }
-
   return {
-    masteredByCourse,
-    topicsMastered: masteredRes.data?.length ?? 0,
+    topicsMastered: masteredRes.count ?? 0,
     sessionsCompleted: sessionsRes.count ?? 0,
   };
 }
@@ -126,21 +108,29 @@ async function getRunesDue(userId: string) {
   return { count, titles };
 }
 
+/** A course as the dashboard needs it: what its card shows, plus its curriculum. */
+interface DashboardCourse {
+  title: string;
+  /** As stored. Today's quest and the mountain count only "ready" courses. */
+  status: CampCourseCard["status"];
+  createdAt: string;
+  curriculum: CampCourse;
+}
+
 /**
- * Every ready course with its episodes, topics and this user's progress, in
- * curriculum order. Mastery and boss wins are separate queries because a
- * nested select can't be filtered by user at the deepest level.
+ * Every course with its episodes, topics and this user's progress, oldest
+ * first and in curriculum order. Mastery and boss wins are separate queries
+ * because a nested select can't be filtered by user at the deepest level.
  */
-async function getCurriculum(userId: string): Promise<CampCourse[]> {
+async function getCourses(userId: string): Promise<DashboardCourse[]> {
   const supabase = createServiceClient();
   const [coursesRes, masteryRes, bossRes] = await Promise.all([
     supabase
       .from("courses")
       .select(
-        "id, title, theme_name, exam_date, exam_label, episodes(id, title, order_index, status, created_at, topics(id, title, order_index))"
+        "id, title, theme_name, status, created_at, exam_date, exam_label, episodes(id, title, order_index, status, created_at, topics(id, title, order_index))"
       )
       .eq("user_id", userId)
-      .eq("status", "ready")
       .order("created_at", { ascending: true }),
     supabase
       .from("user_topic_mastery")
@@ -159,21 +149,26 @@ async function getCurriculum(userId: string): Promise<CampCourse[]> {
     a.order_index - b.order_index;
 
   return (coursesRes.data ?? []).map((course) => ({
-    id: course.id,
-    name: course.theme_name || course.title,
-    examDate: course.exam_date,
-    examLabel: course.exam_label,
-    episodes: [...course.episodes].sort(inOrder).map((episode) => ({
-      id: episode.id,
-      title: episode.title,
-      bossDefeated: defeated.has(episode.id),
-      processing: effectiveStatus(episode.status, episode.created_at) === "processing",
-      topics: [...episode.topics].sort(inOrder).map((topic) => ({
-        id: topic.id,
-        title: topic.title,
-        masteryLevel: mastery.get(topic.id) ?? 0,
+    title: course.title,
+    status: course.status,
+    createdAt: course.created_at,
+    curriculum: {
+      id: course.id,
+      name: course.theme_name || course.title,
+      examDate: course.exam_date,
+      examLabel: course.exam_label,
+      episodes: [...course.episodes].sort(inOrder).map((episode) => ({
+        id: episode.id,
+        title: episode.title,
+        bossDefeated: defeated.has(episode.id),
+        processing: effectiveStatus(episode.status, episode.created_at) === "processing",
+        topics: [...episode.topics].sort(inOrder).map((topic) => ({
+          id: topic.id,
+          title: topic.title,
+          masteryLevel: mastery.get(topic.id) ?? 0,
+        })),
       })),
-    })),
+    },
   }));
 }
 
@@ -218,11 +213,6 @@ async function getGrimoireCount(userId: string): Promise<number> {
   return liveDemonCount ?? 0;
 }
 
-/** Whole days from one study day (YYYY-MM-DD) to another. */
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
-
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -248,16 +238,16 @@ export default async function DashboardPage({
   const timeZone = await getStudyTimeZone();
   const today = studyDayIn(timeZone);
 
-  const [courses, recentAchievements, curriculum, dueReviewTitles, demonCount, runesDue, progress, activity] = await Promise.all([
-    getUserCourses(dbUser.id),
+  const [courses, recentAchievements, dueReviewTitles, demonCount, runesDue, progress, activity] = await Promise.all([
+    getCourses(dbUser.id),
     getRecentAchievements(dbUser.id),
-    getCurriculum(dbUser.id),
     getDueReviewTitles(dbUser.id),
     getGrimoireCount(dbUser.id),
     getRunesDue(dbUser.id),
     getProgressCounts(dbUser.id),
     getDailyActivity(createServiceClient(), dbUser.id, timeZone),
   ]);
+  const curriculum = courses.filter((c) => c.status === "ready").map((c) => c.curriculum);
 
   const totalXp = dbUser.total_xp || 0;
   const level = calculateLevel(totalXp);
@@ -287,66 +277,26 @@ export default async function DashboardPage({
   // stands for every course together.
   const examCourse = quest.exam ? curriculum.find((c) => c.id === quest.exam?.courseId) : undefined;
   const climb = countTopics(examCourse ? [examCourse] : curriculum);
-  const questDone = quest.steps.length > 0 && !quest.next;
 
-  // First-run gate: WelcomeModal mounts only when this user has never
-  // dismissed it. A server flag, so another device does not show it again.
-  const showWelcomeModal = !dbUser.onboarding_completed_at;
-
-  const banner = (
-    <CampBanner
-      name={dbUser.name || "Adventurer"}
-      level={level}
-      xp={xpProgress}
-      streak={streak}
-      freezes={freezes}
-      exam={quest.exam}
-      climb={climb}
-    />
-  );
-  const runtime = (
-    <CampRuntime
-      fire={fireLevel(streak)}
-      freezes={freezes}
-      lit={litLanterns(climb.mastered, climb.total)}
-      exam={quest.exam !== null}
-      questDone={questDone}
-    />
-  );
-
-  // A new (or just emptied) account has nothing to put in the quest, the
-  // trails or the trophies: the camp stands ready and points at the upload.
-  if (courses.length === 0) {
-    return (
-      <>
-        {showWelcomeModal && <WelcomeModal />}
-        <div className="pxa pxa-page">
-          {banner}
-          <div className="wrap dash">
-            <CampFirst />
-          </div>
-          {runtime}
-        </div>
-      </>
-    );
-  }
-
-  const curriculumById = new Map(curriculum.map((course) => [course.id, course]));
-  const courseCards: CampCourseCard[] = courses.map((course) => {
-    const daysLeft = course.exam_date ? daysBetween(today, course.exam_date) : -1;
-    return {
-      id: course.id,
-      name: course.theme_name || course.title,
-      title: course.title,
-      status: effectiveStatus(course.status, course.created_at),
-      exam: daysLeft >= 0 ? { label: course.exam_label || "Exam", daysLeft } : null,
-      curriculum: curriculumById.get(course.id) ?? null,
-    };
-  });
+  // Newest course first.
+  const courseCards: CampCourseCard[] = courses
+    .map(({ title, status, createdAt, curriculum: course }) => {
+      const daysLeft = course.examDate ? daysUntil(today, course.examDate) : -1;
+      return {
+        id: course.id,
+        name: course.name,
+        title,
+        status: effectiveStatus(status, createdAt),
+        exam: daysLeft >= 0 ? { label: course.examLabel || "Exam", daysLeft } : null,
+        curriculum: status === "ready" ? course : null,
+      };
+    })
+    .reverse();
 
   return (
     <>
-      {showWelcomeModal && <WelcomeModal />}
+      {/* First-run gate: a server flag, so another device does not show it again. */}
+      {!dbUser.onboarding_completed_at && <WelcomeModal />}
 
       <div className="pxa pxa-page">
         {/* Dev-only: the six level tiers side by side, query-param gated. */}
@@ -356,47 +306,69 @@ export default async function DashboardPage({
           </div>
         )}
 
-        {banner}
+        <CampBanner
+          name={dbUser.name || "Adventurer"}
+          level={level}
+          xp={xpProgress}
+          streak={streak}
+          freezes={freezes}
+          exam={quest.exam}
+          climb={climb}
+        />
 
         <div className="wrap dash">
-          <div className="dash-main">
-            {/* Today's quest: the page's one main action. */}
-            <CampQuest
-              quest={quest}
-              activity={activity}
-              streak={streak}
-              streakAtRisk={streakAtRisk}
-              fallbackHref={`/dashboard/courses/${courses[0].id}`}
-              hasTopics={curriculum.some((c) => c.episodes.some((e) => e.topics.length > 0))}
-            />
-            <CampSide
-              streak={streak}
-              studiedToday={studiedToday}
-              freezes={freezes}
-              topicsMastered={progress.topicsMastered}
-              sessionsCompleted={progress.sessionsCompleted}
-              totalXp={totalXp}
-            />
-          </div>
+          {courses.length === 0 ? (
+            // A new (or just emptied) account has nothing to put in the quest,
+            // the trails or the trophies: the camp points at the upload.
+            <CampFirst />
+          ) : (
+            <>
+              <div className="dash-main">
+                {/* Today's quest: the page's one main action. */}
+                <CampQuest
+                  quest={quest}
+                  activity={activity}
+                  streak={streak}
+                  streakAtRisk={streakAtRisk}
+                  fallbackHref={`/dashboard/courses/${courseCards[0].id}`}
+                  hasTopics={curriculum.some((c) => c.episodes.some((e) => e.topics.length > 0))}
+                />
+                <CampSide
+                  streak={streak}
+                  studiedToday={studiedToday}
+                  freezes={freezes}
+                  topicsMastered={progress.topicsMastered}
+                  sessionsCompleted={progress.sessionsCompleted}
+                  totalXp={totalXp}
+                />
+              </div>
 
-          <CampTrails courses={courseCards} />
+              <CampTrails courses={courseCards} />
 
-          <CampTrophies
-            trophies={recentAchievements.flatMap((ua) =>
-              ua.achievements
-                ? [{
-                    id: ua.id,
-                    slug: ua.achievements.slug,
-                    name: ua.achievements.name,
-                    description: ua.achievements.description,
-                    earnedAt: ua.earned_at,
-                  }]
-                : [],
-            )}
-          />
+              <CampTrophies
+                trophies={recentAchievements.flatMap((ua) =>
+                  ua.achievements
+                    ? [{
+                        id: ua.id,
+                        slug: ua.achievements.slug,
+                        name: ua.achievements.name,
+                        description: ua.achievements.description,
+                        earnedAt: ua.earned_at,
+                      }]
+                    : [],
+                )}
+              />
+            </>
+          )}
         </div>
 
-        {runtime}
+        <CampRuntime
+          fire={fireLevel(streak)}
+          freezes={freezes}
+          lit={litLanterns(climb.mastered, climb.total)}
+          exam={quest.exam !== null}
+          questDone={quest.steps.length > 0 && !quest.next}
+        />
       </div>
     </>
   );

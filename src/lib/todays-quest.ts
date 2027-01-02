@@ -18,7 +18,7 @@ const MINUTES_PER_REVIEW_TOPIC = 3;
 const MINUTES_PER_TOPIC = 15;
 const MINUTES_PER_BOSS = 12;
 /** "Mastered" everywhere in the app. */
-const MASTERED_LEVEL = 2;
+export const MASTERED_LEVEL = 2;
 
 export interface CurriculumCourse {
   id: string;
@@ -100,7 +100,8 @@ export interface TodaysQuestInput {
   };
 }
 
-function daysUntil(today: string, day: string): number {
+/** Whole days from one study day (YYYY-MM-DD) to another. */
+export function daysUntil(today: string, day: string): number {
   return Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
 
