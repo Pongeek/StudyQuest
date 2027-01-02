@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { XP_REWARDS } from "@/lib/xp";
-import { Atkinson_Hyperlegible, Jersey_15 } from "next/font/google";
+import { pixelFontVars } from "@/components/pixel/fonts";
 import PixelHomeRuntime from "./PixelHomeRuntime";
 import "./pixel-home.css";
 
@@ -15,22 +15,6 @@ import "./pixel-home.css";
 //
 // The page deliberately has its own look (see pixel-home.css), so it does not
 // use the dashboard's Tailwind utilities or globals.css classes.
-
-// Headings and labels.
-const jersey = Jersey_15({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-jersey",
-  display: "swap",
-});
-
-// Body copy.
-const atkinson = Atkinson_Hyperlegible({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-atkinson",
-  display: "swap",
-});
 
 /** Inline custom properties, such as the reveal delay `--d`. */
 const vars = (v: Record<`--${string}`, string | number>) => v as CSSProperties;
@@ -101,7 +85,7 @@ const ALSO = [
 
 export default function PixelHome() {
   return (
-    <div id="pxh" className={`pxh ${jersey.variable} ${atkinson.variable}`}>
+    <div id="pxh" className={`pxh ${pixelFontVars}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>

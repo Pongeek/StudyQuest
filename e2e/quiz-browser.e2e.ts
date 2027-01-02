@@ -46,6 +46,14 @@ it("a student plays a whole quiz and sees the progress on the dashboard", async 
   await page.getByRole("listitem").filter({ hasText: /^Studied .*\(done\)$/ }).waitFor();
   const { current, needed } = xpProgressInCurrentLevel(await student.xp());
   await page.getByText(`${current.toLocaleString("en-US")} / ${needed.toLocaleString("en-US")}`).first().waitFor();
+
+  // The camp: the scene has started, its captions say what it shows, and the
+  // course card leads to the course.
+  await page.locator(".pxa-page[data-ready]").waitFor();
+  await page.getByText("1-day streak").waitFor();
+  await page.getByText(/^\d+ of \d+ topics? mastered$/).first().waitFor();
+  await page.getByRole("link", { name: /Automaton Citadel/ }).click();
+  await page.waitForURL(new RegExp(`/dashboard/courses/${student.courseId}$`));
   expect(errors).toEqual([]);
   await context.close();
 }, 120_000);

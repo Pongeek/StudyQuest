@@ -1,6 +1,14 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import AnimatedRPGBackground from "@/components/effects/AnimatedRPGBackground";
+
+/**
+ * Pages redrawn in the Pixel arcade style bring their own backdrop. The
+ * stylesheet already hides this layer there (`.app-classic-bg`); not mounting
+ * it also stops its animation loop and pointer tracking from running unseen.
+ */
+const PIXEL_PAGES = new Set(["/dashboard"]);
 
 /**
  * Dashboard atmosphere layer — variant 1.
@@ -15,5 +23,7 @@ import AnimatedRPGBackground from "@/components/effects/AnimatedRPGBackground";
  * on the public landing page.
  */
 export default function DashboardAnimations() {
+  const pathname = usePathname();
+  if (PIXEL_PAGES.has(pathname)) return null;
   return <AnimatedRPGBackground />;
 }
