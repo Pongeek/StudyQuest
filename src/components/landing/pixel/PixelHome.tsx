@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { XP_REWARDS } from "@/lib/xp";
-import { Atkinson_Hyperlegible, Jersey_15 } from "next/font/google";
+import { pixelFontVars } from "@/components/pixel/fonts";
 import PixelHomeRuntime from "./PixelHomeRuntime";
 import "./pixel-home.css";
 
@@ -15,22 +15,6 @@ import "./pixel-home.css";
 //
 // The page deliberately has its own look (see pixel-home.css), so it does not
 // use the dashboard's Tailwind utilities or globals.css classes.
-
-// Headings and labels.
-const jersey = Jersey_15({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-jersey",
-  display: "swap",
-});
-
-// Body copy.
-const atkinson = Atkinson_Hyperlegible({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-atkinson",
-  display: "swap",
-});
 
 /** Inline custom properties, such as the reveal delay `--d`. */
 const vars = (v: Record<`--${string}`, string | number>) => v as CSSProperties;
@@ -51,8 +35,8 @@ const SHOTS = [
     tab: "Dashboard",
     bar: "StudyQuest: dashboard",
     title: "Your day on one screen",
-    text: "Today's quest tells you what to study next and how long it takes. Your level, your streak and the days left to the exam sit right beside it.",
-    alt: "The StudyQuest dashboard. A card called Today's quest says 1 of 2 done, about 3 minutes left, with the final exam in 21 days and a Start review button. Below it, a student called Noa is level 7 with a 9-day streak.",
+    text: "Today's quest tells you what to study next and how long it takes. The camp above it is your progress: the fire is your streak, and the lanterns up the mountain are the topics you have mastered.",
+    alt: "The StudyQuest dashboard. A pixel-art camp under a mountain, labelled 9-day streak, 2 streak freezes, 4 of 7 topics mastered and Final exam in 21 days. A student called Noa is level 7. Below, a card called Today's quest says 1 of 2 done, about 3 minutes left.",
   },
   {
     key: "course",
@@ -101,7 +85,7 @@ const ALSO = [
 
 export default function PixelHome() {
   return (
-    <div id="pxh" className={`pxh ${jersey.variable} ${atkinson.variable}`}>
+    <div id="pxh" className={`pxh ${pixelFontVars}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>

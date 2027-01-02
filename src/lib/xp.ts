@@ -230,6 +230,12 @@ export const LEVEL_TIERS = [
   { min: 50, max: Number.POSITIVE_INFINITY, title: "Sage" },
 ] as const;
 
+/** Index into LEVEL_TIERS for a level (0 Novice ... 5 Sage). */
+export function levelTierIndex(level: number): number {
+  const index = LEVEL_TIERS.findIndex((t) => level >= t.min && level <= t.max);
+  return index < 0 ? 0 : index;
+}
+
 export function getLevelTitle(level: number): string {
   return LEVEL_TIERS.find((t) => level >= t.min && level <= t.max)?.title ?? "Adventurer";
 }

@@ -5,6 +5,8 @@ import DashboardNav from "@/components/dashboard/DashboardNav";
 import DashboardAnimations from "@/components/dashboard/DashboardAnimations";
 import TimezoneCookie from "@/components/dashboard/TimezoneCookie";
 import ScrollOfWisdom from "@/components/scroll/ScrollOfWisdom";
+import { pixelAppFontVars } from "@/components/pixel/fonts";
+import "@/components/pixel/pixel-app.css";
 
 export default async function DashboardLayout({
   children,
@@ -22,19 +24,18 @@ export default async function DashboardLayout({
     .single();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative">
-      {/* Pixel-grid floor + CRT scanlines + soft corner vignette. Same recipe
-          as the landing page so the authed app feels like one continuous
-          arcade screen. */}
-      <div className="fixed inset-0 pixel-grid opacity-70 pointer-events-none" />
-      <div className="fixed inset-0 pixel-scanlines opacity-60 pointer-events-none" />
-      {/* Ambient light pool — gives the page a top light source so panels
-          below can read as lit surfaces (see .widget-elev). */}
-      <div className="fixed inset-0 dash-ambient pointer-events-none" />
-      <div className="fixed inset-0 pixel-vignette pointer-events-none" />
-      {/* Aurora orbs — four slow-drifting gradient blobs; replaces the old
-          static corner blobs + canvas particle layer. */}
-      <DashboardAnimations />
+    <div className={`app-shell min-h-screen bg-slate-950 text-white relative ${pixelAppFontVars}`}>
+      {/* The older dark look: pixel-grid floor, CRT scanlines, a top light
+          pool, a corner vignette and the drifting colour blobs. A page redrawn
+          in the Pixel arcade style (`.pxa-page`) hides this layer and fills
+          the window itself; see components/pixel/pixel-app.css. */}
+      <div className="app-classic-bg">
+        <div className="fixed inset-0 pixel-grid opacity-70 pointer-events-none" />
+        <div className="fixed inset-0 pixel-scanlines opacity-60 pointer-events-none" />
+        <div className="fixed inset-0 dash-ambient pointer-events-none" />
+        <div className="fixed inset-0 pixel-vignette pointer-events-none" />
+        <DashboardAnimations />
+      </div>
       {/* Daily Scroll of Wisdom — client component, self-fetches, shows once per day */}
       <ScrollOfWisdom />
       <TimezoneCookie />

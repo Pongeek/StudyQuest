@@ -1,0 +1,307 @@
+/* Pixel arcade look for the signed-in app. Loaded by app/dashboard/layout.tsx.
+
+   Two roots carry the look: `.pxa-nav` (the top bar, on every signed-in page)
+   and `.pxa-page` (a page that has been redrawn in this style, so far only the
+   dashboard). Both also carry `.pxa`, which holds the colours and fonts.
+   Pages that are not redrawn yet keep the older dark look under the new bar.
+
+   Every rule is scoped under .pxa and unlayered, so it wins over Tailwind
+   utilities inside those roots: do not mix Tailwind classes into .pxa markup.
+   Sprites live in /public/home (shared with the homepage) and /public/app.
+   Keyframes carry a pxa- prefix. */
+
+.pxa{--deep:#0a1030;--ink:#fff6dc;--dim:#c5d2e2;--mute:#a3b0c8;--gold:#f8b24a;--sun:#ffdf83;--red:#e2685a;--teal:#86c4bd;--dark:#1d1630;--line:#74809a;--wood:#6a3d3e;--pap:#f7e3b8;--pap-ink:#2a1c30;
+ --px:var(--font-jersey),var(--font-rubik),"Courier New",monospace;--body:var(--font-atkinson),var(--font-rubik),system-ui,"Segoe UI",sans-serif;
+ --pad:clamp(16px,4vw,48px);--wrap:1180px;
+ --edge:0 -4px 0 var(--dark),0 4px 0 var(--dark),-4px 0 0 var(--dark),4px 0 0 var(--dark);
+ font:400 17px/1.5 var(--body);color:var(--ink)}
+.pxa img,.pxa canvas{display:block;image-rendering:pixelated;max-width:100%}
+.pxa a{color:inherit;text-decoration:none}
+.pxa h1,.pxa h2,.pxa h3{font-family:var(--px);font-weight:400;line-height:1;text-wrap:balance}
+.pxa h1{font-size:clamp(38px,4vw,54px)}
+.pxa h2{font-size:clamp(30px,3vw,40px)}
+.pxa h3{font-size:26px}
+.pxa p{text-wrap:pretty}
+.pxa [hidden]{display:none!important}
+.pxa :focus-visible{outline:4px solid var(--sun);outline-offset:4px}
+.pxa .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pxa .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
+/* Hebrew titles use Rubik, which is wider and taller than the pixel font at the same size */
+.pxa [dir=rtl]{font-family:var(--font-rubik),var(--body)}
+
+/* ---- the shell: a redrawn page fills the window and brings its own night sky ---- */
+.app-shell:has(.pxa-page){background:#0e1638}
+.app-shell:has(.pxa-page) .app-classic-bg{display:none}
+.app-shell main:has(>.pxa-page){max-width:none;padding:0}
+.pxa-page{min-height:70vh;overflow-x:clip}
+
+/* ---- top bar ---- */
+.pxa-nav{position:sticky;top:0;z-index:50;background:var(--deep);box-shadow:0 4px 0 #27507f}
+.pxa-nav .bar{display:flex;align-items:center;gap:22px;padding:0 var(--pad);height:64px}
+.pxa-nav .logo{display:flex;align-items:center;gap:8px;font:400 30px/1 var(--px);min-height:44px}
+.pxa-nav .links{display:flex;gap:6px;margin-right:auto;margin-left:10px}
+.pxa-nav .links a{font:400 24px/1 var(--px);min-height:44px;padding:0 12px;display:inline-flex;align-items:center;white-space:nowrap;color:var(--dim)}
+.pxa-nav .links a:hover{color:var(--sun)}
+.pxa-nav .links a[aria-current]{color:var(--sun);box-shadow:inset 0 -4px 0 var(--sun)}
+.pxa-nav .stats{display:flex;align-items:center;gap:14px;flex:none}
+.pxa .chip{display:inline-flex;flex:none;align-items:center;gap:8px;min-height:40px;padding:0 12px;font:400 24px/1 var(--px);background:var(--dark);box-shadow:var(--edge),inset 0 0 0 2px var(--line);white-space:nowrap}
+.pxa .chip img{margin-left:-6px}
+.pxa .chip-xp{color:var(--sun)}
+.pxa .chip-fire{color:#ffb27d}
+.pxa .chip-fire.is-cold{color:var(--mute)}
+/* a 14x16 pixel flame built from box-shadows, so it needs no image */
+.pxa .ico-fire{width:14px;height:18px;position:relative;flex:none}
+.pxa .ico-fire::before{content:"";position:absolute;left:1px;top:0;width:2px;height:2px;color:#ff9d5c;background:currentColor;box-shadow:2px 2px,0 2px,4px 4px,2px 4px,0 4px,-2px 4px,6px 6px,4px 6px,2px 6px #ffdf83,0 6px,-2px 6px,6px 8px,4px 8px #ffdf83,2px 8px #ffdf83,0 8px #ffdf83,-2px 8px,6px 10px,4px 10px #ffdf83,2px 10px #fff6dc,0 10px #ffdf83,-2px 10px,4px 12px,2px 12px #ffdf83,0 12px,8px 8px,8px 10px,4px 14px,2px 14px,0 14px;transform:translateX(3px)}
+.pxa .is-cold .ico-fire::before{filter:grayscale(1) brightness(.8)}
+.pxa-nav .tool{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:0;color:var(--dim);background:var(--dark);box-shadow:var(--edge),inset 0 0 0 2px var(--line);cursor:pointer}
+.pxa-nav .tool:hover{color:var(--sun);background:var(--dark);box-shadow:var(--edge),inset 0 0 0 2px var(--sun)}
+.pxa-nav .tool[aria-pressed=true]{color:var(--ink)}
+.pxa-nav .who{display:grid;place-items:center;min-width:40px;min-height:40px;max-width:120px;overflow:hidden;white-space:nowrap;font-size:15px;flex:none}
+.pxa-nav .menu-btn{display:none}
+.pxa-nav .menu{display:none}
+@media(max-width:767px){
+ .pxa-nav .bar{gap:10px;height:56px}
+ .pxa-nav .logo span,.pxa-nav .links,.pxa-nav .stats .chip-xp{display:none}
+ .pxa-nav .logo{margin-right:auto}
+ .pxa-nav .stats{gap:10px}
+ .pxa-nav .chip{font-size:22px;padding:0 8px;min-height:36px}
+ .pxa-nav .chip .long,.pxa-nav .stats .chip img{display:none}
+ .pxa-nav .who{max-width:72px}
+ .pxa-nav .tool{width:36px;height:36px}
+ .pxa-nav .menu-btn{display:grid}
+ .pxa-nav .menu{display:grid;gap:4px;padding:10px var(--pad) 16px;background:var(--deep);box-shadow:inset 0 4px 0 #27507f}
+ .pxa-nav .menu a{display:flex;align-items:center;min-height:48px;padding:0 12px;font:400 26px/1 var(--px);color:var(--dim)}
+ .pxa-nav .menu a[aria-current]{color:var(--sun);box-shadow:inset 4px 0 0 var(--sun)}
+ .pxa-nav .menu .chip{justify-self:start;margin:8px 4px 0 8px}
+}
+@media(min-width:961px){.pxa-nav .chip .short{display:none}}
+@media(min-width:768px) and (max-width:960px){.pxa-nav .chip .long,.pxa-nav .stats .chip img{display:none}.pxa-nav .bar{gap:14px}.pxa-nav .stats{gap:10px}}
+@media(max-width:380px){
+ .pxa-nav .bar{gap:8px;padding-inline:10px}
+ .pxa-nav .stats{gap:8px}
+ .pxa-nav .chip{padding:0 6px}
+}
+
+/* ---- buttons ---- */
+.pxa .btn{font:400 28px/1 var(--px);color:var(--dark);background:var(--gold);min-height:52px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:0;cursor:pointer;white-space:nowrap;box-shadow:var(--edge),inset 0 4px 0 var(--sun),inset 0 -6px 0 #d9782f}
+.pxa .btn:hover{background:#ffc566}
+.pxa .btn:active{transform:translateY(4px);box-shadow:var(--edge),inset 0 4px 0 #d9782f}
+.pxa .btn:focus-visible{outline-offset:8px}
+
+/* ---- surfaces ---- */
+.pxa .board{background:var(--dark);box-shadow:0 0 0 4px var(--line),0 0 0 8px var(--dark);padding:20px 22px}
+.pxa .paper{background:var(--pap);color:var(--pap-ink);box-shadow:inset 0 0 0 4px #fff3d6,0 0 0 4px var(--wood),0 0 0 8px var(--dark);padding:20px 22px}
+.pxa .label{font:400 22px/1 var(--px);color:var(--teal);letter-spacing:.02em}
+.pxa .dim{color:var(--dim)}
+.pxa .track{height:20px;background:#0b0a16;padding:4px;box-shadow:0 0 0 2px #4a4468}
+.pxa .track i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#d9782f 8px 10px)}
+.pxa .track.teal i{background:repeating-linear-gradient(90deg,var(--teal) 0 8px,#4f9ba8 8px 10px)}
+.pxa .tag{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 8px;font:400 20px/1 var(--px);background:#2b2444;color:var(--dim);box-shadow:inset 0 0 0 2px #4a4468;white-space:nowrap}
+.pxa .tag.gold{color:var(--sun);box-shadow:inset 0 0 0 2px #a9772e}
+.pxa .tag.red{color:#ffb4a4;box-shadow:inset 0 0 0 2px #a8463d}
+.pxa .tag.teal{color:var(--teal);box-shadow:inset 0 0 0 2px #4f9ba8}
+.pxa .tag.green{color:#b9e8a6;box-shadow:inset 0 0 0 2px #5a9a4c}
+/* a four-pixel tick, for "done" without an icon font */
+.pxa .tick{position:relative;width:12px;height:10px;flex:none}
+.pxa .tick::after{content:"";position:absolute;left:0;top:4px;width:2px;height:2px;background:currentColor;box-shadow:2px 2px,4px 4px,6px 2px,8px 0,10px -2px}
+
+/* ================= the dashboard ("Camp") ================= */
+
+/* ---- camp banner: the scene is the student's numbers, drawn ---- */
+.pxa .camp{position:relative;background:var(--deep)}
+.pxa .camp-scene{height:224px;overflow:hidden;background:#0c1233;box-shadow:0 4px 0 var(--dark)}
+.pxa .camp-scene canvas{max-width:none}
+@media(min-width:700px){.pxa .camp-scene{height:320px}}
+
+.pxa .me{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:center}
+.pxa .me h1{font-size:40px;overflow-wrap:anywhere}
+/* Hebrew names and titles: the pixel font has no Hebrew letters, so these fall to Rubik, which needs weight and size to sit beside it. They stay on the page's left edge. */
+.pxa :is(h1,h2,h3,.trail-sub)[dir=rtl]{text-align:left;font-weight:700}
+.pxa .trail h3[dir=rtl]{font-size:22px;line-height:1.2}
+.pxa .me h1[dir=rtl]{font-size:32px;line-height:1.15}
+.pxa .me-text{display:grid;gap:14px}
+.pxa .me-rank{font:400 24px/1 var(--px);color:var(--teal);margin-top:6px}
+.pxa .me-xp{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;font:400 24px/1 var(--px);color:var(--sun);margin-top:10px}
+.pxa .me-next{font:400 16px/1.3 var(--body);color:var(--dim)}
+
+.pxa .cap{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;font:400 22px/1 var(--px);color:var(--ink);background:var(--dark);box-shadow:0 0 0 2px var(--line);white-space:nowrap}
+.pxa .cap::before{content:"";width:8px;height:8px;flex:none;background:var(--line)}
+.pxa .cap-fire::before{background:#ff9d5c}
+.pxa .cap-wood::before{background:#c98a5a}
+.pxa .cap-exam::before{background:var(--red)}
+.pxa .cap-climb::before{background:var(--sun)}
+.pxa a.cap:hover{box-shadow:0 0 0 2px var(--sun)}
+
+/* narrower than 1100px: chips and the crest row sit under the scene, nothing covers the art */
+.pxa .camp-caps{display:flex;flex-wrap:wrap;gap:12px;padding:18px var(--pad) 0;max-width:var(--wrap);margin-inline:auto}
+.pxa .camp-over{padding-top:26px}
+
+/* 1100px and wider: the crest panel and the captions sit on the scene.
+   The runtime places each caption beside the thing it names and sets
+   data-anchor; until then a caption stays hidden so it never flashes at 0,0.
+   runtime.ts checks the same media query. */
+@media(min-width:1100px){
+ .pxa .camp-scene{--camp-wide:1}
+ .pxa .camp-caps{position:absolute;inset:0;display:block;padding:0;max-width:none;pointer-events:none}
+ .pxa .cap{position:absolute;min-height:28px;padding:0 8px;pointer-events:auto}
+ .pxa .cap:not([data-anchor]){visibility:hidden}
+ .pxa .cap[data-anchor=above]{transform:translate(-50%,-100%)}
+ .pxa .cap[data-anchor=right]{transform:translate(0,-50%)}
+ .pxa .cap[data-anchor=left]{transform:translate(-100%,-50%)}
+ .pxa .camp-over{position:absolute;inset:0;padding-top:0;display:flex;align-items:center;pointer-events:none}
+ .pxa .me{width:404px;pointer-events:auto}
+}
+
+/* ---- page ---- */
+.pxa .dash{display:grid;gap:48px;padding-top:36px;padding-bottom:64px}
+.pxa .dash-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:32px;align-items:start}
+.pxa .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
+.pxa .sec-head p{font:400 22px/1 var(--px)}
+.pxa .sec-link{display:inline-flex;align-items:center;min-height:44px;font:400 24px/1 var(--px);color:var(--sun);text-decoration:underline;text-underline-offset:6px}
+.pxa .sec-link:hover{color:var(--ink)}
+
+/* ---- today's quest ---- */
+.pxa .quest{padding:24px 26px 18px}
+.pxa .quest-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 16px}
+.pxa .quest h2{color:var(--pap-ink)}
+.pxa .quest-sum{font:400 24px/1.1 var(--px);color:#8a4b2b;margin-top:8px}
+.pxa .quest-notes{display:grid;gap:8px;margin-top:14px}
+.pxa .quest-note{display:flex;align-items:center;gap:10px;font-size:17px;line-height:1.35;color:#4a3550}
+.pxa a.quest-note:hover{color:var(--pap-ink);text-decoration:underline;text-underline-offset:4px}
+.pxa .quest-note .ico-fire{margin-right:2px}
+.pxa .pin{flex:none;width:14px;height:16px;background:linear-gradient(var(--pap-ink) 0 0) 0 0/2px 16px no-repeat,linear-gradient(#c9483b 0 0) 2px 2px/10px 6px no-repeat,linear-gradient(#c9483b 0 0) 2px 2px/12px 4px no-repeat}
+.pxa .quest-text{margin-top:14px;font-size:17px;color:#4a3550;max-width:52ch}
+.pxa .stamp{flex:none;font:400 24px/1 var(--px);text-transform:uppercase;letter-spacing:.04em;color:#a2392c;padding:8px 10px;box-shadow:inset 0 0 0 4px #a2392c,inset 0 0 0 6px var(--pap),inset 0 0 0 8px #a2392c;animation:pxa-stamp .36s steps(3) both}
+@keyframes pxa-stamp{from{opacity:0;transform:scale(1.5)}to{opacity:1;transform:none}}
+
+.pxa .steps{margin-top:18px;border-bottom:2px dashed #cfae7c}
+.pxa .step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:60px;padding:10px 12px;border-top:2px dashed #cfae7c}
+.pxa .step:hover{background:#fff3d6}
+.pxa .step.is-next{background:#fff3d6;box-shadow:inset 4px 0 0 #d9782f}
+.pxa .box{position:relative;width:28px;height:28px;background:#fff3d6;box-shadow:inset 0 0 0 4px var(--pap-ink)}
+.pxa .is-done .box{background:#3f7a45}
+.pxa .is-done .box::after{content:"";position:absolute;left:7px;top:13px;width:4px;height:4px;background:#fff3d6;box-shadow:4px 4px #fff3d6,8px 0 #fff3d6,12px -4px #fff3d6}
+.pxa .step-text{display:grid;gap:2px;min-width:0}
+.pxa .step-text b{font:400 26px/1 var(--px)}
+.pxa .step-subject{font-size:17px;line-height:1.3;color:#4a3550;overflow-wrap:anywhere}
+.pxa .step-detail{font-size:15px;line-height:1.3;color:#6b5a63;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxa .is-done .step-text b,.pxa .is-done .step-subject{color:#6b5a63}
+.pxa .step-min{font:400 22px/1 var(--px);color:#8a4b2b;white-space:nowrap}
+
+.pxa .quest-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:22px}
+.pxa .quest-today{font-size:16px;line-height:1.4;color:#4a3550}
+.pxa .quest-today b{font:400 24px/1 var(--px);color:#9a4314}
+
+.pxa .more{margin-top:18px;border-top:4px solid #e3c892}
+.pxa .more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;list-style:none;font:400 24px/1 var(--px);color:#6b3a22}
+.pxa .more summary::-webkit-details-marker{display:none}
+.pxa .more summary:hover{color:var(--pap-ink)}
+.pxa .more summary i{width:12px;height:12px;background:linear-gradient(currentColor 0 0) 0 0/12px 4px no-repeat,linear-gradient(currentColor 0 0) 2px 4px/8px 4px no-repeat,linear-gradient(currentColor 0 0) 4px 8px/4px 4px no-repeat}
+.pxa .more[open] summary i{transform:scaleY(-1)}
+.pxa .more ul{padding:0 0 6px}
+.pxa .more li a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:6px 12px;border-top:2px dashed #cfae7c}
+.pxa .more li a:hover{background:#fff3d6}
+.pxa .more-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;font-size:17px;color:#4a3550}
+.pxa .more-text b{font:400 24px/1 var(--px);color:var(--pap-ink)}
+.pxa .go{flex:none;font:400 24px/1 var(--px);color:#8a4b2b}
+.pxa .quest :focus-visible{outline-color:#9a4314}
+
+/* ---- streak and stats ---- */
+.pxa .side{display:grid;gap:28px}
+.pxa .streak{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.pxa .streak canvas{width:104px;height:120px;max-width:none}
+.pxa .streak-days{font:400 30px/1 var(--px);margin:6px 0 10px}
+.pxa .streak-days b{font-weight:400;font-size:60px;color:#ffb27d}
+.pxa .streak.is-cold .streak-days b{color:var(--mute)}
+.pxa .streak-wood{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:16px;line-height:1.3}
+.pxa .logs{display:inline-flex;gap:4px}
+.pxa .logs img{width:42px;height:18px}
+.pxa .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pxa .tile{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 14px 12px;min-height:104px}
+.pxa .tile .label{font-size:20px;line-height:1.05}
+.pxa .tile b{font:400 44px/1 var(--px);color:var(--sun)}
+
+/* ---- your trails ---- */
+.pxa .trail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.pxa .trail{display:flex;flex-direction:column;gap:14px}
+.pxa .trail .trail-open{margin-top:auto}
+.pxa a.trail.board:hover{box-shadow:0 0 0 4px var(--sun),0 0 0 8px var(--dark)}
+.pxa .trail-head{display:grid;gap:10px;align-content:start}
+.pxa .trail h3{line-height:1.05;overflow-wrap:anywhere}
+.pxa .trail-sub{font-size:15px;line-height:1.3;color:var(--mute);margin-top:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxa .trail-tags{display:flex;flex-wrap:wrap;gap:8px;min-height:26px}
+.pxa .trail-strip{height:68px;overflow:hidden;background:#3d6a4f;box-shadow:0 0 0 4px #0e0b1a}
+.pxa .trail-strip.is-blank{background:repeating-linear-gradient(135deg,#2b3a52 0 8px,#263349 8px 16px)}
+.pxa .trail-strip canvas{max-width:none}
+.pxa .trail-prog{display:grid;gap:8px;font:400 24px/1 var(--px)}
+.pxa .trail-next{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.pxa .trail-open{font:400 24px/1 var(--px);color:var(--sun)}
+.pxa .trail-open::after{content:" >"}
+.pxa .trail-new{display:grid;justify-items:center;align-content:center;text-align:center;gap:12px;padding:24px;min-height:220px;border:4px dashed var(--line);margin:-4px}
+.pxa .trail-new:hover{border-color:var(--sun)}
+.pxa .trail-new p{font-size:17px;max-width:24ch}
+.pxa .plus{width:36px;height:36px;background:linear-gradient(var(--sun) 0 0) 50% 50%/36px 12px no-repeat,linear-gradient(var(--sun) 0 0) 50% 50%/12px 36px no-repeat}
+
+/* ---- trophies ---- */
+.pxa .trophy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.pxa .trophy{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.pxa .trophy-ico{display:grid;place-items:center;width:72px;height:72px;background:#2b2444;box-shadow:inset 0 0 0 4px #a9772e,inset 0 0 0 6px #1d1630}
+.pxa .trophy-ico img{width:48px;height:48px}
+.pxa .trophy h3{color:var(--sun)}
+.pxa .trophy p{font-size:16px;line-height:1.35;margin:6px 0 10px}
+.pxa .trophy-none{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;max-width:560px}
+.pxa .trophy-none .trophy-ico{box-shadow:inset 0 0 0 4px #4a4468,inset 0 0 0 6px #1d1630}
+.pxa .trophy-none .trophy-ico img{opacity:.45}
+
+/* ---- first visit: no courses yet ---- */
+.pxa .first{display:grid;gap:22px;max-width:860px;margin-inline:auto;padding:28px 30px 26px}
+.pxa .first h2{color:var(--pap-ink)}
+.pxa .first-lead{margin-top:10px;font-size:18px;color:#4a3550;max-width:56ch}
+.pxa .first-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:2px dashed #cfae7c}
+.pxa .first-steps li{display:grid;gap:6px;align-content:start;padding:16px 16px 18px}
+.pxa .first-steps li+li{border-left:2px dashed #cfae7c}
+.pxa .first-steps span{font:400 22px/1 var(--px);color:#8a4b2b}
+.pxa .first-steps b{font:400 28px/1 var(--px)}
+.pxa .first-steps p{font-size:16px;line-height:1.4;color:#4a3550}
+.pxa .first-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.pxa .first-foot p{font-size:16px;line-height:1.4;color:#4a3550;max-width:44ch}
+
+@media(min-width:700px) and (max-width:1099px){
+ .pxa .me-text{grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center}
+}
+@media(min-width:701px) and (max-width:1040px){
+ .pxa .trophy{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;align-content:start;gap:14px;padding-block:24px}
+}
+@media(min-width:701px) and (max-width:900px){
+ .pxa .tiles{grid-template-columns:minmax(0,1fr)}
+ .pxa .tile{flex-direction:row;align-items:center;min-height:0;padding:8px 16px}
+ .pxa .tile b{font-size:36px}
+}
+@media(max-width:1040px){
+ .pxa .trail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pxa .trail-new{grid-column:1/-1;min-height:0;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px}
+ .pxa .trail-new .plus{grid-row:span 2;align-self:center}
+ .pxa .trail-new p{max-width:none}
+}
+@media(max-width:900px){
+ .pxa .dash-main{grid-template-columns:minmax(0,1fr)}
+ .pxa .side{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch}
+}
+@media(max-width:700px){
+ .pxa .dash{gap:40px;padding-top:28px}
+ .pxa .side,.pxa .trail-grid,.pxa .trophy-grid{grid-template-columns:minmax(0,1fr)}
+ .pxa .quest{padding:20px 16px 14px}
+ .pxa .camp-caps{gap:10px}
+ .pxa .cap{font-size:20px;padding:0 8px}
+ .pxa .me h1{font-size:36px}
+ .pxa .quest-go{width:100%}
+ .pxa .step{gap:12px;padding-inline:8px}
+ .pxa .first{padding:22px 16px 20px}
+ .pxa .first-steps{grid-template-columns:minmax(0,1fr)}
+ .pxa .first-steps li+li{border-left:0;border-top:2px dashed #cfae7c}
+ .pxa .first-foot .btn{width:100%}
+}
+/* Reduced motion is gentle, not frozen (Max's choice): fades stay, travel goes. Keep this block last. */
+@media(prefers-reduced-motion:reduce){
+ @keyframes pxa-stamp{from{opacity:0}to{opacity:1}}
+}
