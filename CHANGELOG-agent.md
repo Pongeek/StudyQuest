@@ -17,6 +17,18 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 ---
 
+## Pixel arcade homepage (Jan 2027)
+
+- **New public homepage.** After six prototype rounds Max picked the Pixel arcade look and asked for it as the real "/" page. `src/app/page.tsx` now renders `components/landing/pixel/PixelHome.tsx`; signed-in users are still redirected to `/dashboard`.
+- **Sections:** hero scene (canvas, real-time clock on the library tower), "A lecture goes in. A quest comes out." (three stages ending in a practice question), world map with nine stops, real screenshots of the app in four tabs, a three-question demo boss fight, spaced review camps, ranks slider, sign up.
+- **Own look, scoped.** `pixel-home.css` is the prototype's stylesheet with every rule under `.pxh`; fonts come from `next/font`. Nothing leaks: `/sign-in` renders byte-identical with the stylesheet loaded.
+- **Runtime without React.** `runtime/` is typed TypeScript that works on the server-rendered markup; one `Scope` per mount registers every listener, timer, frame and observer so teardown stops everything and a remount (StrictMode, client navigation) is clean.
+- **Honest numbers.** Demo rewards are computed with `calculateBossFightXp`, `calculateLevel` and `LEVEL_TIERS`. The demo leaves out streak and combo bonuses, so the app pays at least what the page shows (a real flawless three-answer fight would add a 5% combo bonus).
+- **No "Keep your XP" yet.** The prototype promised to carry demo XP into a new account. That needs a sign-up feature the app does not have, so the page says the XP stays on the page.
+- **Reduced motion keeps the gentle animations.** The first version froze the whole page under `prefers-reduced-motion`. Max's Windows PC has animation effects off, so the preview looked dead to him, and he chose to keep gentle motion for everyone. Now only parallax, travel, shakes, flashes and smooth scrolling are dropped; scenes keep looping, counters count, and the lecture-to-quest sequence plays as fades.
+- **Old landing kept, unused** (`Landing*.tsx`, `SmoothScroll`, `scrub.ts`, `useBossFightDemo.ts`) so a rollback is a one-line change in `page.tsx`. Delete once the new page has been live for a while.
+- **Found while taking screenshots, not fixed here:** `DEV_UNLOCK_ALL` and `DEV_FORCE_BOSS_UNLOCK` are `true` in `dashboard/courses/[id]/page.tsx` and `api/boss-fight/route.ts`, so nothing is locked in the live app; the boss tile on the course page is cramped at 390px wide.
+
 ## One shared question engine (Jan 2027)
 
 - Quiz, boss, review and exam were four copies of the same engine (about 5,000 lines). They now share `lib/quiz-session.ts` and `components/quiz/engine/`, and each mode file holds only what is special to it. `e2e/engines.e2e.ts` was written against the old code first, then run on the new code.
