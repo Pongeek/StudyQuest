@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, Star, Zap, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MASTERY_LABELS, MASTERY_COLORS, MASTERY_BG } from "@/lib/xp";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import StartQuizButton from "@/components/quiz/StartQuizButton";
 import TopicPDFViewer from "@/components/course/TopicPDFViewerClient";
 import TopicMasteryPanel from "@/components/course/TopicMasteryPanel";
@@ -110,7 +110,7 @@ export default async function TopicPage({
         href={`/dashboard/courses/${courseId}`}
         className="inline-flex items-center gap-2 text-slate-500 hover:text-white text-sm transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Course
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Course
       </Link>
 
       {/* Topic header */}
@@ -140,9 +140,9 @@ export default async function TopicPage({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-slate-600 truncate font-medium">{topic.episodes.title}</span>
+                <span dir={contentDir(topic.episodes.title)} className="text-xs text-slate-600 truncate font-medium">{topic.episodes.title}</span>
               </div>
-              <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">{topic.title}</h1>
+              <h1 dir={contentDir(topic.title)} className="text-lg sm:text-xl font-extrabold text-white tracking-tight">{topic.title}</h1>
             </div>
             <Badge
               className={cn(
@@ -155,7 +155,7 @@ export default async function TopicPage({
             </Badge>
           </div>
 
-          <p className="text-slate-400 leading-relaxed mb-6 text-sm">{topic.summary}</p>
+          <p dir={contentDir(topic.summary)} className="text-slate-400 leading-relaxed mb-6 text-sm">{topic.summary}</p>
 
           {keyConcepts.length > 0 && (
             <div>
@@ -164,6 +164,7 @@ export default async function TopicPage({
                 {keyConcepts.map((concept: string) => (
                   <span
                     key={concept}
+                    dir={contentDir(concept)}
                     className="bg-indigo-500/10 border border-indigo-500/15 text-indigo-300 text-xs px-3 py-1.5 rounded-full font-medium hover:bg-indigo-500/15 transition-colors"
                   >
                     {concept}

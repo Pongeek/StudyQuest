@@ -23,7 +23,7 @@ interface MarkdownInlineProps {
  */
 export default function MarkdownInline({ children, className }: MarkdownInlineProps) {
   return (
-    <span className={cn("inline leading-relaxed", className)}>
+    <span className={cn("markdown-inline inline leading-relaxed", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[

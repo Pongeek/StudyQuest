@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Trophy, Zap, ArrowRight, CheckCircle, XCircle, RotateCcw, Sparkles, Loader2, AlertTriangle, Dice5 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import Confetti from "@/components/effects/Confetti";
 import AnimatedCounter from "@/components/effects/AnimatedCounter";
 import MarkdownContent from "./MarkdownContent";
@@ -162,7 +162,7 @@ export default function SessionDebrief({
           >
             {isPerfect ? "Perfect score on " :
              isPassing ? "Great work on " : "Keep practicing — "}
-            <strong className="text-white">{topicTitle}</strong>
+            <strong dir={contentDir(topicTitle)} className="text-white">{topicTitle}</strong>
           </motion.p>
 
           <motion.div
@@ -277,7 +277,7 @@ export default function SessionDebrief({
               </p>
               <ul className="space-y-1.5">
                 {debrief.strengths.map((s, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                  <li key={i} dir={contentDir(s)} className="flex items-start gap-2 text-sm text-slate-300">
                     <CheckCircle className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
                     {s}
                   </li>
@@ -293,7 +293,7 @@ export default function SessionDebrief({
               </p>
               <ul className="space-y-1.5">
                 {debrief.gaps.map((g, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                  <li key={i} dir={contentDir(g)} className="flex items-start gap-2 text-sm text-slate-300">
                     <XCircle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
                     {g}
                   </li>
@@ -305,8 +305,8 @@ export default function SessionDebrief({
           {debrief.next_topic && (
             <div className="bg-indigo-500/10 border border-indigo-500/15 rounded-xl p-4">
               <p className="text-xs text-slate-500 mb-1 font-bold uppercase tracking-wider">Recommended next</p>
-              <p className="text-sm font-bold text-indigo-300">{debrief.next_topic}</p>
-              <p className="text-xs text-slate-400 mt-1">{debrief.reason}</p>
+              <p dir={contentDir(debrief.next_topic)} className="text-sm font-bold text-indigo-300">{debrief.next_topic}</p>
+              <p dir={contentDir(debrief.reason)} className="text-xs text-slate-400 mt-1">{debrief.reason}</p>
             </div>
           )}
         </motion.div>

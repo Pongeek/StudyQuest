@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 
 interface ProcessingEpisode {
   id: string;
@@ -107,7 +107,7 @@ function ProcessingRow({
   return (
     <li className="flex items-center gap-3 bg-slate-800/40 px-3 py-2.5">
       <Loader2 className="w-4 h-4 text-amber-400 animate-spin flex-shrink-0" aria-hidden />
-      <span className="text-sm text-slate-200 truncate flex-1">{title}</span>
+      <span dir={contentDir(title)} className="text-sm text-slate-200 truncate flex-1">{title}</span>
       <span
         className={cn(
           "font-semibold text-xs tracking-wider text-amber-300/80 tabular-nums flex-shrink-0",

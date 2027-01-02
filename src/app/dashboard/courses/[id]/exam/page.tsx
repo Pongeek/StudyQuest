@@ -108,7 +108,7 @@ export default async function ExamPrepPage({
           href={`/dashboard/courses/${courseId}`}
           className="inline-flex items-center gap-2 text-slate-500 hover:text-white mb-6 text-sm transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Course
+          <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Course
         </Link>
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 bg-white/[0.04] border border-white/[0.07] rounded-lg flex items-center justify-center">

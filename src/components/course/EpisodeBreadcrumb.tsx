@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 
 interface EpisodeSummary {
   id: string;
@@ -101,7 +101,7 @@ export default function EpisodeBreadcrumb({
           >
             CH {String(idx + 1).padStart(2, "0")}
           </span>
-          <span className="text-sm font-bold text-slate-200 truncate flex-1">
+          <span dir={contentDir(active.title)} className="text-sm font-bold text-slate-200 truncate flex-1">
             {active.title}
           </span>
           <span className="text-xs text-slate-500 tabular-nums hidden sm:inline">

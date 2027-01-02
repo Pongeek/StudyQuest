@@ -293,8 +293,10 @@ export default function RuneDeckPanel({
           className="mb-4 flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/15 font-semibold text-xs tracking-wider text-purple-200 transition-colors"
         >
           <Swords className="w-3.5 h-3.5" />
-          DRILL THIS DECK
-          {dueCount > 0 && <span className="text-purple-300/80">· {dueCount} DUE</span>}
+          <span>
+            DRILL THIS DECK
+            {dueCount > 0 && <span className="text-purple-300/80"> · {dueCount} DUE</span>}
+          </span>
         </Link>
       )}
 

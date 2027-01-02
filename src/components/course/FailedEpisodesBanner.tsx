@@ -1,5 +1,6 @@
 import { AlertTriangle, FileWarning } from "lucide-react";
 import DeleteEpisodeButton from "@/components/course/DeleteEpisodeButton";
+import { contentDir } from "@/lib/utils";
 
 interface FailedEpisode {
   id: string;
@@ -81,7 +82,7 @@ export default function FailedEpisodesBanner({
                 aria-hidden
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-slate-200 truncate">
+                <p dir={contentDir(ep.title)} className="text-sm font-bold text-slate-200 truncate">
                   {ep.title}
                 </p>
                 <p className="text-xs text-slate-400 leading-relaxed mt-1">

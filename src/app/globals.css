@@ -119,6 +119,31 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Right-to-left pages. The interface is in English, so on a Hebrew course each
+   line must find its own direction, or "158 days ago" is drawn "days ago 158".
+   `plaintext` does that from the first letter. Hebrew course text can start with
+   a Latin term ("DFA הוא…"), so it carries its own `dir` (see `contentDir`). */
+@layer base {
+  [dir="rtl"]:not([dir="rtl"] [dir="rtl"]) {
+    text-align: right;
+  }
+  [dir="rtl"] pre[dir="ltr"] {
+    text-align: left;
+  }
+  [dir="rtl"]
+    :where(h1, h2, h3, h4, h5, h6, p, span, strong, em, div, a, button, label, summary, li, dt, dd):not(
+      [dir],
+      .markdown-quiz,
+      .markdown-quiz *,
+      .markdown-inline,
+      .markdown-inline *,
+      .cheat-sheet-content *,
+      .katex *
+    ) {
+    unicode-bidi: plaintext;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

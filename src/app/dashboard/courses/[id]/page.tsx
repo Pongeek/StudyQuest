@@ -6,7 +6,7 @@ import type { Tables } from "@/lib/supabase/database.types";
 import { effectiveStatus, INTERRUPTED_MESSAGE } from "@/lib/processing-status";
 import { ArrowLeft, Loader2, BookOpen, FileText, Target, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import { countDueRunes } from "@/lib/runes-queue";
 import CourseProcessingPoller from "@/components/course/CourseProcessingPoller";
 import CourseMap from "@/components/course/CourseMap";
@@ -299,11 +299,11 @@ export default async function CoursePage({
                     <span aria-hidden="true" className="opacity-50">&#9670;</span>
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
+                <h1 dir={contentDir(course.theme_name || course.title)} className="text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
                   {course.theme_name || course.title}
                 </h1>
                 {course.theme_name && (
-                  <p className="text-slate-500 mt-1.5 text-sm truncate">{course.title}</p>
+                  <p dir={contentDir(course.title)} className="text-slate-500 mt-1.5 text-sm truncate">{course.title}</p>
                 )}
               </div>
 
@@ -454,7 +454,7 @@ export default async function CoursePage({
       {/* Add Episode — per-episode upload flow. Lets the user grow the
           course incrementally instead of trying to upload the whole
           textbook at once (which the AI struggles with at 300+ pages). */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 max-sm:has-[form]:flex-col max-sm:has-[form]:items-stretch">
         <div className="min-w-0">
           <h2 className="text-base sm:text-lg font-bold text-white">Episodes</h2>
           <p className="text-xs text-slate-500 mt-0.5">

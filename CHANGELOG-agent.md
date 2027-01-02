@@ -29,6 +29,12 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 - **Old landing kept, unused** (`Landing*.tsx`, `SmoothScroll`, `scrub.ts`, `useBossFightDemo.ts`) so a rollback is a one-line change in `page.tsx`. Delete once the new page has been live for a while.
 - **Found while taking screenshots, not fixed here:** `DEV_UNLOCK_ALL` and `DEV_FORCE_BOSS_UNLOCK` are `true` in `dashboard/courses/[id]/page.tsx` and `api/boss-fight/route.ts`, so nothing is locked in the live app; the boss tile on the course page is cramped at 390px wide.
 
+## English text on Hebrew pages (Jan 2027)
+
+- English lines on right-to-left pages were drawn out of order ("days ago 158", "DUE 10", a full stop at the start of a sentence). One base rule in `globals.css` now lets each interface line find its own direction; course text carries `dir={contentDir(text)}`.
+- Answer feedback that opens in English ("The correct answer was:") keeps that opening in one piece (`isolateEnglishLeadIn`, display only).
+- Back arrows point the right way on Hebrew pages, and the Add Episode form uses the full width on phones.
+
 ---
 
 ## Daily session and phone fixes (Jan 2027)

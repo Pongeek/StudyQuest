@@ -8,7 +8,7 @@ import {
   RotateCcw, Target, AlertTriangle, Clock, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import Confetti from "@/components/effects/Confetti";
 import AnimatedCounter from "@/components/effects/AnimatedCounter";
 import MarkdownContent from "@/components/quiz/MarkdownContent";
@@ -169,14 +169,14 @@ export default function ExamDebrief({
           Exam Analysis
         </h2>
 
-        <p className="text-sm text-slate-300 leading-relaxed">{safeSummary}</p>
+        <p dir={contentDir(safeSummary)} className="text-sm text-slate-300 leading-relaxed">{safeSummary}</p>
 
         {safeStrongest.length > 0 && (
           <div>
             <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Strongest Areas</p>
             <ul className="space-y-1.5">
               {safeStrongest.map((s, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                <li key={i} dir={contentDir(s)} className="flex items-start gap-2 text-sm text-slate-300">
                   <CheckCircle className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
                   {s}
                 </li>
@@ -190,7 +190,7 @@ export default function ExamDebrief({
             <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Critical Gaps</p>
             <ul className="space-y-1.5">
               {safeGaps.map((g, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
+                <li key={i} dir={contentDir(g)} className="flex items-start gap-2 text-sm text-slate-300">
                   <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
                   {g}
                 </li>
@@ -204,7 +204,7 @@ export default function ExamDebrief({
             <p className="text-xs uppercase tracking-wider font-medium text-slate-500 mb-2">Study these topics before your exam</p>
             <ul className="space-y-1">
               {safeRecommended.map((t, i) => (
-                <li key={i} className="text-sm font-bold text-indigo-300">{t}</li>
+                <li key={i} dir={contentDir(t)} className="text-sm font-bold text-indigo-300">{t}</li>
               ))}
             </ul>
           </div>
