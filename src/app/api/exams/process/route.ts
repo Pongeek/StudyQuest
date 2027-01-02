@@ -1,14 +1,18 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { extractTextFromBuffer } from "@/lib/pdf/extract-text";
-import { extractExamQuestions } from "@/lib/ai/extract-exam-questions";
+import { extractExamQuestions, type ExtractedExamQuestion } from "@/lib/ai/extract-exam-questions";
+import { checkSavedExamQuestions } from "@/lib/ai/check-exam-questions";
 
 // Extracting all questions from a long Hebrew past exam can take 1–3 min
-// for Claude to write — keep ample headroom over the default 10s timeout.
+// for Claude to write. The answer check in after() counts toward this too.
 export const maxDuration = 300;
+/** Leaves time to save the corrections. */
+const CHECK_BUDGET_MS = 285_000;
 
 export async function POST(request: NextRequest) {
+  const deadline = Date.now() + CHECK_BUDGET_MS;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -134,9 +138,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const saved: (ExtractedExamQuestion & { id: string })[] = [];
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
-      await supabase.from("exam_questions").insert({
+      const { data: row, error: insertError } = await supabase.from("exam_questions").insert({
         course_id: courseId,
         source_file_id: courseFile.id,
         content: q.content,
@@ -147,8 +152,17 @@ export async function POST(request: NextRequest) {
         type: q.type ?? "open",
         options: q.options ?? null,
         correct_answer: q.correct_answer ?? null,
-      });
+      }).select("id").single();
+      if (insertError) {
+        console.error("[exam-process] could not save a question:", insertError.message);
+        continue;
+      }
+      saved.push({ ...q, type: q.type ?? "open", id: row.id });
     }
+
+    // The exam has no official solutions, so the AI wrote these answers. They
+    // are solved again after the response; a wrong one is corrected in place.
+    after(() => checkSavedExamQuestions(saved, buffer, deadline));
 
     return NextResponse.json({
       fileId: courseFile.id,

@@ -97,14 +97,17 @@ export async function regenerateQuestion(params: {
               description:
                 "MCQ ONLY: 4 options each starting 'A. ', 'B. ', 'C. ', 'D. '. Omit for open.",
             },
+            // Before correct_answer on purpose: fields are written in this
+            // order, so the options are worked through before the key.
+            explanation: {
+              type: "string",
+              description:
+                "Markdown. MCQ: work through EVERY option and say why it is right or wrong, before you choose. Open: the grading rubric.",
+            },
             correct_answer: {
               type: "string",
               description:
                 "MCQ: exact text of the correct option (with letter prefix). Open: model answer.",
-            },
-            explanation: {
-              type: "string",
-              description: "Markdown explanation of why the correct answer is right.",
             },
             difficulty: {
               type: "integer",
@@ -113,7 +116,7 @@ export async function regenerateQuestion(params: {
               description: "Roughly match the rejected question's difficulty.",
             },
           },
-          required: ["type", "content", "correct_answer", "explanation", "difficulty"],
+          required: ["type", "content", "explanation", "correct_answer", "difficulty"],
         },
       },
     ],
@@ -145,6 +148,7 @@ Critical rules:
 - Same concept — pull a different angle or example from the topic's key concepts.
 - Concrete, unambiguous. Single defensible correct answer. If the rejected question was unclear about what is being asked, the replacement MUST make the ask explicit.
 - For MCQ: 4 options, all starting "A.", "B.", "C.", "D.". correct_answer = the EXACT option text including the prefix. Distractors must be plausibly wrong, not obviously off-topic.
+- Write only the finished version of the explanation and answer: no drafts, failed attempts or second thoughts.
 - For open: require conceptual understanding/explanation — NOT a one-word factual recall.
 ${buildLanguageRule(outputLanguage)}
 

@@ -2,13 +2,16 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { generateBossFightQuestions } from "@/lib/ai/generate-boss-questions";
+import { checkQuestions } from "@/lib/ai/check-questions";
 
 // Generating 12–15 boss questions for a Hebrew episode can take 1–3 minutes
-// for Claude to write — keep ample headroom over the default 10s function
-// timeout.
+// for Claude to write, and they are solved again with the time that is left.
 export const maxDuration = 300;
+/** Leaves time to save the questions and open the session. */
+const CHECK_BUDGET_MS = 280_000;
 
 export async function POST(request: NextRequest) {
+  const deadline = Date.now() + CHECK_BUDGET_MS;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -180,10 +183,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Saved for every later fight in this episode, so a question that fails the
+    // second look is left out: the boss has enough others.
+    const checked = await checkQuestions(bossQuestions, { deadline });
+    const safeQuestions = checked.flatMap((c) => (c.status === "rejected" ? [] : [c.question]));
+    if (safeQuestions.length === 0) {
+      return NextResponse.json(
+        { error: "No boss question passed the answer check. Try again.", stage: "check" },
+        { status: 500 }
+      );
+    }
+
     // Map topic titles to IDs for source_topic_ids
     const titleToId = new Map(topics.map((t) => [t.title, t.id]));
 
-    const questionRows = bossQuestions.map((q) => ({
+    const questionRows = safeQuestions.map((q) => ({
       episode_id: episodeId,
       type: q.type,
       content: q.content,

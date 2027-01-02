@@ -85,6 +85,12 @@ it("swaps a regenerated question in place and keeps what it does not replace", (
   expect(s.answers.new).toMatchObject({ selectedOption: null, visited: true });
 });
 
+it("keeps a question that was graded while its replacement was being written", () => {
+  const questions = [mcq("q1"), mcq("q2")];
+  const graded = gradeAnswer(createSession(questions), "q1", { score: 1, feedback: "" });
+  expect(swapQuestion(graded, "q1", { id: "new", content: "fresh" })).toBe(graded);
+});
+
 it("splits an option into letter and text", () => {
   expect(splitOption("C. NFA states", 0)).toEqual({ letter: "C", body: "NFA states" });
   expect(splitOption("Every NFA", 1)).toEqual({ letter: "B", body: "Every NFA" });

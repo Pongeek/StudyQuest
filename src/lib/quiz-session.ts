@@ -114,10 +114,14 @@ export function gradeAnswer<Q extends EngineQuestion>(
   };
 }
 
-/** Puts a regenerated question in the old one's place, with a blank answer. */
+/**
+ * Puts a regenerated question in the old one's place, with a blank answer.
+ * Writing one can take minutes; a question graded meanwhile keeps its place.
+ */
 export function swapQuestion<Q extends EngineQuestion>(
   session: QuizSession<Q>, oldId: string, next: Partial<Q> & { id: string },
 ): QuizSession<Q> {
+  if (session.answers[oldId]?.grade) return session;
   const answers = { ...session.answers, [next.id]: blankAnswer(true) };
   delete answers[oldId];
   return {

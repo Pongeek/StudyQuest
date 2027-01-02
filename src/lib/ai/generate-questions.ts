@@ -98,14 +98,17 @@ export async function generateTopicQuestions(params: {
                     description:
                       "MCQ ONLY: 4 options, each starting with 'A. ', 'B. ', 'C. ', 'D. '. Omit or empty array for open questions.",
                   },
+                  // Before correct_answer on purpose: fields are written in this
+                  // order, so the options are worked through before the key.
+                  explanation: {
+                    type: "string",
+                    description:
+                      "Markdown. For MCQ: work through EVERY option and say why it is right or wrong, before you choose. For open: the grading rubric.",
+                  },
                   correct_answer: {
                     type: "string",
                     description:
                       "For MCQ: the EXACT string of the correct option (e.g. 'B. ...'). For open: a model answer.",
-                  },
-                  explanation: {
-                    type: "string",
-                    description: "Explanation of why the correct answer is right, in Markdown.",
                   },
                   difficulty: {
                     type: "integer",
@@ -114,7 +117,7 @@ export async function generateTopicQuestions(params: {
                     description: "Difficulty 1 (easiest) to 5 (hardest).",
                   },
                 },
-                required: ["type", "content", "correct_answer", "explanation", "difficulty"],
+                required: ["type", "content", "explanation", "correct_answer", "difficulty"],
               },
             },
           },
@@ -143,16 +146,16 @@ Return ONLY a JSON array with this exact structure:
     "type": "mcq",
     "content": "Question text here?",
     "options": ["A. Option one", "B. Option two", "C. Option three", "D. Option four"],
-    "correct_answer": "A. Option one",
     "explanation": "Explanation of why this is correct and why others are wrong",
+    "correct_answer": "A. Option one",
     "difficulty": 3
   },
   {
     "type": "open",
     "content": "Open-ended question that requires conceptual understanding?",
     "options": null,
-    "correct_answer": "A comprehensive model answer covering the key points a student should mention",
     "explanation": "Rubric: what makes a complete answer and what partial credit looks like",
+    "correct_answer": "A comprehensive model answer covering the key points a student should mention",
     "difficulty": 4
   }
 ]
@@ -161,6 +164,8 @@ Critical rules:
 - Generate exactly ${mcqCount} MCQ questions and ${openCount} open-ended questions (${totalCount} total)
 - MCQ options MUST start with "A.", "B.", "C.", "D."
 - correct_answer for MCQ must be the EXACT text of the correct option including the letter prefix
+- Exactly ONE option may be correct. Test every option before you settle on the key, and replace any other option that also turns out to be correct
+- explanation and correct_answer are shown to students: write the finished version only, with no drafts, failed attempts or second thoughts
 - Open questions must require conceptual understanding and analysis, NOT just memorization or definition recall
 - Open questions should require the student to explain, compare, apply, or analyze
 - Spread questions across ALL key concepts — do not cluster questions on a single concept

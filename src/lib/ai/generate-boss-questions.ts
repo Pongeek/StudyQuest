@@ -123,8 +123,8 @@ Return ONLY a JSON array:
     "type": "mcq",
     "content": "A challenging question that combines concepts from multiple topics?",
     "options": ["A. Option one", "B. Option two", "C. Option three", "D. Option four"],
-    "correct_answer": "A. Option one",
     "explanation": "Detailed explanation of the correct answer and why others are wrong",
+    "correct_answer": "A. Option one",
     "difficulty": 4,
     "source_topics": ["Topic Title 1", "Topic Title 2"]
   },
@@ -142,6 +142,8 @@ Return ONLY a JSON array:
 Rules:
 - MCQ options MUST start with "A.", "B.", "C.", "D."
 - correct_answer for MCQ must be the EXACT text of the correct option including letter prefix
+- Exactly ONE option may be correct. Test every option before you settle on the key
+- explanation and correct_answer are shown to students: write the finished version only, with no drafts or second thoughts
 - source_topics must use exact topic titles from the list above
 - IMPORTANT: All text MUST be in the SAME LANGUAGE as the topics provided. If Hebrew, write in Hebrew. If English, write in English.
 

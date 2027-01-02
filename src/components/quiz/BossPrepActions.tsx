@@ -26,9 +26,9 @@ export default function BossPrepActions({
     setLoadingAction(regenerate ? "new" : "same");
 
     if (regenerate) {
-      toast.info("Generating fresh questions… this takes ~60–120s.");
+      toast.info("Writing fresh questions and checking every answer. This can take a few minutes.");
     } else if (!hasExistingQuestions) {
-      toast.info("First time — generating questions takes ~60–120s.");
+      toast.info("Writing the questions and checking every answer. This can take a few minutes.");
     }
 
     try {
@@ -121,7 +121,7 @@ export default function BossPrepActions({
         )}
       </Button>
       <p className="text-xs text-slate-500 text-center italic">
-        First time — generating questions takes ~60–120s.
+        The first fight needs a few minutes to write and check the questions.
       </p>
     </div>
   );
