@@ -1,15 +1,17 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { generateTopicQuestions } from "@/lib/ai/generate-questions";
+import { generateCheckedTopicQuestions, QUESTION_BUDGET_MS } from "@/lib/ai/checked-questions";
 import { adjustDifficultyForMastery } from "@/lib/adaptive-difficulty";
 
-export const maxDuration = 60;
+// Writing the questions, solving them again and replacing the bad ones.
+export const maxDuration = 300;
 
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ topicId: string }> }
 ) {
+  const deadline = Date.now() + QUESTION_BUDGET_MS;
   const { topicId } = await params;
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -52,41 +54,16 @@ export async function POST(
   }
 
   // Check if live (non-replaced) questions already exist.
-  const { count } = await supabase
+  const { data: live, error: liveError } = await supabase
     .from("questions")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("topic_id", topicId)
     .is("replaced_at", null);
+  if (liveError) return NextResponse.json({ error: liveError.message }, { status: 500 });
+  const liveIds = live.map((q) => q.id);
 
-  if (count && count > 0 && !regenerate) {
-    return NextResponse.json({ message: "Questions already exist", count });
-  }
-
-  // If regenerating, SOFT-REPLACE the live questions instead of DELETE.
-  // The original DELETE would CASCADE through quiz_answers / review_answers
-  // / boss_fight_answers and wipe every historical answer row for the
-  // topic — destroying mastery sparkline data, the Stumble heatmap, the
-  // Quest Log, and per-topic accuracy stats. Migration 019 was built
-  // specifically to AVOID exactly that ("old rows stay so historical
-  // quiz_answers integrity is preserved"). We stamp replaced_at on every
-  // live row instead — readers already filter `.is('replaced_at', null)`
-  // so they vanish from queries, but quiz_answers FK references stay
-  // intact and historical data survives.
-  if (regenerate && count && count > 0) {
-    const { error: replaceError } = await supabase
-      .from("questions")
-      .update({ replaced_at: new Date().toISOString() })
-      .eq("topic_id", topicId)
-      .is("replaced_at", null);
-    if (replaceError) {
-      return NextResponse.json(
-        {
-          error: "Failed to retire old questions",
-          detail: replaceError.message,
-        },
-        { status: 500 },
-      );
-    }
+  if (liveIds.length > 0 && !regenerate) {
+    return NextResponse.json({ message: "Questions already exist", count: liveIds.length });
   }
 
   const episode = topic.episodes;
@@ -132,16 +109,25 @@ export async function POST(
       }`,
   );
 
-  const questions = await generateTopicQuestions({
-    topicTitle: topic.title,
-    topicSummary: topic.summary,
-    keyConcepts: Array.isArray(topic.key_concepts) ? topic.key_concepts : [],
-    episodeTitle: episode.title,
-    courseSubject: course?.subject || "Academic",
-    difficulty: adjustedDifficulty,
-    pageCount,
-    outputLanguage,
-  });
+  let questions;
+  try {
+    questions = await generateCheckedTopicQuestions(
+      {
+        topicTitle: topic.title,
+        topicSummary: topic.summary,
+        keyConcepts: Array.isArray(topic.key_concepts) ? topic.key_concepts : [],
+        episodeTitle: episode.title,
+        courseSubject: course?.subject || "Academic",
+        difficulty: adjustedDifficulty,
+        pageCount,
+        outputLanguage,
+      },
+      deadline,
+    );
+  } catch (err) {
+    console.error("[topic-questions] generation failed:", err);
+    return NextResponse.json({ error: "Failed to generate questions" }, { status: 502 });
+  }
 
   const toInsert = questions.map((q) => ({
     topic_id: topicId,
@@ -153,8 +139,32 @@ export async function POST(
     difficulty: q.difficulty,
   }));
 
-  const { error } = await supabase.from("questions").insert(toInsert);
+  const { data: inserted, error } = await supabase
+    .from("questions")
+    .insert(toInsert)
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  // Retire the old questions only now that the new ones are saved, so a failed
+  // generation leaves the topic as it was. They are stamped, never deleted: a
+  // DELETE would cascade through quiz_answers and review_answers and wipe the
+  // history behind mastery, stumbles and the quest log (migration 019).
+  if (liveIds.length > 0) {
+    const { error: replaceError } = await supabase
+      .from("questions")
+      .update({ replaced_at: new Date().toISOString() })
+      .in("id", liveIds);
+    if (replaceError) {
+      await supabase
+        .from("questions")
+        .delete()
+        .in("id", inserted.map((q) => q.id));
+      return NextResponse.json(
+        { error: "Failed to retire old questions", detail: replaceError.message },
+        { status: 500 },
+      );
+    }
+  }
 
   return NextResponse.json({ generated: questions.length, regenerated: regenerate });
 }

@@ -1,11 +1,16 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { regenerateQuestion } from "@/lib/ai/regenerate-question";
+import {
+  QUESTION_BUDGET_MS,
+  QuestionCheckError,
+  regenerateCheckedQuestion,
+} from "@/lib/ai/checked-questions";
 import { classifyAiError, classifiedErrorBody } from "@/lib/ai-error";
 import { adjustDifficultyForMastery } from "@/lib/adaptive-difficulty";
 
-export const maxDuration = 60;
+// Writing the question, solving it again and, when that fails, a second try.
+export const maxDuration = 300;
 
 /**
  * POST /api/questions/[questionId]/regenerate
@@ -24,6 +29,7 @@ export async function POST(
   _request: NextRequest,
   { params }: { params: Promise<{ questionId: string }> }
 ) {
+  const deadline = Date.now() + QUESTION_BUDGET_MS;
   const { questionId } = await params;
   const { userId } = await auth();
   if (!userId) {
@@ -154,7 +160,7 @@ export async function POST(
   // ── AI call — wrapped so Claude errors get classified ────────────────────
   let replacement;
   try {
-    replacement = await regenerateQuestion({
+    replacement = await regenerateCheckedQuestion({
       topicTitle: topic?.title ?? "",
       topicSummary: topic?.summary ?? "",
       keyConcepts: Array.isArray(topic?.key_concepts) ? topic.key_concepts : [],
@@ -167,8 +173,18 @@ export async function POST(
         difficulty: adjustedDifficulty,
       },
       outputLanguage,
-    });
+    }, deadline);
   } catch (err) {
+    if (err instanceof QuestionCheckError) {
+      return NextResponse.json(
+        classifiedErrorBody(
+          "UNKNOWN",
+          "No new question passed the answer check, so this one stays. Try again in a moment.",
+          true,
+        ),
+        { status: 502 },
+      );
+    }
     console.error("[api/questions/regenerate] AI call failed:", err);
     const classified = classifyAiError(err);
     return NextResponse.json({ error: classified }, { status: 502 });

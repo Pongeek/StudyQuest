@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import { AI_MODEL } from "./model";
 
@@ -58,6 +59,8 @@ Model Answer / Rubric: ${modelAnswer}
 
 Student's Typed Answer: ${hasText ? studentAnswer : "(no typed text — see attached image)"}
 ${hasImage ? "\nThe student attached an image (above) — a hand-drawn diagram, derivation, automaton, proof, or similar. Read it carefully and grade based on BOTH the typed text AND the image together. The drawing is part of their answer.\n" : ""}
+${KEY_DOUBT_RULE}
+
 ${assistedExtra}
 
 Score from 0.0 to 1.0 based on accuracy and completeness relative to the marks available.
@@ -71,7 +74,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   // free-form text means no bad-escaped-character bugs on Hebrew/LaTeX.
   const message = await client.messages.create({
     model: AI_MODEL,
-    max_tokens: 1024,
+    max_tokens: 2048,
     // Loremaster persona — same voice as quiz grader, applied to exam grading.
     system: COACH_PERSONA_SYSTEM,
     tools: [
@@ -81,6 +84,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
         input_schema: {
           type: "object",
           properties: {
+            ...KEY_DOUBT_FIELDS,
             score: {
               type: "number",
               minimum: 0,
@@ -93,7 +97,7 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
                 "Feedback for the student. Length depends on mode: 1-2 sentences in timed, 4-6 sentences in assisted. Same language as the student's answer.",
             },
           },
-          required: ["score", "feedback"],
+          required: ["own_solution", "answer_key_problem", "score", "feedback"],
         },
       },
     ],
@@ -112,10 +116,10 @@ IMPORTANT: Write feedback in the SAME LANGUAGE as the question and student answe
   if (!toolUse) {
     return { score: 0, feedback: "Could not evaluate answer." };
   }
-  const input = toolUse.input as { score: number; feedback: string };
+  const input = toolUse.input as { answer_key_problem?: string; score: number; feedback: string };
   return {
     score: Math.max(0, Math.min(1, Number(input.score))),
-    feedback: input.feedback || "",
+    feedback: withKeyDoubt(input.feedback || "", input.answer_key_problem),
   };
 }
 

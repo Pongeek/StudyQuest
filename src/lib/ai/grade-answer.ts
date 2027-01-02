@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { KEY_DOUBT_FIELDS, KEY_DOUBT_RULE, withKeyDoubt } from "@/lib/ai/answer-key-doubt";
 import { COACH_PERSONA_SYSTEM } from "@/lib/ai/coach-persona";
 import { AI_MODEL } from "./model";
 
@@ -77,6 +78,8 @@ Grading Rubric: ${explanation}
 
 Student's Typed Answer: ${hasText ? studentAnswer : "(no typed text — see attached image)"}
 ${hasImage ? "\nThe student ALSO attached an image (above) — a hand-drawn diagram, derivation, proof, automaton, or similar. Read it carefully and grade based on BOTH the typed text AND the image together. The drawing is part of their answer, not optional.\n" : ""}
+${KEY_DOUBT_RULE}
+
 Evaluate the student's answer based on conceptual accuracy and completeness.
 Score from 0.0 to 1.0:
 - 0.9-1.0: Excellent, covers all key points with understanding
@@ -94,7 +97,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
   // the returned object against `input_schema` before delivering it.
   const message = await client.messages.create({
     model: AI_MODEL,
-    max_tokens: 512,
+    max_tokens: 1536,
     // Loremaster persona — coats the feedback in a consistent coach voice
     // across grader / scroll / debrief. The user content below still
     // carries the rubric and task instructions; persona only flavors tone.
@@ -106,6 +109,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
         input_schema: {
           type: "object",
           properties: {
+            ...KEY_DOUBT_FIELDS,
             score: {
               type: "number",
               minimum: 0,
@@ -118,7 +122,7 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
                 "Encouraging, specific feedback in 2-3 sentences. Mention what they got right, what they missed, and a hint about the gap. Same language as the student's answer.",
             },
           },
-          required: ["score", "feedback"],
+          required: ["own_solution", "answer_key_problem", "score", "feedback"],
         },
       },
     ],
@@ -137,9 +141,9 @@ IMPORTANT: Write the feedback in the SAME LANGUAGE as the question and student a
   if (!toolUse) {
     return { score: 0, feedback: "Could not evaluate answer. Please try again." };
   }
-  const input = toolUse.input as { score: number; feedback: string };
+  const input = toolUse.input as { answer_key_problem?: string; score: number; feedback: string };
   return {
     score: Math.max(0, Math.min(1, Number(input.score))),
-    feedback: input.feedback || "",
+    feedback: withKeyDoubt(input.feedback || "", input.answer_key_problem),
   };
 }

@@ -30,8 +30,9 @@ export default function StartQuizButton({
       if (!hasExistingQuestions || regenerate) {
         toast.info(
           regenerate
-            ? "Generating fresh questions for you..."
-            : "Generating questions for this topic..."
+            ? "Writing fresh questions and checking every answer. This can take a few minutes, so keep this page open."
+            : "Writing questions and checking every answer. This can take a few minutes, so keep this page open.",
+          { duration: 15_000 }
         );
         const genRes = await fetch(`/api/topics/${topicId}/questions`, {
           method: "POST",
