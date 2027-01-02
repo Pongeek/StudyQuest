@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import {
   Sparkles,
   Target,
@@ -230,7 +230,7 @@ export default async function CourseStudyReport({
                   key={t.topicId}
                   className="flex items-center justify-between gap-2 text-xs"
                 >
-                  <span className="text-slate-300 truncate flex-1">{t.title}</span>
+                  <span dir={contentDir(t.title)} className="text-slate-300 truncate flex-1">{t.title}</span>
                   <span
                     className={cn(
                       "font-semibold text-xs tracking-wider px-2 py-0.5 rounded-md flex-shrink-0",

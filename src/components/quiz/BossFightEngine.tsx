@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import Link from "next/link";
 import Confetti from "@/components/effects/Confetti";
 import AnimatedCounter from "@/components/effects/AnimatedCounter";
@@ -581,7 +581,7 @@ function BossFightEngineInner({
             href={`/dashboard/courses/${courseId}`}
             className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
             Course Map
           </Link>
         </div>
@@ -610,7 +610,7 @@ function BossFightEngineInner({
 
               {/* Name plate */}
               <div className="px-5 pb-4">
-                <h1 className="font-bold tracking-tight text-xl text-white leading-tight mb-3">
+                <h1 dir={contentDir(episodeTitle)} className="font-bold tracking-tight text-xl text-white leading-tight mb-3">
                   {episodeTitle}
                 </h1>
 
@@ -657,7 +657,7 @@ function BossFightEngineInner({
                 <span className="font-semibold text-sm text-white">Bestiary</span>
               </div>
               <p className="text-sm text-slate-400 leading-relaxed">
-                The <span className="text-white font-semibold">{episodeTitle}</span> boss guards the
+                The <span dir={contentDir(episodeTitle)} className="text-white font-semibold">{episodeTitle}</span> boss guards the
                 knowledge of this episode. Its {totalTrials} trials draw from{" "}
                 <span className="text-white font-semibold">every topic</span> in the episode — not
                 just the ones you&apos;ve practiced. Each miss costs 15 HP.
@@ -689,6 +689,7 @@ function BossFightEngineInner({
                   {displayTopics.map((t) => (
                     <div key={t.title} className="flex items-center justify-between gap-3">
                       <span
+                        dir={contentDir(t.title)}
                         className={cn(
                           "text-sm truncate",
                           t.masteryLevel >= 1 ? "text-slate-300" : "text-slate-500"
@@ -892,7 +893,7 @@ function BossFightEngineInner({
                 )}
               </div>
 
-              <div className="font-semibold text-white text-center mb-4">{episodeTitle}</div>
+              <div dir={contentDir(episodeTitle)} className="font-semibold text-white text-center mb-4">{episodeTitle}</div>
 
               {/* Stats strip */}
               <div className="grid grid-cols-3 gap-2 text-center">
@@ -1005,7 +1006,7 @@ function BossFightEngineInner({
                       return (
                         <div key={t.title} className="space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-300 truncate">{t.title}</span>
+                            <span dir={contentDir(t.title)} className="text-slate-300 truncate">{t.title}</span>
                             <MasteryPill level={Math.min(t.masteryLevel + (summary.passed ? 1 : 0), 5)} />
                           </div>
                           <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
@@ -1148,7 +1149,7 @@ function BossFightEngineInner({
             onClick={() => setPhase("lobby")}
             className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors border border-slate-700/50 rounded-lg px-3 py-1.5"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
             Retreat
           </button>
           {/* Leave — full abandon, navigates back to the course map.

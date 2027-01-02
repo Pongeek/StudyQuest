@@ -17,6 +17,14 @@ keeps the per-feature / per-commit detail. Read it for the backstory behind a fe
 
 ---
 
+## English text on Hebrew pages (Jan 2027)
+
+- English lines on right-to-left pages were drawn out of order ("days ago 158", "DUE 10", a full stop at the start of a sentence). One base rule in `globals.css` now lets each interface line find its own direction; course text carries `dir={contentDir(text)}`.
+- Answer feedback that opens in English ("The correct answer was:") keeps that opening in one piece (`isolateEnglishLeadIn`, display only).
+- Back arrows point the right way on Hebrew pages, and the Add Episode form uses the full width on phones.
+
+---
+
 ## Daily session and phone fixes (Jan 2027)
 
 - **Today's quest** replaced nine dashboard widgets (streak banner, exam countdown, Next Best Action, review, runes, mission, Grimoire, today-stats strip, Quest Board). With the sample student the dashboard went from 3,554 px to about 1,900 px at 390 px wide. `study-plan.ts` and `next-best-action.ts` are gone with them.

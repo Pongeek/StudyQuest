@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import { cn } from "@/lib/utils";
+import { cn, isolateEnglishLeadIn } from "@/lib/utils";
 
 interface MarkdownContentProps {
   children: string;
@@ -144,7 +144,7 @@ export default function MarkdownContent({ children, className }: MarkdownContent
           ),
         }}
       >
-        {children}
+        {isolateEnglishLeadIn(children)}
       </ReactMarkdown>
     </div>
   );

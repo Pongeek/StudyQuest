@@ -3,7 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase/server";
 import { ArrowLeft, Skull, Swords, Zap } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, contentDir } from "@/lib/utils";
 import BossPrepActions from "@/components/quiz/BossPrepActions";
 
 function isRTL(text: string): boolean {
@@ -97,7 +97,7 @@ export default async function BossPrepPage({
         href={`/dashboard/courses/${courseId}`}
         className="inline-flex items-center gap-2 text-slate-500 hover:text-white text-sm transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" /> Back to Course
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" /> Back to Course
       </Link>
 
       {/* Boss preview card */}
@@ -115,11 +115,11 @@ export default async function BossPrepPage({
             </div>
 
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h1 dir={contentDir(episodeTitle)} className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 {episodeTitle}
               </h1>
               <p className="text-slate-400 text-sm mt-2 leading-relaxed">
-                The {episodeTitle} boss draws from every topic in this episode.
+                The <bdi dir={contentDir(episodeTitle)}>{episodeTitle}</bdi> boss draws from every topic in this episode.
                 Practice mode if you want to retry the same trials, or generate
                 fresh ones for a different challenge.
               </p>
@@ -136,6 +136,7 @@ export default async function BossPrepPage({
                 {topics.map((t) => (
                   <span
                     key={t.id}
+                    dir={contentDir(t.title)}
                     className="text-xs bg-white/[0.04] border border-white/[0.07] text-slate-400 px-2.5 py-1 rounded-full"
                   >
                     {t.title}
