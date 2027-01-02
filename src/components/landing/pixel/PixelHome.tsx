@@ -35,8 +35,8 @@ const SHOTS = [
     tab: "Dashboard",
     bar: "StudyQuest: dashboard",
     title: "Your day on one screen",
-    text: "Today's quest tells you what to study next and how long it takes. Your level, your streak and the days left to the exam sit right beside it.",
-    alt: "The StudyQuest dashboard. A card called Today's quest says 1 of 2 done, about 3 minutes left, with the final exam in 21 days and a Start review button. Below it, a student called Noa is level 7 with a 9-day streak.",
+    text: "Today's quest tells you what to study next and how long it takes. The camp above it is your progress: the fire is your streak, and the lanterns up the mountain are the topics you have mastered.",
+    alt: "The StudyQuest dashboard. A pixel-art camp under a mountain, labelled 9-day streak, 2 streak freezes, 4 of 7 topics mastered and Final exam in 21 days. A student called Noa is level 7. Below, a card called Today's quest says 1 of 2 done, about 3 minutes left.",
   },
   {
     key: "course",
